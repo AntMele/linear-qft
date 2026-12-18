@@ -76,3 +76,12 @@ run_cmd do
 #print axioms LinearQFT.Circuit.network_cost
 #print axioms LinearQFT.Circuit.interaction_cost
 #print axioms LinearQFT.Circuit.correction_cost
+#print axioms LinearQFT.Circuit.Readout.gram
+#print axioms LinearQFT.Circuit.fourierRead
+#print axioms LinearQFT.Circuit.Program.tp
+#print axioms LinearQFT.Circuit.Program.fits
+#print axioms LinearQFT.Circuit.correcting_cost
+#print axioms LinearQFT.Circuit.round_program
+#print axioms LinearQFT.Circuit.execute_program
+#print axioms LinearQFT.Circuit.preparation_program
+#print axioms LinearQFT.Circuit.finite_quantum

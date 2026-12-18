@@ -222,3 +222,36 @@ separate analysis of the operations realizing this channel.
   most dm(84p+2) operations per pass.
 * [Routing](../LinearQFT/Circuit/Routing.lean) proves that a permutation
   of n wires takes at most 3n CNOTs, including for the short last block.
+
+### Finite resources of the adaptive circuit
+
+* [The readout rule](../LinearQFT/Circuit/Readout.lean) is a product of
+  one-qubit rows. It requires a bijection of measured wires, a time for
+  each bit, and proofs that the local gates depend only on earlier bits.
+  The orthogonality proof uses the first bit where two outcomes differ.
+  [Fourier readout](../LinearQFT/Circuit/FourierReadout.lean) satisfies
+  this rule with a phase and a Hadamard before each measurement.
+* [`Program P F g s r`](../LinearQFT/Circuit/Program.lean) certifies
+  the Kraus family F with at most g elementary operations, s live qubits
+  including data, r fair bits, and phase exponents bounded by P.
+  All continuations use a common budget. Naming outcomes differently
+  requires a bijection preserving each Kraus operator.
+  [Program rules](../LinearQFT/Circuit/Operations.lean) and
+  [measurements](../LinearQFT/Circuit/Measurements.lean) compose these
+  certificates.
+* [Figure 2](../LinearQFT/Circuit/Injection.lean) uses at most 150p
+  elementary operations per consumer and 5p qubits beyond the data,
+  including the resource itself. [Figures 4 and 5](../LinearQFT/Circuit/Syndrome.lean)
+  and [the round](../LinearQFT/Circuit/Round.lean) include both correction
+  passes, every measurement, all resets and 2mp independent fair bits.
+* [Delivery](../LinearQFT/Circuit/Delivery.lean) and
+  [execution](../LinearQFT/Circuit/Execution.lean) account for the unused
+  copies in the final batch. The live space above the data is bounded by
+  3mp+3p for the whole streaming computation.
+* [`Circuit.preparation_program` and `Circuit.finite_quantum`](../LinearQFT/Circuit/Bounds.lean)
+  certify the same programs used in the trace and diamond error proofs.
+  With Q = 2L−1, p = 2b, and m selected by the factory, the latter bound
+  is 2(5w+172d+235)(Q+m)p + 6mp² + 3n operations, including the final
+  permutation. The only external mathematical input here is still the
+  expander family. A program certificate alone does not bound the time taken
+  by the classical controller.
