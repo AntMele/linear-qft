@@ -69,3 +69,20 @@ There is no external theorem hypothesis.
   prove the specified ceiling-logarithm choice, L = ⌈n/b⌉ and b(2L−1) ≤ 3n.
   These statements concern the block operator before replacing its gates
   with the two resource injection circuits.
+
+### Figure 2 and the assembled circuit
+
+* [`Inject.coupling_branch`](../LinearQFT/Implementation/Injection.lean)
+  derives the corrected branch operator from the two additions and the
+  actual computational measurement. [`Inject.block_branch`](../LinearQFT/Implementation/Transfer.lean)
+  includes the adaptive Fourier measurement and the shift by −t. The branch
+  probabilities are M⁻² and M⁻²/N, respectively.
+* [`Blocks.Layout.consume_exact` and `ideal_diamond`](../LinearQFT/Implementation/Circuit.lean)
+  compose these circuits. The exactness relation quantifies over complete
+  histories, and the diamond statement includes references.
+  `consume_tp` proves trace preservation even when the supplied states
+  are imperfect. Accounting for the elementary gates in each register
+  operation is a separate obligation.
+* [`Resource.frame_gram`, `expansion` and `parseval`](../LinearQFT/Resource/Basis.lean)
+  prove that the Fourier Choi vectors form an orthonormal basis with the
+  error signs and normalization used in Section IV.

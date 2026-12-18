@@ -29,3 +29,7 @@ run_cmd do
 #print axioms LinearQFT.adaptive_lower_bound
 #print axioms LinearQFT.Blocks.Layout.target
 #print axioms LinearQFT.Meter.adaptive_eq
+#print axioms LinearQFT.Inject.coupling_branch
+#print axioms LinearQFT.Inject.block_branch
+#print axioms LinearQFT.Blocks.Layout.ideal_diamond
+#print axioms LinearQFT.Blocks.Layout.consume_tp
