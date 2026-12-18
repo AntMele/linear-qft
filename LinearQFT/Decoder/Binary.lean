@@ -12,7 +12,7 @@ variable {m h d D : ℕ}
   ext i
   simp [mem_symmDiff]
 
-def budget (m h d D : ℕ) := m + (d*D+1)*h
+def budget (m h d D : ℕ) := m + (d*D)*h
 
 namespace Graph
 

@@ -46,7 +46,7 @@ theorem recover_sparse (C : Code h) {z : Fin (4*h) → Word p}
 
 theorem worst_case (C : Code h) (r : Mask h) :
     let t := C.graph.result C.d C.D r
-    t.flips ≤ h ∧ t.visits ≤ (4 + (C.d*C.D+1))*h := by
+    t.flips ≤ h ∧ t.visits ≤ (4 + C.d*C.D)*h := by
   have H := C.graph.binary_worst_case C.regular C.bounded r
   simpa only [add_mul (4:ℕ), budget] using H.2.2.2
 

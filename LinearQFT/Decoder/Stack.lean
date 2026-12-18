@@ -94,7 +94,7 @@ theorem next_covered {s : Cursor m h} (hc : G.covered s)
     · exact k
 
 def remaining (d D : ℕ) (s : Cursor m h) :=
-  s.stack.length + (d*D+1)*s.unsat.card
+  s.stack.length + (d*D)*s.unsat.card
 
 theorem visit_budget (hr : G.Regular d) (hb : G.Bounded D) {s : Cursor m h}
     {i : Fin m} {rest : List (Fin m)} (hs : s.stack = i :: rest) :
@@ -105,7 +105,7 @@ theorem visit_budget (hr : G.Regular d) (hb : G.Bounded D) {s : Cursor m h}
   split
   · next hf =>
       have h := decreases hf
-      have hn := Nat.mul_le_mul_left (d*D+1)
+      have hn := Nat.mul_le_mul_left (d*D)
         (show (s.unsat ∆ G.col i).card + 1 ≤ s.unsat.card from h)
       rw [Nat.mul_add, Nat.mul_one] at hn
       have ha := G.affected_bound hr hb i

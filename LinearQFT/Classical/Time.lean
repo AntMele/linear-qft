@@ -11,7 +11,7 @@ open Decoder Factory RAM
 
 variable {h p d D : ℕ}
 
-def inner (d D : ℕ) := 1022 + 58*D + 211*D*d + 46*D*d^2 + 18*D^2*d^2 + 230*d
+def inner (d D : ℕ) := 901 + 58*D + 193*D*d + 46*D*d^2 + 18*D^2*d^2 + 184*d
 
 theorem stream_ops (h p d D : ℕ) :
     stream.ops (shape (4*h) h p d D) = 25 + 65*h + 103*p + inner d D*h*p := by

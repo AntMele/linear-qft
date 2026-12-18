@@ -118,7 +118,7 @@ There is no external theorem hypothesis.
   A flip queues only bits meeting one of its checks. Duplicate entries are
   allowed. [`Graph.binary_worst_case` and `Graph.binary_correct`](../LinearQFT/Decoder/Binary.lean)
   prove termination on every syndrome, at most h flips, at most
-  m + (dΔ+1)h stack visits, and recovery under the stated sparsity condition.
+  m + dΔh stack visits, and recovery under the stated sparsity condition.
 * [`Graph.stream_correct`](../LinearQFT/Decoder/Carry.lean) proves the
   measured syndrome identity including modular wraparound.
   [`Graph.stream_invariant` and `Graph.stream_bounds`](../LinearQFT/Decoder/Streaming.lean)
@@ -282,8 +282,8 @@ separate analysis of the operations realizing this channel.
   and all loop iterations. `Cmd.bitOps` charges 64 times the word length
   for each such operation. This is a conservative cost model for addressed
   word operations, not a gate count for a physical CPU.
-* [The binary program](../LinearQFT/Classical/Binary.lean) uses a stack in
-  place of the doubly linked list suggested in Appendix C. It rescans the
+* [The binary program](../LinearQFT/Classical/Binary.lean) stores the list
+  from Appendix C as a stack. It rescans the
   d incident checks when popping a candidate. Its
   [step](../LinearQFT/Classical/Visit.lean) and [full execution](../LinearQFT/Classical/Worklist.lean)
   refine the mathematical worklist for every syndrome. The word cap is
