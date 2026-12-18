@@ -2,7 +2,7 @@
 
 These scripts test specific steps of the proof on small instances. Some use reduced parameter sizes or simpler codes so that we can enumerate all inputs. The scripts do not generate the full circuit or establish its asymptotic bounds.
 
-From the repository root, use Python 3.10 or later with NumPy. We tested the scripts with Python 3.12.14 and NumPy 2.3.5.
+From the measurement-free directory, use Python 3.10 or later with NumPy. We tested the scripts with Python 3.12.14 and NumPy 2.3.5.
 
 ```sh
 python3 -m venv .venv

@@ -2,7 +2,7 @@
 
 A Lean 4 and Mathlib formalization of *Approximate quantum Fourier transform with linear gate complexity* by Antonio A. Mele, Jens Eisert and Lennart Bittel.
 
-This folder contains the Lean proofs for the **adaptive arXiv paper**. The measurement-free circuit at exponential accuracy is the subject of the companion Hexagon paper.
+This folder contains the Lean proofs for the **adaptive arXiv paper**. The [Hexagon paper](../measurement-free/) concerns a different circuit that attains exponential accuracy without measurements.
 
 ## Main result
 

@@ -2,6 +2,8 @@
 
 **Antonio Anna Mele, Jens Eisert and Lennart Bittel**
 
+This folder contains the **measurement-free Hexagon paper** and its numerical checks. The [Lean formalization](../adaptive/) covers the adaptive arXiv paper only.
+
 [Read the paper (PDF)](paper/measurement-free-qft.pdf) · [LaTeX source](paper/main.tex) · [Numerical checks](checks/README.md)
 
 We show that the quantum Fourier transform on $n$ qubits can be implemented with **$\Theta(n)$ gates and no measurements** at diamond norm error $2^{-n}$. The circuit uses only Hadamard, $T$ and CNOT gates. The same bounds hold for the controlled QFT.
@@ -26,14 +28,14 @@ Section II compares this construction with our earlier adaptive QFT. Section IV 
 
 ## Reproducing the paper and checks
 
-The [source](paper/main.tex) includes the figures and bibliography. With a full TeX Live installation, run the following from the repository root to generate `paper/build/main.pdf`.
+The [source](paper/main.tex) includes the figures and bibliography. With a full TeX Live installation, run the following from this directory to generate `paper/build/main.pdf`.
 
 ```sh
 cd paper
 latexmk -pdf -outdir=build main.tex
 ```
 
-The [eight small-instance checks](checks/README.md) test individual identities and error estimates. Run them from the repository root with Python 3.10 or later and NumPy.
+The [eight small-instance checks](checks/README.md) test individual identities and error estimates. Run them from this directory with Python 3.10 or later and NumPy.
 
 ```sh
 python3 checks/run_all.py
