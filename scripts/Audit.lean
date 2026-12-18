@@ -142,3 +142,8 @@ run_cmd do
 #print axioms LinearQFT.Control.shiftAdd_final
 #print axioms LinearQFT.Control.Drives.sense
 #print axioms LinearQFT.Control.Drives.decode
+#print axioms LinearQFT.Control.RoundArgs.round
+#print axioms LinearQFT.Control.Drives.transform
+#print axioms LinearQFT.Control.Drives.feed
+#print axioms LinearQFT.Control.RoundArgs.full
+#print axioms LinearQFT.Control.cost

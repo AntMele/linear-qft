@@ -405,3 +405,9 @@ In `Assembly/Network.lean`, `listing_correct` turns the edge list into the two a
 `Control/Pass.lean` proves that two descending loops read exactly the graph entries used by the quantum circuit. `Control/Packing.lean` proves that the two packed words of each outcome are recovered without loss. `Control/Product.lean` implements multiplication by a shift and an optional addition for each bit of the first factor.
 
 `Control/Script.lean` gives the semantics of the adaptive controller. The input to a feedback block consists of the bits read by the corresponding scan. The decoder takes its two latest measurement rows and the precomputed graph table. `Drives` requires equality of the possible records and a uniform bound on the worst-case number of word operations. The supremum over replies in the definition of `steps` is used only to bound this cost. The controller performs a single run.
+
+### Full instruction schedule
+
+`Control.RoundArgs.round` controls the two physical syndrome passes, keeps the first result for the second pass, calls the RAM decoder, then produces the correction instructions. `Control.Drives.transform` handles both measurements of a block transform. The two procedures are combined by `Control.RoundArgs.full`.
+
+At job index `k` the remaining width is `n − b⌊k/2⌋`. A bit of the index selects the transform or coupling. `job_eq` proves that this gives exactly the recursive list in the quantum proof. This avoids traversing earlier jobs to get to the current one. `dispatch_eq` treats the unused positions in the final batch. `stages` checks the bank swap between rounds. `Control.cost` bounds all these loops by a constant times `n` word operations once the five parameter words and graph table are available.
