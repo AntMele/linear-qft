@@ -43,3 +43,10 @@ run_cmd do
 #print axioms LinearQFT.Decoder.Graph.stream_bounds
 #print axioms LinearQFT.Decoder.Code.recover
 #print axioms LinearQFT.Decoder.Family.code
+#print axioms LinearQFT.Factory.interact_labels
+#print axioms LinearQFT.Factory.inspect_support
+#print axioms LinearQFT.Factory.correcting_tp
+#print axioms LinearQFT.Factory.ideal_correction
+#print axioms LinearQFT.Factory.batch_ensemble
+#print axioms LinearQFT.Factory.ideal_round
+#print axioms LinearQFT.Factory.round_error

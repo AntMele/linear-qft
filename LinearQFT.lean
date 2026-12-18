@@ -1,6 +1,8 @@
 import LinearQFT.Blocks.Width
 import LinearQFT.Bounds.Lower
 import LinearQFT.Decoder.Family
+import LinearQFT.Factory.Ideal
+import LinearQFT.Factory.Round
 import LinearQFT.Fourier.Measurement
 import LinearQFT.Implementation.Circuit
 import LinearQFT.Resource.Batch

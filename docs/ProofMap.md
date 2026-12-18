@@ -135,3 +135,25 @@ with [O'Donnell and Pratt, Theorem 42, part 1](https://doi.org/10.4230/LIPIcs.CC
 These deep expander constructions have not been formalized here. For any supplied
 family the four-copy construction, the threshold μ/(4(d+1)) and the bound on
 the first admissible size above a given target are checked in Lean.
+
+### Figures 3–5 and Lemmas IV.4 and IV.5
+
+* [The additions](../LinearQFT/Factory/Edges.lean) and
+  [their two-register invariant](../LinearQFT/Factory/Interaction.lean)
+  keep the data labels unchanged and transfer a sum to the check.
+  [The two passes](../LinearQFT/Factory/Network.lean) use disjoint sets of
+  checks. The sign of the second sum follows from exchanging the registers.
+* [Readout](../LinearQFT/Factory/Readout.lean) proves that each measurement
+  with nonzero amplitude reports the required difference.
+  [Correction](../LinearQFT/Factory/Correction.lean) depends only on the
+  measured values. [Ideal correction](../LinearQFT/Factory/Ideal.lean)
+  proves exact recovery on the sparse event. All branches are retained.
+* [Fresh preparations](../LinearQFT/Factory/Fresh.lean) randomize the raw
+  states with actual uniform coins. The proof of `round_ensemble`
+  identifies the resulting density matrix with the average over the hidden
+  error labels. Those labels are never supplied to the algorithm.
+* [One round](../LinearQFT/Factory/Round.lean) proves the existence of the
+  fixed bandwidth and the positivity of the relative-entropy exponent κ.
+  `round_error` bounds the outgoing trace error by d + 4p exp(−mκ) when
+  the incoming distance from ideal checks tensored with a reference is at
+  most d. The real input may have arbitrary correlations.
