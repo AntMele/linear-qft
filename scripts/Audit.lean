@@ -123,3 +123,6 @@ run_cmd do
 #print axioms LinearQFT.Assembly.fresh_correct
 #print axioms LinearQFT.Assembly.phases_exact
 #print axioms LinearQFT.Assembly.shift_numerator
+#print axioms LinearQFT.Assembly.Exec.safe
+#print axioms LinearQFT.Assembly.check_correct
+#print axioms LinearQFT.Assembly.round_correct

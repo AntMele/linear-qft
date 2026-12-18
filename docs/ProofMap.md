@@ -375,3 +375,9 @@ The `Assembly` directory adds a second, more detailed certificate to the registe
 `Assembly.Projects` identifies the exact address or fixed bit copied into each position. The padding register is erased coherently. `shift_numerator` proves that a shifted, truncated word gives the right phase numerator. `phases_exact` and `phases_nodup` verify a loop over `p · w` candidates for Figure 3. `fresh_correct` includes the twirl, and `fix_group_correct` implements both corrections on every copy.
 
 In `Assembly/Network.lean`, `listing_correct` turns the edge list into the two arithmetic operations per edge in Figure 5. The tape is emitted in reverse list order because the next matrix multiplies on the left. The agreement of the concrete list with this proof is the third conclusion of `Uniform.actual_decoder`.
+
+### Adaptive traces
+
+`Assembly/Readout.lean` proves that at step `i` the controller rotates wire `p−1−i` using just the `i` low bits already measured. In the check register it reads the first halves in the computational basis and visits the second halves in the verified order. `Ordered.causal` constrains the actual instruction lists.
+
+`Exec` gives the semantics of these physical tapes, indexed by input and output frames and by the free wire sets before and after each operation. `Exec.safe` proves that the total set of positions is unchanged, all outputs are disjoint, and the instructions are well formed on all outcomes. `round_correct` links the traces to the Kraus operators of an entire round. The only input to its correction function is the measured record and the RAM tables. The length bound here also counts the fair coins.
