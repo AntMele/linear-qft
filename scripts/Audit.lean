@@ -147,3 +147,12 @@ run_cmd do
 #print axioms LinearQFT.Control.Drives.feed
 #print axioms LinearQFT.Control.RoundArgs.full
 #print axioms LinearQFT.Control.cost
+#print axioms LinearQFT.Control.Plan.drive
+#print axioms LinearQFT.Control.generate
+#print axioms LinearQFT.Control.Script.causal
+#print axioms LinearQFT.Control.no_extra_branches
+#print axioms LinearQFT.implements_schedule
+#print axioms LinearQFT.upper_bound
+#print axioms LinearQFT.lower_bound
+#print axioms LinearQFT.optimal_regime
+#print axioms LinearQFT.optimal_approximate_qft

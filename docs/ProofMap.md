@@ -1,8 +1,8 @@
 # Proof map
 
-Target source SHA-256 `4fa6f5430378db07a5eacf943aa8f9e415aaa7f7ef8d6d140eb26108921b2489` (18 December 2026).
+Target source SHA-256 `12eae3c47955b8e886d3a7156b6b0bb157fc01459976a1db6c5c9077f4f80086` (18 December 2026).
 
-A claim with only a local lemma, a conditional reduction or an algorithm tested at finitely many widths is not counted as a complete theorem. Each entry below is a target until a declaration and its assumptions are listed.
+The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean). It proves Theorem I.1 given the two finite graph machines and their mathematical specifications in [`Decoder.Explicit`](../LinearQFT/External/Expanders.lean) and [`Decoder.Family`](../LinearQFT/Decoder/Family.lean). The recovery algorithm itself and the bounds on measurement error, gates, workspace and classical computation are proved here. The separate compilation sentence after the theorem requires additional work.
 
 | Manuscript | Obligation |
 |---|---|
@@ -411,3 +411,12 @@ In `Assembly/Network.lean`, `listing_correct` turns the edge list into the two a
 `Control.RoundArgs.round` controls the two physical syndrome passes, keeps the first result for the second pass, calls the RAM decoder, then produces the correction instructions. `Control.Drives.transform` handles both measurements of a block transform. The two procedures are combined by `Control.RoundArgs.full`.
 
 At job index `k` the remaining width is `n − b⌊k/2⌋`. A bit of the index selects the transform or coupling. `job_eq` proves that this gives exactly the recursive list in the quantum proof. This avoids traversing earlier jobs to get to the current one. `dispatch_eq` treats the unused positions in the final batch. `stages` checks the bank swap between rounds. `Control.cost` bounds all these loops by a constant times `n` word operations once the five parameter words and graph table are available.
+
+### Theorem I.1 with the classical cost
+
+* [The graph program](../LinearQFT/Control/Graph.lean) retains only two finite transition tables and six integers from the external graph construction. [The controller header](../LinearQFT/Control/Header.lean) computes all five parameter words and calls this program from the sole input `n`. The two divisions are proved correct by reduction to repeated subtraction.
+* [The word bound](../LinearQFT/Control/Size.lean) accounts for subexpressions, counters, indices, the decoder cap and the packed feedback words. [`Control.generate`](../LinearQFT/Control/Controller.lean) gives one controller for all sufficiently large widths, with linear word count after preprocessing, logarithmic word width and total bit time at most `c n bits(n)` including preprocessing.
+* [`Script.causal`](../LinearQFT/Control/Causality.lean) proves that the first difference between two possible tapes is the answer to the same read or toss. [`no_extra_branches`](../LinearQFT/Control/Complete.lean) proves equality of the controller records and the physical circuit histories. Every sequence of replies determines a unique history, including a sequence whose probability is zero.
+* [`optimal_regime` and `optimal_approximate_qft`](../LinearQFT/Paper/Main.lean) combine these statements. The quantifiers choose a finite controller and constants before the universal quantifier over all sufficiently large input widths. The hypothesis covers every fixed reciprocal of a positive-degree real polynomial with positive leading coefficient. More generally, the error may vary subject to an eventual inverse-polynomial lower bound and `0 < ε < 1`.
+
+The graph premise specifies only the unpadded graph, its expansion and degree conditions, and two algorithms giving dimensions and individual neighbors. The lower bound needs no such premise. The finite cost model is the random-access model used in the paper. It charges for arithmetic on the full word width.

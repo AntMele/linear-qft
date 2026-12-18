@@ -1,10 +1,14 @@
 # Linear-size approximate quantum Fourier transform
 
-A Lean 4 formalization in progress of *Approximate quantum Fourier transform with linear gate complexity* by Antonio A. Mele, Jens Eisert and Lennart Bittel.
+A Lean 4 and Mathlib formalization of *Approximate quantum Fourier transform with linear gate complexity* by Antonio A. Mele, Jens Eisert and Lennart Bittel.
 
 The target is the **adaptive** construction with inverse-polynomial error. The separate measurement-free construction at exponential accuracy is a different manuscript.
 
-## Target
+## Main result
+
+[Theorem I.1 in Lean](LinearQFT/Paper/Main.lean) is named `LinearQFT.optimal_approximate_qft`. It combines the three resource bounds below for **one circuit with one classical controller**. The upper bound takes the [strongly explicit graph construction](LinearQFT/External/Expanders.lean) used in Appendix C as an external hypothesis. The [lower bound](LinearQFT/Bounds/Lower.lean) is unconditional. The paper's separate Clifford+T claim is outside Theorem I.1.
+
+## Statement
 
 For every fixed inverse-polynomial accuracy, and all sufficiently large input widths `n`, the target channel is the positive-sign Fourier transform modulo `2^n`. The paper bounds the **unhalved** diamond norm, including inputs entangled with an arbitrary reference. The resource bounds are worst-case over outcomes, without postselection.
 
@@ -18,13 +22,13 @@ Each exact one-qubit gate, single-qubit measurement, reset or CNOT counts as one
 
 ## Verification
 
-This repository is under construction. Do not cite the complete theorem as verified on the basis of a successful build. See the [proof map](docs/ProofMap.md) for the exact statements and dependencies.
+See the [proof map](docs/ProofMap.md) for the exact statements, proofs and hypotheses. An explicit premise is still a premise even when the dependency audit succeeds.
 
 The project pins Lean and Mathlib to v4.24.0. With Elan installed, run the following in this directory.
 
 ```sh
 lake exe cache get
-lake build
+./scripts/check.sh
 ```
 
 The LaTeX manuscript, credentials, proof caches and generated binaries are excluded from the repository.
