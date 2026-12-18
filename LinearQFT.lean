@@ -1,3 +1,7 @@
+import LinearQFT.Accuracy.Arbitrary
+import LinearQFT.Accuracy.Cost
+import LinearQFT.Accuracy.Example
+import LinearQFT.Accuracy.Scale
 import LinearQFT.Assembly.Adder
 import LinearQFT.Assembly.Allocation
 import LinearQFT.Assembly.Budget
@@ -110,7 +114,13 @@ import LinearQFT.Memory.Rows
 import LinearQFT.Memory.Sheets
 import LinearQFT.Memory.Space
 import LinearQFT.Paper.Decoding
+import LinearQFT.Paper.Implementation
 import LinearQFT.Paper.Main
+import LinearQFT.Paper.Preparation
+import LinearQFT.Paper.Reference
+import LinearQFT.Paper.Reuse
+import LinearQFT.Quantum.Density
+import LinearQFT.Quantum.Statistics
 import LinearQFT.Resource.Batch
 import LinearQFT.Resource.Transition
 import LinearQFT.Scaling.Classical

@@ -168,3 +168,11 @@ run_cmd do
 #print axioms LinearQFT.Control.finite_stack
 #print axioms LinearQFT.Control.Header.graph_storage
 #print axioms LinearQFT.Control.Controller.bounded
+#print axioms LinearQFT.AccuracyBounds.arbitrary_accuracy_real
+#print axioms LinearQFT.AccuracyBounds.example_linear
+#print axioms LinearQFT.choi_preparation
+#print axioms LinearQFT.Blocks.Layout.implementation
+#print axioms LinearQFT.Blocks.Layout.implementation_at_accuracy
+#print axioms LinearQFT.replacement_statistics
+#print axioms LinearQFT.Density.statistics
+#print axioms LinearQFT.resource_error
