@@ -109,3 +109,8 @@ run_cmd do
 #print axioms LinearQFT.batch_agrees
 #print axioms LinearQFT.factory_time
 #print axioms LinearQFT.Scaling.decoding_time
+#print axioms LinearQFT.Uniform.partition_count
+#print axioms LinearQFT.Uniform.scheduled_accuracy
+#print axioms LinearQFT.Uniform.scheduled_program
+#print axioms LinearQFT.Uniform.actual_decoder
+#print axioms LinearQFT.Uniform.integer_bounds

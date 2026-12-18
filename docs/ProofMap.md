@@ -342,3 +342,20 @@ two machines for the cited expander construction is claimed in this project.
   [`Scaling.decoding_time`](../LinearQFT/Scaling/Classical.lean) bounds
   this work by a constant times n bits(bits(n)) under the parameters of
   Section V. Generating elementary gate instructions is separate.
+
+### Integer-only schedule for the time bound
+
+The earlier `finite_accuracy` theorem uses the exact real ceilings in
+the paper. To make uniformity explicit, the
+[integer version](../LinearQFT/Uniform/Partition.lean) takes a fixed d
+with ε ≥ n⁻ᵈ. It uses b = min(n,(d+8) bits(n)) and the first allowed
+batch above a fixed integer multiple of bits(n). Only constants depend
+on the accuracy class and the graph family. The block count and the
+round count use integer ceiling division.
+
+[`scheduled_accuracy`](../LinearQFT/Uniform/Accuracy.lean) proves the same
+ε/2 guarantee for these conservative parameters. [`integer_bounds` and
+`actual_decoder`](../LinearQFT/Uniform/Results.lean) prove the simultaneous
+quantum, qubit, random-bit and decoding bounds and identify the lookup
+tables and correction result on every record. These are two parameter
+choices for the same construction.
