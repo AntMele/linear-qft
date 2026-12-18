@@ -130,3 +130,6 @@ run_cmd do
 #print axioms LinearQFT.Assembly.block_correct
 #print axioms LinearQFT.Assembly.run_correct
 #print axioms LinearQFT.Assembly.run_budget
+#print axioms LinearQFT.Assembly.routing_correct
+#print axioms LinearQFT.Assembly.assembled
+#print axioms LinearQFT.Assembly.encoded_schedule

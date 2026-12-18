@@ -8,6 +8,8 @@ import LinearQFT.Assembly.Coupling
 import LinearQFT.Assembly.Delivery
 import LinearQFT.Assembly.Diagonal
 import LinearQFT.Assembly.Emit
+import LinearQFT.Assembly.Encoded
+import LinearQFT.Assembly.Encoding
 import LinearQFT.Assembly.Exec
 import LinearQFT.Assembly.Footprint
 import LinearQFT.Assembly.Gradient
@@ -17,11 +19,14 @@ import LinearQFT.Assembly.Modular
 import LinearQFT.Assembly.Network
 import LinearQFT.Assembly.Order
 import LinearQFT.Assembly.Parallel
+import LinearQFT.Assembly.Program
 import LinearQFT.Assembly.Projection
 import LinearQFT.Assembly.Pulse
 import LinearQFT.Assembly.Readout
+import LinearQFT.Assembly.Reverse
 import LinearQFT.Assembly.Reversible
 import LinearQFT.Assembly.Round
+import LinearQFT.Assembly.Routing
 import LinearQFT.Assembly.Safety
 import LinearQFT.Assembly.Scan
 import LinearQFT.Assembly.Space

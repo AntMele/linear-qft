@@ -387,3 +387,9 @@ In `Assembly/Network.lean`, `listing_correct` turns the edge list into the two a
 `Assembly/Allocation.lean` reserves two banks of `2h` checks, `2h` delivery pairs and three temporary registers, where `m = 4h`. The two check banks alternate. `pool_card` counts exactly `3mp + 2p + 1` auxiliary qubits and `short_address` bounds all address fields. `block_correct` and `couple_correct` handle both operations of Figure 2, including projected operands, outcome-dependent angles and restoration to the input wires. `Aligned.schedule` associates one physical job with each abstract consumer.
 
 `run_correct` verifies the whole adaptive stream on the same positions, including reset, recycling, partial final batches and the last checks. `run_budget` bounds the length of every resulting tape by the sum of the gate and fair-bit bounds already established for this schedule.
+
+### Output ordering and instruction lengths
+
+`routing_correct` proves that reversing the bits in each block and then reversing the full register implements the final permutation, including a short last block. Each exchange uses three CNOTs, with at most `3n` CNOTs in all.
+
+`Assembly.encoded_schedule` checks the same `Uniform.channel` as `Uniform.integer_bounds`. The output is on the original input wires. On every branch the length is linear in `n`, the auxiliary pool is finite and of size at most `spaceFactor · bits(n)²`, and the angle exponent is at most `2b+1`. The fixed-width encoder uses two four-bit tags, a three-bit opcode, a result bit and four logarithmic-width fields. Every tape round-trips through the encoder and decoder, using at most `outputFactor · n · bits(n)` bits. This is a bound on the size of the instruction record. The time to compute it is a separate question.
