@@ -420,3 +420,7 @@ At job index `k` the remaining width is `n − b⌊k/2⌋`. A bit of the index s
 * [`optimal_regime` and `optimal_approximate_qft`](../LinearQFT/Paper/Main.lean) combine these statements. The quantifiers choose a finite controller and constants before the universal quantifier over all sufficiently large input widths. The hypothesis covers every fixed reciprocal of a positive-degree real polynomial with positive leading coefficient. More generally, the error may vary subject to an eventual inverse-polynomial lower bound and `0 < ε < 1`.
 
 The graph premise specifies only the unpadded graph, its expansion and degree conditions, and two algorithms giving dimensions and individual neighbors. The lower bound needs no such premise. The finite cost model is the random-access model used in the paper. It charges for arithmetic on the full word width.
+
+### Lower bound for the physical instruction set
+
+[`Physical.lower`](../LinearQFT/Bounds/Physical.lean) works directly with the addressed `Exec` semantics used in the upper bound. Each nonzero branch matrix element preserves the value on every untouched wire. On the all-zero input, each branch of fewer than `n/2` quantum operations therefore has at least one zero output bit. The bit may depend on the branch. This suffices for the support test in the proof. Tosses of classical coins are free in this bound.

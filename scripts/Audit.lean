@@ -156,3 +156,4 @@ run_cmd do
 #print axioms LinearQFT.lower_bound
 #print axioms LinearQFT.optimal_regime
 #print axioms LinearQFT.optimal_approximate_qft
+#print axioms LinearQFT.Physical.lower

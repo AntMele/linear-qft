@@ -1,4 +1,5 @@
 import LinearQFT.Control.Complete
+import LinearQFT.Bounds.Physical
 
 /-!
 # Theorem I.1. Optimal approximate QFT
@@ -32,11 +33,15 @@ def AdaptiveUpper (ε : ℕ → ℝ) :=
       F.TP ∧ F.DiamondLE (fourierChannel n) (ε n) ∧
       Implements C F (G*n) (A*bits n^2) ∧ C.time n ≤ T*n*bits n
 
-/-- Every competing algorithm is allowed an arbitrary workspace, with
-charged operations acting on at most two data wires per history. -/
+/-- The same lower bound holds directly for addressed circuits and
+for the relaxed local-history model. In the first formulation coin
+tosses are free. The second permits arbitrary workspace operations. -/
 def AdaptiveLower (ε : ℕ → ℝ) :=
   ∀ᶠ n in atTop, ∀ (F : Process (Word n) (Word n)) (q : ℕ),
-    Locality.RunsIn F q → F.DiamondLE (fourierChannel n) (ε n) → n ≤ 2*q
+    F.DiamondLE (fourierChannel n) (ε n) →
+    (∀ (S T : Set Wire) (t : F.Outcome → Tape),
+      Exec S T (word data n) (word data n) F t → (∀ i, Physical.count (t i) ≤ q) → n ≤ 2*q) ∧
+    (Locality.RunsIn F q → n ≤ 2*q)
 
 theorem implements_schedule (S : Setup) (E : Decoder.Explicit S.family)
     (d n : ℕ) (hn : 0 < n) (h2 : bits n^2 ≤ n) (h3 : bits n^3 ≤ n)
@@ -63,7 +68,8 @@ theorem upper_bound {A : Decoder.Family} (E : Decoder.Explicit A)
 theorem lower_bound {ε : ℕ → ℝ} (he : PolynomialRegime ε) : AdaptiveLower ε := by
   obtain ⟨d,hd⟩ := he
   filter_upwards [hd] with n h
-  exact fun _ _ hr ha => adaptive_lower_bound hr ha h.2.1
+  exact fun _ _ ha => ⟨fun _ _ _ hF hc => Physical.lower hF hc ha h.2.1,
+    fun hr => adaptive_lower_bound hr ha h.2.1⟩
 
 theorem optimal_regime {A : Decoder.Family} (E : Decoder.Explicit A)
     {ε : ℕ → ℝ} (he : PolynomialRegime ε) : AdaptiveUpper ε ∧ AdaptiveLower ε :=

@@ -39,6 +39,9 @@ import LinearQFT.Assembly.Wires
 import LinearQFT.Assembly.Words
 import LinearQFT.Blocks.Width
 import LinearQFT.Bounds.Lower
+import LinearQFT.Bounds.Physical
+import LinearQFT.Bounds.Preserved
+import LinearQFT.Bounds.Touches
 import LinearQFT.Circuit.Adder
 import LinearQFT.Circuit.Bounds
 import LinearQFT.Circuit.Inputs
