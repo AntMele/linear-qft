@@ -1,0 +1,40 @@
+# A linear-size quantum Fourier transform at exponential accuracy
+
+**Antonio Anna Mele, Jens Eisert and Lennart Bittel**
+
+[Read the paper (PDF)](paper/measurement-free-qft.pdf) · [LaTeX source](paper/main.tex) · [Numerical checks](checks/README.md)
+
+We show that the quantum Fourier transform on $n$ qubits can be implemented with **$\Theta(n)$ gates and no measurements** at diamond norm error $2^{-n}$. The circuit uses only Hadamard, $T$ and CNOT gates. The same bounds hold for the controlled QFT.
+
+## Resource bounds
+
+We count the classical bit operations needed to generate the entire gate list, including the wire indices.
+
+| Diamond norm error | Gates | Auxiliary qubits | Classical bit operations |
+| --- | --- | --- | --- |
+| $2^{-n}$ | $\Theta(n)$ | $O(n)$ | $\widetilde O(n)$ |
+| $n^{-c}$ for fixed $c>0$ | $\Theta(n)$ | $O(\log n)$ | $O(n\log n)$ |
+| $0<\varepsilon<1$ | $O(n+\log(1/\varepsilon))$ | $O(\log(2n/\varepsilon))$ | $\widetilde O(n+\log(1/\varepsilon))$ |
+
+Here $\widetilde O$ suppresses polylogarithmic factors. A CNOT may act on any pair of qubits. The error bound holds even when the input is entangled with a reference.
+
+## How the construction works
+
+We reduce the QFT to shorter transforms on overlapping pairs of blocks. Within each short transform, we arrange the couplings in two layers and implement the phases in each layer together. Averaging coherently over shifts of the input and output reduces the effect of reordering the couplings to a single scalar that we can correct.
+
+Section II compares this construction with our earlier adaptive QFT. Section IV gives an overview of the proof. To see how the bounds follow from the short transforms, read Sections VII and XI. The constants in the unitary construction are very large. At inverse-polynomial error, the earlier adaptive circuit is simpler and more practical.
+
+## Reproducing the paper and checks
+
+The [source](paper/main.tex) includes the figures and bibliography. With a full TeX Live installation, run the following from the repository root to generate `paper/build/main.pdf`.
+
+```sh
+cd paper
+latexmk -pdf -outdir=build main.tex
+```
+
+The [eight small-instance checks](checks/README.md) test individual identities and error estimates. Run them from the repository root with Python 3.10 or later and NumPy.
+
+```sh
+python3 checks/run_all.py
+```
