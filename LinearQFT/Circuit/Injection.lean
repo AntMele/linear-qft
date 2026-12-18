@@ -19,7 +19,7 @@ theorem couple_cost (h3 : 3 ≤ P) (hp : p ≤ P) {f g : A → Word p} (h : Adde
     (by simp only [Pair,width_prod,width_word]; omega) le_rfl
 
 theorem block_cost (h3 : 3 ≤ P) (hp : p ≤ P) (ha : a ≤ p) :
-    Program P (blockUse a p) (144*p+3) (a+4*p+1) 0 := by
+    Program P (blockUse a p) (147*p+3) (a+4*p+1) 0 := by
   have hi := (Program.append (A := Word a) (plus_cost (P := P) a)).left (Pair p)
   rw [Process.single_ref] at hi
   have hc := hi.pre (couple_cost h3 hp (block_addends p a))

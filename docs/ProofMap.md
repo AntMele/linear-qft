@@ -241,7 +241,11 @@ separate analysis of the operations realizing this channel.
   certificates.
 * [Figure 2](../LinearQFT/Circuit/Injection.lean) uses at most 150p
   elementary operations per consumer and 5p qubits beyond the data,
-  including the resource itself. [Figures 4 and 5](../LinearQFT/Circuit/Syndrome.lean)
+  including the resource itself.
+  [`Program.swap_read`](../LinearQFT/Circuit/Measurements.lean) explicitly
+  exchanges the temporary output with the data before measuring the old
+  input. The three CNOTs per transferred bit are included in this budget.
+  [Figures 4 and 5](../LinearQFT/Circuit/Syndrome.lean)
   and [the round](../LinearQFT/Circuit/Round.lean) include both correction
   passes, every measurement, all resets and 2mp independent fair bits.
 * [Delivery](../LinearQFT/Circuit/Delivery.lean) and

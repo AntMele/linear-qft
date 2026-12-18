@@ -114,3 +114,4 @@ run_cmd do
 #print axioms LinearQFT.Uniform.scheduled_program
 #print axioms LinearQFT.Uniform.actual_decoder
 #print axioms LinearQFT.Uniform.integer_bounds
+#print axioms LinearQFT.Circuit.Program.swap_read
