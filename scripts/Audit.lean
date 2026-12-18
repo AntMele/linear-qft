@@ -115,3 +115,7 @@ run_cmd do
 #print axioms LinearQFT.Uniform.actual_decoder
 #print axioms LinearQFT.Uniform.integer_bounds
 #print axioms LinearQFT.Circuit.Program.swap_read
+#print axioms LinearQFT.Assembly.Emit.fits
+#print axioms LinearQFT.Assembly.toff_correct
+#print axioms LinearQFT.Assembly.add_correct
+#print axioms LinearQFT.Assembly.sub_correct

@@ -363,3 +363,9 @@ round count use integer ceiling division.
 quantum, qubit, random-bit and decoding bounds and identify the lookup
 tables and correction result on every record. These are two parameter
 choices for the same construction.
+
+### Physical instructions for reversible gates
+
+The `Assembly` directory adds a second, more detailed certificate to the register-level proofs in `Circuit`. A `Pulse` records a physical location and, for a rotation, the actual dyadic numerator and denominator exponent. A `View` must preserve the address of every bit. `Emit.fits` proves that a coherent tape on a valid input frame stays inside the live and allocated positions, that its CNOTs use distinct wires, and that every phase numerator is in range.
+
+`cp_correct`, `toff_correct`, `add_correct` and `sub_correct` verify the instruction sequences against their full matrices. The last two use a single reset carry, visit low to high bits and then return in reverse order, and restore the carry. The lengths are 5, 19, and `42p+1` for either arithmetic operation. The ripple circuit uses at most three bits of angular precision.
