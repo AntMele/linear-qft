@@ -2,7 +2,7 @@ import LinearQFT.Scaling.Length
 import LinearQFT.Fourier.Digits
 
 /-!
-Interface for an imported strongly explicit graph construction.
+Machine model for the two graph programs in LinearQFT.BitCode.
 
 A machine has a fixed finite instruction table, six input/output stacks
 and two scratch stacks. Reading or writing one bit takes one step.

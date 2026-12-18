@@ -2,10 +2,10 @@ import LinearQFT.External.BitMachine
 import LinearQFT.Tables.Time
 
 /-!
-The outside input for Appendix C is a strongly explicit lossless graph
-family, as in Golowich, Theorem 2, Remark 10 and Claim 15, using the
-type A complexes of O'Donnell and Pratt, Theorem 42(1). The reference
-and scope of this interface are discussed in docs/ProofMap.md.
+Appendix C uses a strongly explicit lossless graph family. This file
+specifies the interface for that construction. LinearQFT.Expanders
+proves the graph properties and LinearQFT.BitCode implements both
+programs. See docs/ProofMap.md for the relation to the cited construction.
 
 The two finite machines give dimensions and single neighbors of the
 UNPADDED graph. They have no access to the message, the syndrome, a

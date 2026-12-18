@@ -10,8 +10,7 @@ namespace LinearQFT
 open DecodeRAM Decoder Compact Factory Resource
 
 set_option synthInstance.maxSize 512 in
-theorem modular_recovery_with_space {A : Family} (E : Explicit A)
-    (t p : ℕ) (hp : 0 < p) :
+def DecodingBound {A : Family} (E : Explicit A) (t p : ℕ) : Prop :=
     let i := A.pick t
     let m := A.batch i
     let h := A.size i
@@ -26,7 +25,11 @@ theorem modular_recovery_with_space {A : Family} (E : Explicit A)
     E.graphTime t ≤ E.factor * m * bits (m+2)^E.polyDegree ∧
     batchTime m h p A.d A.D a ≤ decodeFactor A.d A.D * (m*p) * bits (m*p+2) ∧
     Stores (Storage h p A.d A.D) (space h p A.d A.D) ∧
-    space h p A.d A.D ≤ memFactor A.d A.D * (h*p + h*bits (m+2)) := by
+    space h p A.d A.D ≤ memFactor A.d A.D * (h*p + h*bits (m+2))
+
+theorem modular_recovery_with_space {A : Family} (E : Explicit A)
+    (t p : ℕ) (hp : 0 < p) :
+    DecodingBound E t p := by
   let C := A.code (A.pick t)
   have he := E.tables_correct t
   have hh := Nat.zero_lt_of_lt (A.size_gt (A.pick t))

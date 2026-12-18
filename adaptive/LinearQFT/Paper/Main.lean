@@ -1,13 +1,14 @@
 import LinearQFT.Control.Complete
 import LinearQFT.Workspace.Controller
 import LinearQFT.Bounds.Physical
+import LinearQFT.BitCode.Explicit
 
 /-!
 # Theorem I.1. Optimal approximate QFT
 
-The explicit lossless graph construction is the external input from
-Appendix C. The controller, the physical circuit, the error bound and
-the resource accounting below all refer to the same channel.
+The controller, the physical circuit, the error bound and the resource
+accounting below all refer to the same channel. BitCode.construction
+supplies the graph and both finite machines required in Appendix C.
 -/
 
 noncomputable section
@@ -76,17 +77,18 @@ theorem lower_bound {ε : ℕ → ℝ} (he : PolynomialRegime ε) : AdaptiveLowe
   exact fun _ _ ha => ⟨fun _ _ _ hF hc => Physical.lower hF hc ha h.2.1,
     fun hr => adaptive_lower_bound hr ha h.2.1⟩
 
-theorem optimal_regime {A : Decoder.Family} (E : Decoder.Explicit A)
-    {ε : ℕ → ℝ} (he : PolynomialRegime ε) : AdaptiveUpper ε ∧ AdaptiveLower ε :=
-  ⟨upper_bound E he,lower_bound he⟩
+theorem optimal_regime {ε : ℕ → ℝ} (he : PolynomialRegime ε) :
+    AdaptiveUpper ε ∧ AdaptiveLower ε := by
+  obtain ⟨A,⟨E⟩⟩ := BitCode.construction
+  exact ⟨upper_bound E he,lower_bound he⟩
 
 /-- Theorem I.1 for the reciprocal of any fixed real polynomial of
 positive degree with positive leading coefficient. The slightly weaker
 nonnegativity premise suffices since the degree is positive. -/
-theorem optimal_approximate_qft {A : Decoder.Family} (E : Decoder.Explicit A)
+theorem optimal_approximate_qft
     (p : ℝ[X]) (hd : 0 < p.degree) (hl : 0 ≤ p.leadingCoeff) :
     let ε := fun n : ℕ => (p.eval (n:ℝ))⁻¹
     AdaptiveUpper ε ∧ AdaptiveLower ε :=
-  optimal_regime E (inverse_polynomial p hd hl)
+  optimal_regime (inverse_polynomial p hd hl)
 
 end LinearQFT

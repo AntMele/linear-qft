@@ -197,3 +197,8 @@ run_cmd do
 #print axioms LinearQFT.compile_schedule
 #print axioms LinearQFT.clifford_t_qft
 #print axioms LinearQFT.BitCode.Counter.correct
+#print axioms LinearQFT.BitCode.Lookup.query
+#print axioms LinearQFT.BitCode.asked
+#print axioms LinearQFT.BitCode.explicit
+#print axioms LinearQFT.BitCode.construction
+#print axioms LinearQFT.uniform_factory

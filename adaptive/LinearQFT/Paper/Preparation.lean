@@ -10,8 +10,7 @@ The classical cost in the lemma covers the checks and decoding.
 namespace LinearQFT
 open Factory Decoder Circuit AccuracyBounds
 
-theorem choi_preparation (S : Setup) (E : Explicit S.family)
-    {p Q : ℕ} (hp : 0 < p) (hQ : 0 < Q) {ε : ℝ} (hε : 0 < ε) (h1 : ε ≤ 1) :
+def PreparationBound (S : Setup) (E : Explicit S.family) (p Q : ℕ) (ε : ℝ) : Prop :=
     let m := S.batch p Q ε
     let B := S.count p Q ε
     let F := S.execute ε (outputs p Q)
@@ -20,7 +19,11 @@ theorem choi_preparation (S : Setup) (E : Explicit S.family)
     F.TP ∧ TraceLE (F.act (pureState (blank p Q)) - pureState (clean p Q)) ε ∧
     Program (max 3 (p+1)) F ((costFactor S.band S.family.d+6)*(Q*p+m*p^2))
       (Q*(2*p)+(3*m*p+3*p)) (randomBits Q m p) ∧
-    E.factoryTime Q p (S.need p Q ε) ≤ E.factoryCharge Q p m := by
+    E.factoryTime Q p (S.need p Q ε) ≤ E.factoryCharge Q p m
+
+theorem choi_preparation (S : Setup) (E : Explicit S.family)
+    {p Q : ℕ} (hp : 0 < p) (hQ : 0 < Q) {ε : ℝ} (hε : 0 < ε) (h1 : ε ≤ 1) :
+    PreparationBound S E p Q ε := by
   have hc := preparation_program S Q ε hp
   exact ⟨batch_log S hp hQ hε h1,S.enough _ _ _,S.produced _ _ _,hc.tp,
     joint_preparation S Q hp hε,hc.mono (factory_bound _ _) le_rfl le_rfl,

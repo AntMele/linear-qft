@@ -31,8 +31,8 @@ theorem batch_time (C : Decoder.Code h) {a : Mem} (ht : Tables C.graph a)
   unfold decodeFactor listFactor
   exact le_of_eq (by ring)
 
-/-- Lemma IV.3, including the cost and actual recovery program. The
-outside input is solely the unpadded strongly explicit graph family. -/
+/-- Lemma IV.3 for any strongly explicit graph family, including the
+cost of the recovery program. The uniform instance is in Paper.Factory. -/
 theorem modular_recovery (t p : ℕ) (hp : 0 < p) :
     let i := A.pick t
     let m := A.batch i

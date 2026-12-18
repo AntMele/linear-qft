@@ -2,7 +2,7 @@
 
 Target source SHA-256 `8f5606eb22ef01b947b5d8f5e87e34b81012da2ade29b66af284456766531cd8` (18 December 2026).
 
-The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean). It proves Theorem I.1 given the two finite graph machines and their mathematical specifications in [`Decoder.Explicit`](../LinearQFT/External/Expanders.lean) and [`Decoder.Family`](../LinearQFT/Decoder/Family.lean). The recovery algorithm itself and the bounds on measurement error, gates, workspace and classical computation are proved here. The separate [Clifford+T claim](../LinearQFT/Paper/CliffordT.lean) after the theorem is proved independently of these machine inputs.
+The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean). It proves Theorem I.1 for each fixed polynomial of positive degree and positive leading coefficient. The proof includes both [the graph construction](../LinearQFT/Expanders/Family.lean) and [the bit programs](../LinearQFT/BitCode/Explicit.lean) required for the classical bounds. [`uniform_factory`](../LinearQFT/Paper/Factory.lean) uses one choice of graph and programs for all word widths, batch sizes and preparation accuracies. The separate [Clifford+T claim](../LinearQFT/Paper/CliffordT.lean) concerns the same scheduled quantum channel.
 
 | Manuscript | Obligation |
 |---|---|
@@ -21,8 +21,7 @@ Reference identifiers are the section and lemma numbers in the pinned source. A 
 
 ## Checked declarations
 
-All names are relative to the namespace `LinearQFT`. External mathematical
-hypotheses are listed separately from Lean's foundational axioms.
+All names are relative to the namespace `LinearQFT`. The proof uses the standard foundations of Lean and Mathlib. The individual lemmas often take a graph family as an input so that they can also be used with other constructions.
 
 ### Channels and Fourier transform
 
@@ -128,13 +127,9 @@ There is no external theorem hypothesis.
   Equality at the threshold τm is included. [`four_expands`](../LinearQFT/Decoder/Padding.lean)
   proves the reduction to exactly m/4 rows, including disjoint copies and padding.
 
-**External input.** `Decoder.Family` specifies the family of graphs before
-padding. Its use is explicit wherever a uniform sequence of sizes is required.
-The intended source is [Golowich, Theorem 2, Remark 10 and Claim 15](https://arxiv.org/abs/2306.07551v2)
+**Choice of graph.** [`Decoder.Family`](../LinearQFT/Decoder/Family.lean) specifies the graphs before padding. The manuscript appeals to [Golowich, Theorem 2, Remark 10 and Claim 15](https://arxiv.org/abs/2306.07551v2)
 with [O'Donnell and Pratt, Theorem 42, part 1](https://doi.org/10.4230/LIPIcs.CCC.2022.18).
-These deep expander constructions have not been formalized here. For any supplied
-family the four-copy construction, the threshold μ/(4(d+1)) and the bound on
-the first admissible size above a given target are checked in Lean.
+We prove the required properties directly with [a different base graph](#a-self-contained-construction-for-appendix-c). The four-copy construction, the threshold μ/(4(d+1)) and the bound on the first admissible size above a given target hold for any family meeting the specification.
 
 ### Figures 3–5 and Lemmas IV.4 and IV.5
 
@@ -256,9 +251,7 @@ separate analysis of the operations realizing this channel.
   certify the same programs used in the trace and diamond error proofs.
   With Q = 2L−1, p = 2b, and m selected by the factory, the latter bound
   is 2(5w+172d+235)(Q+m)p + 6mp² + 3n operations, including the final
-  permutation. The only external mathematical input here is still the
-  expander family. A program certificate alone does not bound the time taken
-  by the classical controller.
+  permutation. These lemmas use only the expansion and degree conditions. The controller also needs the time bounds for computing the graph.
 
 ### Inverse-polynomial accuracy and asymptotic quantum bounds
 
@@ -320,15 +313,13 @@ separate analysis of the operations realizing this channel.
   and identify the emitted list with the actual syndrome extraction network.
   One pass through this list has dm pairs.
 
-### External graph interface and total decoding work
+### Graph interface and total decoding work
 
 [`Decoder.Explicit`](../LinearQFT/External/Expanders.lean) adds two fixed
 [finite machines](../LinearQFT/External/BitMachine.lean) to a `Decoder.Family`.
 One reports the two dimensions from the graph index. The other reports the
 k-th neighbor of a vertex in the unpadded graph. Both must halt within a
-fixed polynomial in the bit length of the graph size. This is the precise
-**external hypothesis** used for the classical bounds. No instance of these
-two machines for the cited expander construction is claimed in this project.
+fixed polynomial in the bit length of the graph size. [`BitCode.construction`](../LinearQFT/BitCode/Explicit.lean) supplies a graph family with both machines and their time bounds.
 
 * `find_correct` proves that the finite search selects the first admissible
   size. `tables_correct` proves that querying those machines and running
@@ -414,12 +405,12 @@ At job index `k` the remaining width is `n − b⌊k/2⌋`. A bit of the index s
 
 ### Theorem I.1 with the classical cost
 
-* [The graph program](../LinearQFT/Control/Graph.lean) retains only two finite transition tables and six integers from the external graph construction. [The controller header](../LinearQFT/Control/Header.lean) computes all five parameter words and calls this program from the sole input `n`. The two divisions are proved correct by reduction to repeated subtraction.
+* [The graph program](../LinearQFT/Control/Graph.lean) retains only two finite transition tables and six integers from the graph construction. [The controller header](../LinearQFT/Control/Header.lean) computes all five parameter words and calls this program from the sole input `n`. The two divisions are proved correct by reduction to repeated subtraction.
 * [The word bound](../LinearQFT/Control/Size.lean) accounts for subexpressions, counters, indices, the decoder cap and the packed feedback words. [`Control.generate`](../LinearQFT/Control/Controller.lean) gives one controller for all sufficiently large widths, with linear word count after preprocessing, logarithmic word width and total bit time at most `c n bits(n)` including preprocessing.
 * [`Script.causal`](../LinearQFT/Control/Causality.lean) proves that the first difference between two possible tapes is the answer to the same read or toss. [`no_extra_branches`](../LinearQFT/Control/Complete.lean) proves equality of the controller records and the physical circuit histories. Every sequence of replies determines a unique history, including a sequence whose probability is zero.
 * [`optimal_regime` and `optimal_approximate_qft`](../LinearQFT/Paper/Main.lean) combine these statements. The quantifiers choose a finite controller and constants before the universal quantifier over all sufficiently large input widths. The hypothesis covers every fixed reciprocal of a positive-degree real polynomial with positive leading coefficient. More generally, the error may vary subject to an eventual inverse-polynomial lower bound and `0 < ε < 1`.
 
-The graph premise specifies only the unpadded graph, its expansion and degree conditions, and two algorithms giving dimensions and individual neighbors. The lower bound needs no such premise. The finite cost model is the random-access model used in the paper. It charges for arithmetic on the full word width.
+The finite cost model is the random-access model used in the paper. It charges for arithmetic on the full word width.
 
 ### Lower bound for the physical instruction set
 
@@ -460,7 +451,7 @@ The proof of [`Seed.family`](../LinearQFT/Expanders/Family.lean) gives an altern
 * [`poincare`](../LinearQFT/Expanders/Energy.lean) and [`contract`](../LinearQFT/Expanders/Mixing.lean) prove a uniform spectral gap on the binary torus by Fourier analysis. This is a variant of the Margulis–Gabber–Galil construction. For background on the Fourier argument see [Lee, *On expanders from the action of GL(2,ℤ)*](https://homes.cs.washington.edu/~jrl/papers/pdf/margulis.pdf). We use two translations, four positive shears and two holding moves. The two shears in each direction have slopes 3 and 6. [`disjoint_images`](../LinearQFT/Expanders/Escape.lean) proves that each low nonzero frequency can be sent to two different frequencies without overlap.
 * A column specifies a point and 32 independent walks of a fixed length r starting at that point. Each endpoint, together with its walk position, has a copy of the same small check graph. [`Local.enough`](../LinearQFT/Expanders/Local.lean) proves that an appropriate fixed table exists by finite counting. The choice of this table precedes the choice of the input width.
 * [`total_load`](../LinearQFT/Expanders/Light.lean) bounds the number of incidences at endpoints where the local expansion guarantee might fail. At least 30 out of the 32 incidences per column qualify on average. Each such incidence contributes at least 30 checks on average. Thus [`reach_lower`](../LinearQFT/Expanders/Raw.lean) gives at least 900s distinct checks for a small set of s columns. With degree 1024, the required bound is 896s. The size ratio is exactly 4. The proof makes no claim that these constants are practical.
-* [`quantum_unconditional` and `recovery_unconditional`](../LinearQFT/Paper/Quantum.lean) no longer have a graph premise. These statements separate the quantum bounds and correctness of the modular decoder from the cost of computing the graph. [`Seed.entry`](../LinearQFT/Expanders/Sorted.lean) identifies the sorted neighbor queried by the classical controller.
+* [`quantum_unconditional` and `recovery_unconditional`](../LinearQFT/Paper/Quantum.lean) use only the graph properties. These statements separate the quantum bounds and correctness of the modular decoder from the cost of computing the graph. [`Seed.entry`](../LinearQFT/Expanders/Sorted.lean) identifies the sorted neighbor queried by the classical controller.
 
 ### Compiling with imperfect phase states
 
@@ -476,4 +467,8 @@ The proof of [`Seed.family`](../LinearQFT/Expanders/Family.lean) gives an altern
 
 Both programs use the [same bit machine](../LinearQFT/External/BitMachine.lean) as the classical cost theorem. [Composition and iteration](../LinearQFT/BitCode/Compose.lean) redirect transitions of a finite control. Each transition reads or writes a single bit, and [the simulation](../LinearQFT/BitCode/Machine.lean) preserves the step count.
 
-For the graph of index $p$, put $a=96r$, where $r$ is fixed by the choice of seed. [The dimension program](../LinearQFT/BitCode/Dimensions.lean) writes the binary expansions of $2^{a+2p}$ and $2^{a+2p-2}$. It appends two zeros per [decrement](../LinearQFT/BitCode/Decrement.lean) until the index reaches zero. The bound includes all tape accesses, even when $p=0$.
+For the graph of index $p$, put $a=96r$, where $r$ is fixed by the choice of seed. [The dimension program](../LinearQFT/BitCode/Dimensions.lean) writes the binary expansions of $2^{a+2p}$ and $2^{a+2p-2}$. It adds two low zeros to each answer per [decrement](../LinearQFT/BitCode/Decrement.lean) until the index reaches zero. The bound includes all tape accesses, even when $p=0$.
+
+For a neighbor query, the [first ten port bits and the low $a$ column bits](../LinearQFT/BitCode/Read.lean) select a short walk and a local check. The walk acts on the two coordinates by [two affine forms](../LinearQFT/BitCode/Affine.lean). Each form $u x+v y+c$ needs only [a carry between zero and $u+v+c$](../LinearQFT/BitCode/Carry.lean), so the carries fit in the fixed control. The [machine](../LinearQFT/BitCode/PairStream.lean) reads and writes one pair of bits at a time. [The resulting integer](../LinearQFT/BitCode/Row.lean) is the address of the requested check, including the case of zero. [`asked`](../LinearQFT/BitCode/Explicit.lean) proves that this is precisely the requested entry in increasing order.
+
+For $h$ columns, both machines halt within $64\,\mathrm{bits}(h+2)^2$ transitions. The time bound counts one transition per bit operation. The fixed table may be very large. Only its existence is needed to choose a single finite controller before the input width is known.
