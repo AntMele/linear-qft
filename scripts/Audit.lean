@@ -179,3 +179,5 @@ run_cmd do
 #print axioms LinearQFT.Compiler.Valid.bind
 #print axioms LinearQFT.Compiler.Rotations.program
 #print axioms LinearQFT.Compiler.of_gates
+#print axioms LinearQFT.Compiler.Phases.step
+#print axioms LinearQFT.Compiler.all_rotations
