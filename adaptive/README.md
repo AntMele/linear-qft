@@ -58,3 +58,5 @@ used by the project declarations. Only Lean's standard `propext`,
 `Quot.sound` and `Classical.choice` are allowed. The audit checks every source module and rejects incomplete proofs.
 It also tests the types of the main result and the addressed Clifford+T
 result, so adding a new hypothesis to either statement fails the check.
+
+Finally, [the replay script](scripts/Replay.lean) asks Lean's kernel to check the compiled declarations again, starting with just the external imports. Its count is smaller than the audit's because the same equation lemma can occur in several modules and the compiler generates extra executable code for recursive definitions. The script checks that repeated proofs are identical. It rechecks the logical definitions and all proofs.
