@@ -126,3 +126,7 @@ run_cmd do
 #print axioms LinearQFT.Assembly.Exec.safe
 #print axioms LinearQFT.Assembly.check_correct
 #print axioms LinearQFT.Assembly.round_correct
+#print axioms LinearQFT.Assembly.pool_card
+#print axioms LinearQFT.Assembly.block_correct
+#print axioms LinearQFT.Assembly.run_correct
+#print axioms LinearQFT.Assembly.run_budget

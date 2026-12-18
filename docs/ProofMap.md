@@ -381,3 +381,9 @@ In `Assembly/Network.lean`, `listing_correct` turns the edge list into the two a
 `Assembly/Readout.lean` proves that at step `i` the controller rotates wire `p−1−i` using just the `i` low bits already measured. In the check register it reads the first halves in the computational basis and visits the second halves in the verified order. `Ordered.causal` constrains the actual instruction lists.
 
 `Exec` gives the semantics of these physical tapes, indexed by input and output frames and by the free wire sets before and after each operation. `Exec.safe` proves that the total set of positions is unchanged, all outputs are disjoint, and the instructions are well formed on all outcomes. `round_correct` links the traces to the Kraus operators of an entire round. The only input to its correction function is the measured record and the RAM tables. The length bound here also counts the fair coins.
+
+### Recycling and consumption
+
+`Assembly/Allocation.lean` reserves two banks of `2h` checks, `2h` delivery pairs and three temporary registers, where `m = 4h`. The two check banks alternate. `pool_card` counts exactly `3mp + 2p + 1` auxiliary qubits and `short_address` bounds all address fields. `block_correct` and `couple_correct` handle both operations of Figure 2, including projected operands, outcome-dependent angles and restoration to the input wires. `Aligned.schedule` associates one physical job with each abstract consumer.
+
+`run_correct` verifies the whole adaptive stream on the same positions, including reset, recycling, partial final batches and the last checks. `run_budget` bounds the length of every resulting tape by the sum of the gate and fair-bit bounds already established for this schedule.
