@@ -162,3 +162,4 @@ run_cmd do
 #print axioms LinearQFT.Compact.storage_bits
 #print axioms LinearQFT.Compact.work_bound
 #print axioms LinearQFT.modular_recovery_with_space
+#print axioms LinearQFT.DecodeRAM.compactCompute_eq

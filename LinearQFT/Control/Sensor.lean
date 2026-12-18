@@ -91,12 +91,12 @@ inductive Query
 deriving Repr
 
 def Query.eval (s : State) : Query → Sensor
-  | .toss p m => .toss (min (p.eval s) s.width) (m.eval s)
-  | .check x p m => .check (x.row s) (min (p.eval s) s.width) (m.eval s)
+  | .toss p m => .toss (min (p.eval s) s.width) (min (m.eval s) s.width)
+  | .check x p m => .check (x.row s) (min (p.eval s) s.width) (min (m.eval s) s.width)
   | .pair x p => .pair (x.cell s) (min (p.eval s) s.width)
   | .meter x p => .meter (x.span s) (min (p.eval s) s.width)
-  | .discard x p m => .discard (x.row s) (min (p.eval s) s.width) (m.eval s)
-  | .release x y p h => .release (x.row s) (y.row s) (min (p.eval s) s.width) (h.eval s)
+  | .discard x p m => .discard (x.row s) (min (p.eval s) s.width) (min (m.eval s) s.width)
+  | .release x y p h => .release (x.row s) (y.row s) (min (p.eval s) s.width) (min (h.eval s) s.width)
 
 def Query.weight : Query → ℕ
   | .toss p m => p.weight + m.weight

@@ -20,6 +20,7 @@ structure Plan (d : ℕ) where
   blocks : Layout b n L
   nonempty : 0 < h
   room : 2*b+1 ≤ W
+  capacity : 4*h ≤ W
   col : ∀ (i : Fin (4*h)) (j : Fin d), table .col i j < 2^W
 
 namespace Plan
@@ -44,7 +45,7 @@ theorem drive (d w D : ℕ) :
   have hp (l : Plan d) : 0 < l.b := l.blocks.dimensions.2.2.1
   have u : RoundArgs (input (d := d)) (fun l => 2*l.b) Plan.h d :=
     ⟨hb.double,hh,fun l => by have := hp l; omega,Plan.nonempty,Plan.room,
-      fun l => by change 3 ≤ l.W; have := hp l; have := l.room; omega,Plan.col⟩
+      fun l => by change 3 ≤ l.W; have := hp l; have := l.room; omega,Plan.capacity,Plan.col⟩
   exact u.full Plan.blocks hb hn hl hB w D
 
 theorem short {p n m W : ℕ} (hp : 0 < p) (hw : bits (n+Circuit.peak (4*m) p) ≤ W) :
@@ -65,6 +66,9 @@ def ofSetup (hn : 0 < n) (h2 : bits n ^ 2 ≤ n) : Plan S.family.d where
   blocks := layout e n hn
   nonempty := rows_pos _ _ _
   room := (enough S e hn h2).1
+  capacity := by
+    have he := (integer_sizes S (layout e n hn)).size
+    exact he.trans (Nat.mul_le_mul_right _ (by unfold wordFactor; omega))
   col := by
     intro i j
     have hc := column_lt (E.tables_correct (thresholdBits S e n)) (code S e n).regular i j

@@ -63,6 +63,7 @@ theorem input (hr : Queries s r) :
 
 theorem decode (hp : Known s p) (hh : Known s h) (d D : ℕ)
     (hw : ∀ i, p i ≤ (s i).width) (h1 : ∀ i, 0 < p i) (h2 : ∀ i, 0 < h i)
+    (hr : ∀ i, h i ≤ (s i).width)
     (ht : Drives (fun i => (s i).decoded (p i) (h i) d D) t g) :
     Drives s t (fun i => g i + h i*(p i+1)) := by
   obtain ⟨u,hu⟩ := hp
@@ -70,7 +71,7 @@ theorem decode (hp : Known s p) (hh : Known s h) (d D : ℕ)
   obtain ⟨k,c,hc⟩ := ht
   refine ⟨.decode u v d D k,c+localFactor d D+64+u.weight+v.weight+1,?_⟩
   intro i
-  simp only [Script.paths,Script.steps,hu,hv,min_eq_left (hw i)]
+  simp only [Script.paths,Script.steps,hu,hv,min_eq_left (hw i),min_eq_left (hr i)]
   refine ⟨(hc i).1,?_⟩
   let n := g i + h i*(p i+1)
   have he : h i * p i ≤ n := (Nat.mul_le_mul_left _ (Nat.le_succ _)).trans (Nat.le_add_left _ _)

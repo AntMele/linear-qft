@@ -8,7 +8,8 @@ open Assembly Factory Resource
 variable {X : Type} {s : Scope X} {x : X → Row} {p m : X → ℕ}
 
 theorem Drives.make (hx : RowArgs s x) (hp : Known s p) (hm : Known s m) (w : ℕ)
-    (hc : ∀ a, p a+1 ≤ (s a).width) (h3 : ∀ a, 3 ≤ (s a).width) :
+    (hc : ∀ a, p a+1 ≤ (s a).width) (h3 : ∀ a, 3 ≤ (s a).width)
+    (hr : ∀ a, m a ≤ (s a).width) :
     Drives s (fun a => traceOf (makeTape (p := p a) (m := m a) (x a) w))
       (fun a => m a*(p a+1)) := by
   let r := fun a => Sensor.toss (p a) (m a)
@@ -27,7 +28,7 @@ theorem Drives.make (hx : RowArgs s x) (hp : Known s p) (hm : Known s m) (w : �
   have hu := (hw.mono hg).thenDo hf
   let body := fun a (z : Wires (p a) (m a)) =>
     clear (group (x a) (p a) (m a)) (groupOrder (p a) (m a)) ++ newGroup (x a) w z
-  have hq : Queries s r := Queries.toss hp hm (fun i => (Nat.le_succ _).trans (hc i))
+  have hq : Queries s r := Queries.toss hp hm (fun i => (Nat.le_succ _).trans (hc i)) hr
   have hs := Drives.reply (q := r) (t := body) (g := g) hq hu
   apply hs.scale (w+2)
   intro a

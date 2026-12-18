@@ -26,7 +26,7 @@ def State.product (s : State) (a b : Term) :=
 
 def State.decoded (s : State) (p h d D : ℕ) : State :=
   let o : Checks p h := (unpack p h (s.rows 1),unpack p h (s.rows 0))
-  s.push (packRow (compute s.table d D o))
+  s.push (packRow (compactCompute s.table d D o))
 
 def decoderSteps (p h d D : ℕ) : ℕ :=
   decoder.ops (shape (4*h) h p d D) + 64*(h*(p+1)+1)
@@ -50,7 +50,7 @@ def paths (s : State) : Script → Traces
   | .loop n b => chain (n.eval s) (fun j => b.paths (s.bind j.val))
   | .product a b k => k.paths (s.product a b)
   | .sense q k => respond (q.eval s) (fun z => k.paths (s.push ((q.eval s).save z)))
-  | .decode p h d D k => k.paths (s.decoded (min (p.eval s) s.width) (h.eval s) d D)
+  | .decode p h d D k => k.paths (s.decoded (min (p.eval s) s.width) (min (h.eval s) s.width) d D)
 
 def steps (s : State) : Script → ℕ
   | .basic k => k.steps s
@@ -64,7 +64,7 @@ def steps (s : State) : Script → ℕ
         64*(q.weight+1)*(r.work+1)
   | .decode p h d D k =>
       let a := min (p.eval s) s.width
-      k.steps (s.decoded a (h.eval s) d D) + decoderSteps a (h.eval s) d D + p.weight+h.weight+1
+      k.steps (s.decoded a (min (h.eval s) s.width) d D) + decoderSteps a (min (h.eval s) s.width) d D + p.weight+h.weight+1
 
 end Script
 

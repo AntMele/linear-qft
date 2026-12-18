@@ -16,7 +16,7 @@ theorem finish (u : RoundArgs s p h d) (hB : Known s B) :
     Drives s (fun a => release (p a) (h a) (B a)) (effort p h) := by
   have hy := RowArgs.bank (b := fun a => parity (B a)) hB.parity (Known.lit _ 0)
   have hz := RowArgs.bank (b := fun a => parity (B a)) hB.parity u.rows
-  exact Drives.input (Queries.release hy hz u.word u.rows u.width)
+  exact Drives.input (Queries.release hy hz u.word u.rows u.width u.fits)
 
 theorem start (u : RoundArgs s p h d) :
     Drives s (fun a => fixed (seedTape (bank false 0) (bank false (h a)) (p a) (h a)))

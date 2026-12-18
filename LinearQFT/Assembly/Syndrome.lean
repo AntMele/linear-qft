@@ -1,5 +1,6 @@
 import LinearQFT.Assembly.Traces
 import LinearQFT.Classical.Batch
+import LinearQFT.Memory.Feedback
 
 /-!
 Physical traces for both passes followed by classical decoding.
@@ -20,7 +21,7 @@ def readsTape (x y z : Row) (m d : ℕ) (a : Mem) (o : Checks p h) :=
   (inspectTape x y m d a o.1 ++ swapGroup x p m) ++ inspectTape x z m d a o.2 ++ swapGroup x p m
 
 def correctionTape (x y z : Row) (d D : ℕ) (a : Mem) (o : Checks p h) :=
-  readsTape x y z (4*h) d a o ++ fixGroup x (compute a d D o)
+  readsTape x y z (4*h) d a o ++ fixGroup x (compactCompute a d D o)
 
 def corrections (x y z : Row) (p h d D : ℕ) (a : Mem) : Traces :=
   traceOf (correctionTape (p := p) (h := h) x y z d D a)
@@ -62,7 +63,7 @@ theorem correcting_correct (ha : Arithmetic S p) (x y z : Row) (C : Code h)
     (fun o => Exec.coherent (fix_group_correct h' x (estimate C o)))
   apply hh.tape
   intro o
-  simp only [correctionTape,compute_eq C ht]
+  simp only [correctionTape,compactCompute_eq C ht]
 
 theorem controller_correct (ha : Arithmetic S p) (x y z : Row) (C : Code h)
     (ht : Tables C.graph a) :
@@ -88,6 +89,6 @@ theorem reads_budget (hp : p ≤ P) (h3 : 3 ≤ P) (x y z : Row) (m d : ℕ) (a 
 theorem controller_budget (hp : p ≤ P) (h3 : 3 ≤ P) (x y z : Row) (h d D : ℕ) (a : Mem) :
     Within P (fixGates p (4*h) h d) (corrections x y z p h d D a) :=
   Within.all (fun o => (reads_budget hp h3 x y z (4*h) d a o).append
-    (fix_group_budget x (compute a d D o) hp h3))
+    (fix_group_budget x (compactCompute a d D o) hp h3))
 
 end LinearQFT.Assembly

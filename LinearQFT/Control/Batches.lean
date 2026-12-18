@@ -59,7 +59,7 @@ theorem ext {Y : Type} {t : Scope Y} {f : Y → X} (u : RoundArgs s p h d)
     RoundArgs t (fun j => p (f j)) (fun j => h (f j)) d :=
   ⟨he u.word,he u.rows,fun j => u.pos _,fun j => u.nonempty _,
     fun j => (hw j).symm ▸ u.room (f j),fun j => (hw j).symm ▸ u.three (f j),
-    fun j i k => by rw [hw,ht]; exact u.col _ i k⟩
+    fun j => (hw j).symm ▸ u.capacity (f j),fun j i k => by rw [hw,ht]; exact u.col _ i k⟩
 
 theorem generate (u : RoundArgs s (fun a => 2*b a) h d)
     (l : ∀ a, Layout (b a) (n a) (L a)) (hb : Known s b) (hn : Known s n)
@@ -74,7 +74,10 @@ theorem generate (u : RoundArgs s (fun a => 2*b a) h d)
   have hr := u.round hx hy hz w D
   let v := fun a => 2*h a*i a
   have hf := Drives.feed l (hb.bind v) (hn.bind v) (u.rows.double.bind v) (Known.bound s v)
-    (hq.bind v) u.width u.three
+    (hq.bind v) u.width u.three (fun a => by
+      change 2*h a ≤ (s a).width
+      have := u.capacity a
+      omega)
   have hh := Drives.product (g := fun a => 2*h a*(2*b a+1)) u.rows.double hi hf
   apply hr.thenDo
   apply hh.scale 5

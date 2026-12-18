@@ -28,19 +28,19 @@ def Queries (s : Scope X) (r : X → Sensor) := ∃ q : Query, ∀ i, q.eval (s 
 
 namespace Queries
 
-theorem toss (hp : Known s p) (hm : Known s m) (hw : ∀ i, p i ≤ (s i).width) :
+theorem toss (hp : Known s p) (hm : Known s m) (hw : ∀ i, p i ≤ (s i).width) (hs : ∀ i, m i ≤ (s i).width) :
     Queries s (fun i => .toss (p i) (m i)) := by
   obtain ⟨a,ha⟩ := hp
   obtain ⟨b,hb⟩ := hm
-  exact ⟨.toss a b,fun i => by simp [Query.eval,ha,hb,min_eq_left (hw i)]⟩
+  exact ⟨.toss a b,fun i => by simp [Query.eval,ha,hb,min_eq_left (hw i),min_eq_left (hs i)]⟩
 
 theorem check (hx : RowArgs s x) (hp : Known s p) (hm : Known s m)
-    (hw : ∀ i, p i ≤ (s i).width) :
+    (hw : ∀ i, p i ≤ (s i).width) (hs : ∀ i, m i ≤ (s i).width) :
     Queries s (fun i => .check (x i) (p i) (m i)) := by
   obtain ⟨a,ha⟩ := hp
   obtain ⟨b,hb⟩ := hm
   obtain ⟨c,hc⟩ := hx.build
-  exact ⟨.check c a b,fun i => by simp [Query.eval,ha,hb,hc,min_eq_left (hw i)]⟩
+  exact ⟨.check c a b,fun i => by simp [Query.eval,ha,hb,hc,min_eq_left (hw i),min_eq_left (hs i)]⟩
 
 theorem pair (hc : CellArgs s c) (hp : Known s p) (hw : ∀ i, p i ≤ (s i).width) :
     Queries s (fun i => .pair (c i) (p i)) := by
@@ -55,21 +55,21 @@ theorem meter (hv : Located s v) (hp : Known s p) (hw : ∀ i, p i ≤ (s i).wid
   exact ⟨.meter b a,fun i => by simp [Query.eval,ha,hb,min_eq_left (hw i)]⟩
 
 theorem discard (hx : RowArgs s x) (hp : Known s p) (hm : Known s m)
-    (hw : ∀ i, p i ≤ (s i).width) :
+    (hw : ∀ i, p i ≤ (s i).width) (hs : ∀ i, m i ≤ (s i).width) :
     Queries s (fun i => .discard (x i) (p i) (m i)) := by
   obtain ⟨a,ha⟩ := hp
   obtain ⟨b,hb⟩ := hm
   obtain ⟨c,hc⟩ := hx.build
-  exact ⟨.discard c a b,fun i => by simp [Query.eval,ha,hb,hc,min_eq_left (hw i)]⟩
+  exact ⟨.discard c a b,fun i => by simp [Query.eval,ha,hb,hc,min_eq_left (hw i),min_eq_left (hs i)]⟩
 
 theorem release (hx : RowArgs s x) (hy : RowArgs s y) (hp : Known s p) (hm : Known s m)
-    (hw : ∀ i, p i ≤ (s i).width) :
+    (hw : ∀ i, p i ≤ (s i).width) (hs : ∀ i, m i ≤ (s i).width) :
     Queries s (fun i => .release (x i) (y i) (p i) (m i)) := by
   obtain ⟨a,ha⟩ := hp
   obtain ⟨b,hb⟩ := hm
   obtain ⟨c,hc⟩ := hx.build
   obtain ⟨d,hd⟩ := hy.build
-  exact ⟨.release c d a b,fun i => by simp [Query.eval,ha,hb,hc,hd,min_eq_left (hw i)]⟩
+  exact ⟨.release c d a b,fun i => by simp [Query.eval,ha,hb,hc,hd,min_eq_left (hw i),min_eq_left (hs i)]⟩
 
 end Queries
 end LinearQFT.Control

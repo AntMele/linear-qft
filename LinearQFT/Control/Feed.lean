@@ -52,7 +52,8 @@ variable {X : Type} {s : Scope X} {b n k i L : X → ℕ}
 
 theorem Drives.feed (l : ∀ a, Layout (b a) (n a) (L a)) (hb : Known s b) (hn : Known s n)
     (hk : Known s k) (hi : Known s i) (hq : Known s (fun a => copies (L a)))
-    (hw : ∀ a, 2*b a ≤ (s a).width) (h3 : ∀ a, 3 ≤ (s a).width) :
+    (hw : ∀ a, 2*b a ≤ (s a).width) (h3 : ∀ a, 3 ≤ (s a).width)
+    (hr : ∀ a, k a ≤ (s a).width) :
     Drives s (fun a => feedTraces (2*b a) (k a) payload (chunk (k a) (i a) (jobs data (l a))))
       (fun a => k a*(2*b a+1)) := by
   let r := fun a => chunk (k a) (i a) (jobs data (l a))
@@ -72,7 +73,8 @@ theorem Drives.feed (l : ∀ a, Layout (b a) (n a) (L a)) (hb : Known s b) (hn :
     apply congrArg (chain (m a))
     funext j
     rw [chunk_get]
-  have hv := input (Queries.discard (hx.skip hm) hb.double (hk.sub hm) hw)
+  have hv := input (Queries.discard (hx.skip hm) hb.double (hk.sub hm) hw
+    (fun a => (Nat.sub_le _ _).trans (hr a)))
   apply (hu.thenDo (hv.mono (fun a => Nat.mul_le_mul_right _ (Nat.sub_le _ _)))).change
   exact fun a => (dispatch_eq (2*b a) payload (r a) _ (he a)).symm
 

@@ -102,6 +102,7 @@ import LinearQFT.Implementation.Adaptive
 import LinearQFT.Implementation.Circuit
 import LinearQFT.Memory.Correct
 import LinearQFT.Memory.Cost
+import LinearQFT.Memory.Feedback
 import LinearQFT.Memory.Graph
 import LinearQFT.Memory.Invariant
 import LinearQFT.Memory.Pass

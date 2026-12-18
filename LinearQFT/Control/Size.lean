@@ -23,17 +23,17 @@ theorem limit_bits (h p d D : ℕ) :
   omega
 
 def capLength (s : State) (p h : Term) (d D : ℕ) :=
-  bits (shape (4*h.eval s) (h.eval s) (min (p.eval s) s.width) d D).cap
+  bits (shape (4*min (h.eval s) s.width) (min (h.eval s) s.width) (min (p.eval s) s.width) d D).cap
 
 theorem cap_short (p h : Term) (d D : ℕ) : Short (fun s => capLength s p h d D) := by
   apply ((Short.const (bits (capFactor d D))).add
     (((Short.scalar h).max (Short.scalar p)).add (Short.const 2))).mono
   intro s
   exact (limit_bits _ _ _ _).trans (Nat.add_le_add_left
-    (Nat.add_le_add_right (max_le_max le_rfl (bits_mono (min_le_left _ _))) _) _)
+    (Nat.add_le_add_right (max_le_max (bits_mono (min_le_left _ _)) (bits_mono (min_le_left _ _))) _) _)
 
 theorem Short.decoded {f : State → ℕ} (hf : Short f) (p h : Term) (d D : ℕ) :
-    Short (fun s => f (s.decoded (min (p.eval s) s.width) (h.eval s) d D)) := by
+    Short (fun s => f (s.decoded (min (p.eval s) s.width) (min (h.eval s) s.width) d D)) := by
   apply hf.row
   intro s i
   exact (packed_lt _ _).trans_le (Nat.pow_le_pow_right (by decide) (min_le_right _ _))
@@ -56,7 +56,7 @@ def peak (s : State) : Script → ℕ
   | .sense q k => max (q.peak s) (Finset.univ.sup
       (fun z : (q.eval s).Reply => k.peak (s.push ((q.eval s).save z))))
   | .decode p h d D k => max (max (p.peak s) (h.peak s))
-      (max (capLength s p h d D) (k.peak (s.decoded (min (p.eval s) s.width) (h.eval s) d D)))
+      (max (capLength s p h d D) (k.peak (s.decoded (min (p.eval s) s.width) (min (h.eval s) s.width) d D)))
 
 theorem short (k : Script) : Short (fun s => k.peak s) := by
   induction k with
