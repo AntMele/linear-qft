@@ -27,3 +27,5 @@ run_cmd do
   logInfo m!"Checked {checked} declarations from {modules} modules. Axioms: {state.axioms}"
 
 #print axioms LinearQFT.adaptive_lower_bound
+#print axioms LinearQFT.Blocks.Layout.target
+#print axioms LinearQFT.Meter.adaptive_eq

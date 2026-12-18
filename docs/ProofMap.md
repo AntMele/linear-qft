@@ -52,3 +52,20 @@ free is excluded. Each branch has its own support bound. The
 [reflection test](../LinearQFT/Quantum/Reflection.lean) sums unnormalized
 branch weights, so zero-probability outcomes require no division or exception.
 There is no external theorem hypothesis.
+
+### Section II and the analytic bound in Appendix A
+
+* [`gradient` and `χ_scaled_mul`](../LinearQFT/Fourier/Digits.lean) prove the
+  product of single-qubit phase factors and the shift of a dyadic denominator.
+  [`Meter.adaptive_eq`](../LinearQFT/Fourier/Measurement.lean) proves equality
+  with the required Fourier measurement bra on every sequence of outcomes.
+* [`Blocks.exact_step`](../LinearQFT/Blocks/Factorization.lean) and
+  [`Blocks.Layout.exact_factorization`](../LinearQFT/Blocks/Layout.lean)
+  prove the full factorization, including the output permutation.
+  [`Blocks.retained_error`](../LinearQFT/Blocks/Truncation.lean) controls a
+  single omitted phase. `Blocks.Layout.error` gives the operator bound
+  2π max(L−2, 0) / 2ᵇ for the whole circuit, including one and two blocks.
+* [`Blocks.Layout.target`, `count` and `linear`](../LinearQFT/Blocks/Width.lean)
+  prove the specified ceiling-logarithm choice, L = ⌈n/b⌉ and b(2L−1) ≤ 3n.
+  These statements concern the block operator before replacing its gates
+  with the two resource injection circuits.
