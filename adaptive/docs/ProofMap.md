@@ -17,7 +17,7 @@ The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean
 | [I.1, Appendix D](../LinearQFT/Bounds/Lower.lean) | Worst-branch linear lower bound for arbitrary adaptive implementations |
 | After I.1 and at the end of V | [Adaptive Clifford+T compilation](../LinearQFT/Paper/CliffordT.lean) and [physical gate addresses](../LinearQFT/Paper/Hardware.lean) |
 
-Reference identifiers are the section and lemma numbers in the pinned source. A theorem about the unitary model alone would not establish the adaptive lower bound.
+The section and lemma numbers refer to the source above. [`paper_statement`](../LinearQFT/Paper/Statement.lean) gives a single statement with the resource bounds, the error guarantee and the separate compilation result. It bounds every physical history of the original circuit from above, exhibits a history of positive probability on the zero input requiring at least $n/2$ quantum operations, and proves the same worst-case lower bound for any adaptive implementation at this accuracy.
 
 ## Checked declarations
 
@@ -31,6 +31,10 @@ All names are relative to the namespace `LinearQFT`. The proof uses the standard
   `Process.bind` allows a different continuation for every outcome.
   `Process.DiamondLE` tests every finite reference and every complex input
   matrix of trace norm at most one. There is no factor of one half.
+* [`NormCheck.standard`](../LinearQFT/Quantum/TraceNorm.lean) proves that the dual bound is equivalent to $\operatorname{tr}\sqrt{X^\dagger X} \le d$, including singular $X$.
+  [`operator_error_iff`](../LinearQFT/Quantum/Standard.lean) identifies the operator bound with Mathlib's Euclidean operator norm.
+  [`Process.TP.channel`](../LinearQFT/Quantum/Preservation.lean) proves trace preservation and complete positivity.
+  [`Process.diamond_le`](../LinearQFT/Quantum/Diamond.lean) identifies the error bound with the supremum of the output trace norms over all tests.
 * `Process.TP.contract`, `Process.DiamondLE.unitaries` and
   [`Process.DiamondLE.seq`](../LinearQFT/Quantum/Composition.lean) prove
   trace-norm contraction, the factor two for operator error, and the sum of
@@ -50,7 +54,7 @@ Auxiliary systems can change between steps. Reading out different wires for
 free is excluded. Each branch has its own support bound. The
 [reflection test](../LinearQFT/Quantum/Reflection.lean) sums unnormalized
 branch weights, so zero-probability outcomes require no division or exception.
-There is no external theorem hypothesis.
+The [probability bound](../LinearQFT/Bounds/Probability.lean) gives the projection argument directly. On the zero input, the projection onto the ideal output succeeds with probability at least $1-\varepsilon/2$. Each branch using fewer than $n/2$ operations contributes at most half its probability to this test. Consequently, the total probability of those branches is at most $\varepsilon$.
 
 ### Section II and the analytic bound in Appendix A
 
@@ -267,7 +271,7 @@ separate analysis of the operations realizing this channel.
   matching lower bound for all sufficiently large n, at the reciprocal
   of any fixed real polynomial of positive degree and positive leading
   coefficient. The family of graphs is an explicit input to the upper
-  bound. This statement does not yet include the classical time bound.
+  bound. The [controller proof](../LinearQFT/Paper/Main.lean) adds the classical time bound.
 
 ### Bit complexity of the two decoders
 
@@ -408,6 +412,7 @@ At job index `k` the remaining width is `n − b⌊k/2⌋`. A bit of the index s
 * [The graph program](../LinearQFT/Control/Graph.lean) retains only two finite transition tables and six integers from the graph construction. [The controller header](../LinearQFT/Control/Header.lean) computes all five parameter words and calls this program from the sole input `n`. The two divisions are proved correct by reduction to repeated subtraction.
 * [The word bound](../LinearQFT/Control/Size.lean) accounts for subexpressions, counters, indices, the decoder cap and the packed feedback words. [`Control.generate`](../LinearQFT/Control/Controller.lean) gives one controller for all sufficiently large widths, with linear word count after preprocessing, logarithmic word width and total bit time at most `c n bits(n)` including preprocessing.
 * [`Script.causal`](../LinearQFT/Control/Causality.lean) proves that the first difference between two possible tapes is the answer to the same read or toss. [`no_extra_branches`](../LinearQFT/Control/Complete.lean) proves equality of the controller records and the physical circuit histories. Every sequence of replies determines a unique history, including a sequence whose probability is zero.
+* [`controller_schedule`](../LinearQFT/Paper/Main.lean) retains the scheduled channel and the chosen graph, so that [`paper_statement`](../LinearQFT/Paper/Statement.lean) can apply the compiler to that channel and bound both errors by $\varepsilon/2$ each.
 * [`optimal_regime` and `optimal_approximate_qft`](../LinearQFT/Paper/Main.lean) combine these statements. The quantifiers choose a finite controller and constants before the universal quantifier over all sufficiently large input widths. The hypothesis covers every fixed reciprocal of a positive-degree real polynomial with positive leading coefficient. More generally, the error may vary subject to an eventual inverse-polynomial lower bound and `0 < ε < 1`.
 
 The finite cost model is the random-access model used in the paper. It charges for arithmetic on the full word width.

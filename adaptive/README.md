@@ -10,7 +10,9 @@ This folder contains the Lean proofs for the **adaptive arXiv paper**. The [Hexa
 
 ## Statement
 
-For every fixed inverse-polynomial accuracy, and all sufficiently large input widths `n`, the target channel is the positive-sign Fourier transform modulo `2^n`. The paper bounds the **unhalved** diamond norm, including inputs entangled with an arbitrary reference. The resource bounds are worst-case over outcomes, without postselection.
+[Read the full statement in Lean](LinearQFT/Paper/Statement.lean). The theorem `paper_statement` writes out the bounds together, including the gate count on each measurement history. It measures the error using the supremum over all finite reference systems, with $\|X\|_1=\operatorname{tr}\sqrt{X^\dagger X}$. The adaptive circuit uses at most half the error budget. Compiling that same circuit to Clifford+T adds at most the other half.
+
+For every fixed inverse-polynomial accuracy, and all sufficiently large input widths `n`, the target channel is the positive-sign Fourier transform modulo `2^n`. The diamond norm is **unhalved**. The resource bounds are worst-case over outcomes, without postselection.
 
 | Resource | Bound in Theorem I.1 |
 | --- | --- |

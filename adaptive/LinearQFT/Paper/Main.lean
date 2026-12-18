@@ -55,10 +55,15 @@ theorem implements_schedule (S : Setup) (E : Decoder.Explicit S.family)
   exact ⟨_,t,hu,ha,data_free _ _ _,ht,he.1,C.script.causal _,he.2,
     fun i => ⟨(hb i).2.1,(hb i).2.2.1.length⟩⟩
 
-theorem upper_bound {A : Decoder.Family} (E : Decoder.Explicit A)
-    {ε : ℕ → ℝ} (he : PolynomialRegime ε) : AdaptiveUpper ε := by
-  obtain ⟨d,hd⟩ := he
-  let S := Setup.ofFamily A
+/-- Keep the actual channel in the statement so that the compiler can
+be applied to the very same schedule and graph as the controller. -/
+theorem controller_schedule (S : Setup) (E : Decoder.Explicit S.family) {d : ℕ}
+    {ε : ℕ → ℝ} (hd : ∀ᶠ n in atTop, Accuracy n d (ε n)) :
+    ∃ (C : Controller) (G A T B : ℕ), ∀ᶠ n in atTop, ∃ hn : 0 < n,
+      let F := channel S d n hn
+      F.TP ∧ F.DiamondLE (fourierChannel n) (ε n / 2) ∧
+      Implements C F (G*n) (A*bits n^2) ∧
+      C.time n ≤ T*n*bits n ∧ C.WorksIn n (B*bits n^2) := by
   obtain ⟨C,a,b,c,header,hc⟩ := generate S E d
   obtain ⟨B,hB⟩ := C.bounded a (Header.workFactor S E (factor S d))
   refine ⟨C,recordFactor S d,spaceFactor S d,c,B,?_⟩
@@ -68,8 +73,17 @@ theorem upper_bound {A : Decoder.Family} (E : Decoder.Explicit A)
   have hspace := hB n (header.symm ▸ Plan.input_fits S E d hn h2)
     (header.symm ▸ Header.graph_storage S E d hn hg) hw
   obtain ⟨htp,herr,_⟩ := integer_bounds S E h hn h2 h3 hp
-  exact ⟨channel S d n hn,htp,herr.mono (half_le_self h.1.le),
-    implements_schedule S E d n hn h2 h3 C ht,htime,hspace⟩
+  exact ⟨hn,htp,herr,implements_schedule S E d n hn h2 h3 C ht,htime,hspace⟩
+
+theorem upper_bound {A : Decoder.Family} (E : Decoder.Explicit A)
+    {ε : ℕ → ℝ} (he : PolynomialRegime ε) : AdaptiveUpper ε := by
+  obtain ⟨d,hd⟩ := he
+  let S := Setup.ofFamily A
+  obtain ⟨C,G,A',T,B,hc⟩ := controller_schedule S E hd
+  refine ⟨C,G,A',T,B,?_⟩
+  filter_upwards [hd,hc] with n he hn
+  obtain ⟨hn,hf,herr,h⟩ := hn
+  exact ⟨channel S d n hn,hf,herr.mono (half_le_self he.1.le),h⟩
 
 theorem lower_bound {ε : ℕ → ℝ} (he : PolynomialRegime ε) : AdaptiveLower ε := by
   obtain ⟨d,hd⟩ := he

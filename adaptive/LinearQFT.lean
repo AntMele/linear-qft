@@ -71,6 +71,7 @@ import LinearQFT.Blocks.Width
 import LinearQFT.Bounds.Lower
 import LinearQFT.Bounds.Physical
 import LinearQFT.Bounds.Preserved
+import LinearQFT.Bounds.Probability
 import LinearQFT.Bounds.Touches
 import LinearQFT.Circuit.Adder
 import LinearQFT.Circuit.Bounds
@@ -290,6 +291,7 @@ import LinearQFT.Paper.Raw
 import LinearQFT.Paper.Recovery
 import LinearQFT.Paper.Reference
 import LinearQFT.Paper.Reuse
+import LinearQFT.Paper.Statement
 import LinearQFT.Probability.Chernoff
 import LinearQFT.Probability.Finite
 import LinearQFT.Quantum.Ancilla
@@ -299,14 +301,20 @@ import LinearQFT.Quantum.Branches
 import LinearQFT.Quantum.Channel
 import LinearQFT.Quantum.Composition
 import LinearQFT.Quantum.Density
+import LinearQFT.Quantum.Diamond
 import LinearQFT.Quantum.Distance
 import LinearQFT.Quantum.Ensemble
 import LinearQFT.Quantum.Gram
 import LinearQFT.Quantum.Mixing
+import LinearQFT.Quantum.Polar
+import LinearQFT.Quantum.Preservation
 import LinearQFT.Quantum.Reflection
 import LinearQFT.Quantum.Registers
+import LinearQFT.Quantum.Standard
 import LinearQFT.Quantum.Statistics
+import LinearQFT.Quantum.Sum
 import LinearQFT.Quantum.Tensor
+import LinearQFT.Quantum.TraceNorm
 import LinearQFT.Quantum.Wiring
 import LinearQFT.RAM.Commands
 import LinearQFT.RAM.Expression

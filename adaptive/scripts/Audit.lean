@@ -27,6 +27,7 @@ run_cmd do
   logInfo m!"Checked {checked} declarations from {modules} modules. Axioms: {state.axioms}"
 
 -- Keep the principal results visible in the log after checking every declaration.
+#print axioms LinearQFT.controller_schedule
 #print axioms LinearQFT.optimal_approximate_qft
 #print axioms LinearQFT.Blocks.Layout.implementation
 #print axioms LinearQFT.Blocks.Layout.implementation_at_accuracy
@@ -38,10 +39,17 @@ run_cmd do
 #print axioms LinearQFT.BitCode.construction
 #print axioms LinearQFT.uniform_factory
 #print axioms LinearQFT.Physical.lower
+#print axioms LinearQFT.Physical.cheap_mass
+#print axioms LinearQFT.Physical.positive_branch
 #print axioms LinearQFT.adaptive_lower_bound
 #print axioms LinearQFT.replacement_statistics
 #print axioms LinearQFT.clifford_t_qft
 #print axioms LinearQFT.addressed_clifford_t_qft
+#print axioms LinearQFT.Process.diamond_le
+#print axioms LinearQFT.NormCheck.standard
+#print axioms LinearQFT.operator_error_iff
+#print axioms LinearQFT.Process.channel_iff
+#print axioms LinearQFT.paper_statement
 
 -- These type checks fail if an extra hypothesis is added to either theorem.
 open LinearQFT Filter Polynomial in
