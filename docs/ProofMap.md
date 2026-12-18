@@ -369,3 +369,9 @@ choices for the same construction.
 The `Assembly` directory adds a second, more detailed certificate to the register-level proofs in `Circuit`. A `Pulse` records a physical location and, for a rotation, the actual dyadic numerator and denominator exponent. A `View` must preserve the address of every bit. `Emit.fits` proves that a coherent tape on a valid input frame stays inside the live and allocated positions, that its CNOTs use distinct wires, and that every phase numerator is in range.
 
 `cp_correct`, `toff_correct`, `add_correct` and `sub_correct` verify the instruction sequences against their full matrices. The last two use a single reset carry, visit low to high bits and then return in reverse order, and restore the carry. The lengths are 5, 19, and `42p+1` for either arithmetic operation. The ripple circuit uses at most three bits of angular precision.
+
+### Address generation in the resource factory
+
+`Assembly.Projects` identifies the exact address or fixed bit copied into each position. The padding register is erased coherently. `shift_numerator` proves that a shifted, truncated word gives the right phase numerator. `phases_exact` and `phases_nodup` verify a loop over `p · w` candidates for Figure 3. `fresh_correct` includes the twirl, and `fix_group_correct` implements both corrections on every copy.
+
+In `Assembly/Network.lean`, `listing_correct` turns the edge list into the two arithmetic operations per edge in Figure 5. The tape is emitted in reverse list order because the next matrix multiplies on the left. The agreement of the concrete list with this proof is the third conclusion of `Uniform.actual_decoder`.

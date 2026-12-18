@@ -119,3 +119,7 @@ run_cmd do
 #print axioms LinearQFT.Assembly.toff_correct
 #print axioms LinearQFT.Assembly.add_correct
 #print axioms LinearQFT.Assembly.sub_correct
+#print axioms LinearQFT.Assembly.listing_correct
+#print axioms LinearQFT.Assembly.fresh_correct
+#print axioms LinearQFT.Assembly.phases_exact
+#print axioms LinearQFT.Assembly.shift_numerator

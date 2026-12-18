@@ -1,8 +1,15 @@
 import LinearQFT.Assembly.Adder
 import LinearQFT.Assembly.Budget
+import LinearQFT.Assembly.Choi
 import LinearQFT.Assembly.Controlled
 import LinearQFT.Assembly.Diagonal
 import LinearQFT.Assembly.Emit
+import LinearQFT.Assembly.Gradient
+import LinearQFT.Assembly.Group
+import LinearQFT.Assembly.Modular
+import LinearQFT.Assembly.Network
+import LinearQFT.Assembly.Parallel
+import LinearQFT.Assembly.Projection
 import LinearQFT.Assembly.Pulse
 import LinearQFT.Assembly.Reversible
 import LinearQFT.Assembly.Space
