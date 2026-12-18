@@ -1,0 +1,19 @@
+# TeX build products
+/paper/build/
+/paper/main.pdf
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*Notes.bib
+
+# Local Python and editor files
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
