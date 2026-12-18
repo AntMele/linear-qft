@@ -15,7 +15,7 @@ The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean
 | IV.5 | Joint one-round error with a reference, no independence assumption on recycled checks |
 | I.1, Section V | Unhalved diamond error and simultaneous asymptotic bounds |
 | I.1, Appendix D | Worst-branch linear lower bound for arbitrary adaptive implementations |
-| After I.1 and at the end of V | [Adaptive Clifford+T compilation](../LinearQFT/Paper/CliffordT.lean) for outcome-dependent rotation requests |
+| After I.1 and at the end of V | [Adaptive Clifford+T compilation](../LinearQFT/Paper/CliffordT.lean) and [physical gate addresses](../LinearQFT/Paper/Hardware.lean) |
 
 Reference identifiers are the section and lemma numbers in the pinned source. A theorem about the unitary model alone would not establish the adaptive lower bound.
 
@@ -472,3 +472,9 @@ For the graph of index $p$, put $a=96r$, where $r$ is fixed by the choice of see
 For a neighbor query, the [first ten port bits and the low $a$ column bits](../LinearQFT/BitCode/Read.lean) select a short walk and a local check. The walk acts on the two coordinates by [two affine forms](../LinearQFT/BitCode/Affine.lean). Each form $u x+v y+c$ needs only [a carry between zero and $u+v+c$](../LinearQFT/BitCode/Carry.lean), so the carries fit in the fixed control. The [machine](../LinearQFT/BitCode/PairStream.lean) reads and writes one pair of bits at a time. [The resulting integer](../LinearQFT/BitCode/Row.lean) is the address of the requested check, including the case of zero. [`asked`](../LinearQFT/BitCode/Explicit.lean) proves that this is precisely the requested entry in increasing order.
 
 For $h$ columns, both machines halt within $64\,\mathrm{bits}(h+2)^2$ transitions. The time bound counts one transition per bit operation. The fixed table may be very large. Only its existence is needed to choose a single finite controller before the input width is known.
+
+### Physical Clifford+T compilation
+
+[`addressed_clifford_t_qft`](../LinearQFT/Paper/Hardware.lean) strengthens the compilation theorem to the [addressed instruction model](../LinearQFT/Assembly/Exec.lean). [The allowed instructions](../LinearQFT/Hardware/Alphabet.lean) are H, the rotation with numerator 1 and denominator 8, CNOT, reset and computational readout. [Generating a random word](../LinearQFT/Hardware/Sample.lean) takes exactly three instructions per bit. In particular, there are no external random bits in this version.
+
+A measurement can change which qubits are live. [`places`](../LinearQFT/Hardware/Place.lean) tracks the available wires on each history and [`Paths.close`](../LinearQFT/Hardware/Close.lean) combines the resulting continuations into a single adaptive computation. [The final transfer](../LinearQFT/Hardware/Return.lean) uses two swaps per data qubit, via a fresh register. Each swap takes [three CNOTs](../LinearQFT/Hardware/Swap.lean) and we charge one reset and one readout for each transfer. [`addressed`](../LinearQFT/Hardware/Addressed.lean) therefore turns a budget of $g$ into $g+10n$ instructions using at most $g+2n$ auxiliary wires. The channel is unchanged, every answer stream selects a unique trace and the output is on the original data wires.

@@ -6,6 +6,8 @@ The note proves the claim following Theorem I.1. It starts from the original ada
 
 The argument in the note analyzes the distribution of recursion lengths before imposing a cutoff. Lean keeps track of the remaining budget directly. For a fixed original history with successful refinements of weights $w_j$, empty slots $e_j$ and remaining budgets $t_j$, Lean bounds the sum of the missing probability and $\sum_j w_j(5/4)^{e_j-t_j}$. Both arguments bound the probability lost to the cutoff separately on each original history.
 
+The [addressed circuit proof](../../LinearQFT/Paper/Hardware.lean) checks the last paragraph of the argument. Each random bit costs one reset, one Hadamard and one measurement. Each of the two transfers needed to return the outputs costs three CNOTs per qubit, with a reset and a readout also charged for each transfer.
+
 ## Rebuilding the note
 
 Use TeX Live with `latexmk`, pdfLaTeX, New PX, Source Sans Pro, Inconsolata and TikZ. The final PDF uses ReportLab for the running titles and page numbers and pypdf to preserve the hyperlinks and bookmarks. From the `adaptive` directory, in a Python environment with ReportLab 4.4.9 and pypdf 6.21.4, run

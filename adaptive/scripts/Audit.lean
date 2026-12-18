@@ -202,3 +202,9 @@ run_cmd do
 #print axioms LinearQFT.BitCode.explicit
 #print axioms LinearQFT.BitCode.construction
 #print axioms LinearQFT.uniform_factory
+#print axioms LinearQFT.Hardware.emit
+#print axioms LinearQFT.Hardware.sample
+#print axioms LinearQFT.Hardware.places
+#print axioms LinearQFT.Hardware.restore
+#print axioms LinearQFT.Hardware.addressed
+#print axioms LinearQFT.addressed_clifford_t_qft

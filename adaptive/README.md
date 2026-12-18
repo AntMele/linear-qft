@@ -30,7 +30,7 @@ Appendix C calls for a family of sparse graphs whose neighbors can be computed e
 
 [Theorem `clifford_t_qft`](LinearQFT/Paper/CliffordT.lean) proves the separate claim immediately after Theorem I.1. We compile the same adaptive circuit to H, T and CNOT, with measurements and resets. The total cost is linear on every branch, including the preparation of all phase states and the branch where the circuit exhausts its budget. The diamond-norm bound includes all branches.
 
-This theorem has no external graph or compilation hypothesis. It makes no claim about the classical running time or the auxiliary space of the compiled circuit.
+The [physical version](LinearQFT/Paper/Hardware.lean) also checks the address of every gate. It allows only H, T, CNOT, reset and computational readout. It generates every random bit with these operations and returns the output to the original wires. This extra check uses O(n) auxiliary qubits. The O(log² n) space and O(n log n) classical time in Theorem I.1 apply to the original adaptive circuit.
 
 ## Verification
 
