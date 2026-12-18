@@ -98,3 +98,7 @@ run_cmd do
 #print axioms LinearQFT.DecodeRAM.decoder_ops
 #print axioms LinearQFT.DecodeRAM.recovery_with_cost
 #print axioms LinearQFT.DecodeRAM.estimate_with_cost
+#print axioms LinearQFT.DecodeRAM.build_spec
+#print axioms LinearQFT.DecodeRAM.build_time
+#print axioms LinearQFT.DecodeRAM.listing_spec
+#print axioms LinearQFT.DecodeRAM.listing_time

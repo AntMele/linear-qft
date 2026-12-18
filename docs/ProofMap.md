@@ -300,3 +300,18 @@ separate analysis of the operations realizing this channel.
   bit operations. The cost follows from the syntax of the same program
   and includes the cases where recovery fails. These statements require
   the stored adjacency tables and the arrays of input bits.
+
+### Building the stored graph and issuing the interactions
+
+* [The four-copy program](../LinearQFT/Tables/Four.lean) translates source
+  columns to their disjoint intervals. [Row construction](../LinearQFT/Tables/Columns.lean)
+  scans the columns, appending each incident message to its checks.
+  [The neighborhood pass](../LinearQFT/Tables/Neighbors.lean) sends a message
+  to every other message sharing a check, including itself. The scan order
+  allows [constant-time duplicate suppression](../LinearQFT/Tables/Push.lean).
+* [`build_spec`](../LinearQFT/Tables/Build.lean) proves that these routines
+  produce every adjacency array required by the decoder, starting with just
+  the unpadded source columns and height. [`build_ops` and `listing_spec`](../LinearQFT/Tables/Time.lean)
+  give 59 + 437h + 764hd + 336hdΔ word operations for this conversion,
+  and identify the emitted list with the actual syndrome extraction network.
+  One pass through this list has dm pairs.

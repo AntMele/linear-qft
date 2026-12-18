@@ -16,3 +16,4 @@ import LinearQFT.Resource.Batch
 import LinearQFT.Resource.Transition
 import LinearQFT.Scaling.Optimal
 import LinearQFT.Stream.Execution
+import LinearQFT.Tables.Time
