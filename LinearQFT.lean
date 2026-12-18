@@ -3,6 +3,7 @@ import LinearQFT.Bounds.Lower
 import LinearQFT.Circuit.Adder
 import LinearQFT.Circuit.Bounds
 import LinearQFT.Circuit.Inputs
+import LinearQFT.Classical.Batch
 import LinearQFT.Classical.Streaming
 import LinearQFT.Classical.Time
 import LinearQFT.Decoder.Family
@@ -14,6 +15,7 @@ import LinearQFT.Implementation.Adaptive
 import LinearQFT.Implementation.Circuit
 import LinearQFT.Resource.Batch
 import LinearQFT.Resource.Transition
+import LinearQFT.Scaling.Classical
 import LinearQFT.Scaling.Optimal
 import LinearQFT.Stream.Execution
 import LinearQFT.Tables.Time

@@ -102,3 +102,10 @@ run_cmd do
 #print axioms LinearQFT.DecodeRAM.build_time
 #print axioms LinearQFT.DecodeRAM.listing_spec
 #print axioms LinearQFT.DecodeRAM.listing_time
+#print axioms LinearQFT.Decoder.Explicit.find_correct
+#print axioms LinearQFT.Decoder.Explicit.tables_correct
+#print axioms LinearQFT.Decoder.Explicit.graph_time
+#print axioms LinearQFT.modular_recovery
+#print axioms LinearQFT.batch_agrees
+#print axioms LinearQFT.factory_time
+#print axioms LinearQFT.Scaling.decoding_time

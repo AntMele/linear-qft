@@ -315,3 +315,30 @@ separate analysis of the operations realizing this channel.
   give 59 + 437h + 764hd + 336hdΔ word operations for this conversion,
   and identify the emitted list with the actual syndrome extraction network.
   One pass through this list has dm pairs.
+
+### External graph interface and total decoding work
+
+[`Decoder.Explicit`](../LinearQFT/External/Expanders.lean) adds two fixed
+[finite machines](../LinearQFT/External/BitMachine.lean) to a `Decoder.Family`.
+One reports the two dimensions from the graph index. The other reports the
+k-th neighbor of a vertex in the unpadded graph. Both must halt within a
+fixed polynomial in the bit length of the graph size. This is the precise
+**external hypothesis** used for the classical bounds. No instance of these
+two machines for the cited expander construction is claimed in this project.
+
+* `find_correct` proves that the finite search selects the first admissible
+  size. `tables_correct` proves that querying those machines and running
+  the builder produces the tables for exactly that graph.
+  [`graph_time`](../LinearQFT/External/Time.lean) bounds the precomputation
+  by C m (bits (m+2))ᵉ for constants independent of the target size.
+* [The input and output convention](../LinearQFT/Classical/Execute.lean)
+  maps the physical records into the program and reads back the two
+  correction labels. [`modular_recovery`](../LinearQFT/Classical/Batch.lean)
+  combines the matrix construction, the inclusive sparsity guarantee,
+  recovery, and worst-case time. `batch_agrees` links the same tables to
+  the interactions and corrections in the factory.
+* `factory_time` includes the graph construction once, accounts for two
+  passes through the interactions per batch, and includes partial batches.
+  [`Scaling.decoding_time`](../LinearQFT/Scaling/Classical.lean) bounds
+  this work by a constant times n bits(bits(n)) under the parameters of
+  Section V. Generating elementary gate instructions is separate.
