@@ -1,12 +1,12 @@
-# Linear-size approximate quantum Fourier transform
+# Adaptive QFT · Lean formalization
 
 A Lean 4 and Mathlib formalization of *Approximate quantum Fourier transform with linear gate complexity* by Antonio A. Mele, Jens Eisert and Lennart Bittel.
 
-The target is the **adaptive** construction with inverse-polynomial error. The separate measurement-free construction at exponential accuracy is a different manuscript.
+This folder contains the Lean proofs for the **adaptive arXiv paper**. The measurement-free circuit at exponential accuracy is the subject of the companion Hexagon paper.
 
 ## Main result
 
-[Theorem I.1 in Lean](LinearQFT/Paper/Main.lean) is named `LinearQFT.optimal_approximate_qft`. It combines the three resource bounds below for **one circuit with one classical controller**. The upper bound takes the [strongly explicit graph construction](LinearQFT/External/Expanders.lean) used in Appendix C as an external hypothesis. The [lower bound](LinearQFT/Bounds/Physical.lean) is unconditional. The paper's separate Clifford+T claim is outside Theorem I.1.
+[Theorem I.1 in Lean](LinearQFT/Paper/Main.lean) is named `LinearQFT.optimal_approximate_qft`. It combines the three resource bounds below for **one circuit with one classical controller**. The [quantum bounds and modular recovery](LinearQFT/Paper/Quantum.lean) and the [lower bound](LinearQFT/Bounds/Physical.lean) are unconditional. For the classical running time, the current proof takes two [graph algorithms](LinearQFT/External/Expanders.lean) with their cost bounds as inputs. The adaptive Clifford+T compilation is a separate claim after Theorem I.1.
 
 ## Statement
 

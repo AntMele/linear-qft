@@ -189,3 +189,5 @@ run_cmd do
 #print axioms LinearQFT.Expanders.lossless
 #print axioms LinearQFT.quantum_unconditional
 #print axioms LinearQFT.recovery_unconditional
+#print axioms LinearQFT.Compiler.Valid.compile
+#print axioms LinearQFT.Compiler.prepare_cat

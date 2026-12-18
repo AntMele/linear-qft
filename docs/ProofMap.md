@@ -1,6 +1,6 @@
 # Proof map
 
-Target source SHA-256 `267c6af90ab3c51d09141b13f32f9e250205067662eaa86c87fd420c6ba8ce23` (18 December 2026).
+Target source SHA-256 `eaeb638dd69d0570623dd18799c5863fb23935208218a3c7cb51665d83e75575` (18 December 2026).
 
 The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean). It proves Theorem I.1 given the two finite graph machines and their mathematical specifications in [`Decoder.Explicit`](../LinearQFT/External/Expanders.lean) and [`Decoder.Family`](../LinearQFT/Decoder/Family.lean). The recovery algorithm itself and the bounds on measurement error, gates, workspace and classical computation are proved here. The separate compilation sentence after the theorem requires additional work.
 
@@ -459,3 +459,9 @@ The proof of [`Seed.family`](../LinearQFT/Expanders/Family.lean) gives an altern
 * A column specifies a point and 32 independent walks of a fixed length r starting at that point. Each endpoint, together with its walk position, has a copy of the same small check graph. [`Local.enough`](../LinearQFT/Expanders/Local.lean) proves that an appropriate fixed table exists by finite counting. The choice of this table precedes the choice of the input width.
 * [`total_load`](../LinearQFT/Expanders/Light.lean) bounds the number of incidences at endpoints where the local expansion guarantee might fail. At least 30 out of the 32 incidences per column qualify on average. Each such incidence contributes at least 30 checks on average. Thus [`reach_lower`](../LinearQFT/Expanders/Raw.lean) gives at least 900s distinct checks for a small set of s columns. With degree 1024, the required bound is 896s. The size ratio is exactly 4. The proof makes no claim that these constants are practical.
 * [`quantum_unconditional` and `recovery_unconditional`](../LinearQFT/Paper/Quantum.lean) no longer have a graph premise. These statements separate the quantum bounds and correctness of the modular decoder from the cost of computing the graph. [`Seed.entry`](../LinearQFT/Expanders/Sorted.lean) identifies the sorted neighbor queried by the classical controller.
+
+### Compiling with imperfect phase states
+
+[`Valid.compile`](../LinearQFT/Compiler/Diamond.lean) bounds the diamond error of the adaptive circuit, including every exhausted run and the error in the initial phase states. For each ideal measurement history we subtract the same successful Kraus contribution from both channels. The two residual maps have equal trace on every input, which gives the error bound with arbitrary references.
+
+[`prepare_cat`](../LinearQFT/Compiler/SingleState.lean) constructs one phase state from H, T and CNOT with resets and measurements. A [comparison circuit](../LinearQFT/Compiler/Table.lean) realizes the rounded real and imaginary parts as signed averages. [Normalizing](../LinearQFT/Compiler/Normalize.lean) the heralded state costs at most a factor four in vector error. The success probability is at least 1/16. [Stopping after 16w attempts](../LinearQFT/Compiler/Tail.lean) gives diamond error at most $18/2^w$ for at most $100000(w+1)^2$ operations when $w\ge 3$. The latter constant is a convenient upper bound.
