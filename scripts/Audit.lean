@@ -50,3 +50,14 @@ run_cmd do
 #print axioms LinearQFT.Factory.batch_ensemble
 #print axioms LinearQFT.Factory.ideal_round
 #print axioms LinearQFT.Factory.round_error
+#print axioms LinearQFT.Slot.feed_clean
+#print axioms LinearQFT.Factory.first_error
+#print axioms LinearQFT.Factory.run_tp
+#print axioms LinearQFT.Factory.interleaved_error
+#print axioms LinearQFT.Inject.blockSlot_supplied
+#print axioms LinearQFT.Blocks.Layout.finish_exact
+#print axioms LinearQFT.Factory.rounds_cost
+#print axioms LinearQFT.Factory.Setup.budget
+#print axioms LinearQFT.Factory.Setup.execute_error
+#print axioms LinearQFT.finite_accuracy
+#print axioms LinearQFT.Factory.joint_preparation

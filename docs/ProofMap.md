@@ -157,3 +157,37 @@ the first admissible size above a given target are checked in Lean.
   `round_error` bounds the outgoing trace error by d + 4p exp(−mκ) when
   the incoming distance from ideal checks tensored with a reference is at
   most d. The real input may have arbitrary correlations.
+
+### Interleaving, joint preparation and the accuracy in Section V
+
+* [The consumer interface](../LinearQFT/Stream/Consumer.lean) accepts a
+  physical resource register, even if it is entangled with the data.
+  [The split](../LinearQFT/Stream/Split.lean) and
+  [delivery](../LinearQFT/Stream/Delivery.lean) retain both check registers.
+  [`Factory.interleaved_error`](../LinearQFT/Stream/Execution.lean) proves
+  diamond error at most 4Bp exp(−mκ) for **any** sequence of at most Bm/2
+  trace-preserving consumers. This proves accuracy directly for the order
+  used by the algorithm. It also covers a partial last batch.
+* [Batch selection](../LinearQFT/Factory/Size.lean) verifies B = ⌈2Q/m⌉,
+  Bm ≤ 2Q+m and the error budget for the first admissible size meeting both
+  thresholds in the paper. [`Setup.execute`](../LinearQFT/Factory/Execute.lean)
+  switches to individual exact preparations at small widths.
+* [`Factory.joint_preparation`](../LinearQFT/Factory/Preparation.lean)
+  proves the joint trace-norm guarantee of Lemma IV.1. The consumers
+  simply store the delivered pairs in distinct output registers.
+* [Physical inputs to Figure 2](../LinearQFT/Implementation/Slots.lean)
+  specialize those same consumers to block transforms and couplings.
+  [`schedule_length` and `finish_exact`](../LinearQFT/Implementation/Schedule.lean)
+  prove that the schedule consumes 2L−1 pairs and realizes the truncated
+  transform on the input wires after a single final permutation.
+* [`finite_accuracy`](../LinearQFT/Implementation/Adaptive.lean) proves
+  trace preservation and unhalved diamond error at most ε/2 for the
+  concrete interleaved channel for every n ≥ 1 and 0 < ε ≤ 1. This includes
+  the ε/8 operator-error allowance for truncation and the ε/4 allowance for
+  preparation. The remaining ε/2 is reserved for compilation.
+
+The last four results use `Factory.Setup`, which is constructed from
+`Decoder.Family` alone by `Factory.Setup.ofFamily`. No guarantee about the
+accuracy of the factory or the supplied resources is a hypothesis.
+These are accuracy results. Establishing the resource bounds requires a
+separate analysis of the operations realizing this channel.
