@@ -85,3 +85,10 @@ run_cmd do
 #print axioms LinearQFT.Circuit.execute_program
 #print axioms LinearQFT.Circuit.preparation_program
 #print axioms LinearQFT.Circuit.finite_quantum
+#print axioms LinearQFT.bits_bigO
+#print axioms LinearQFT.bits_pow_eventually
+#print axioms LinearQFT.Scaling.width_bound
+#print axioms LinearQFT.Scaling.batch_bound
+#print axioms LinearQFT.Scaling.scaled_program
+#print axioms LinearQFT.inverse_polynomial
+#print axioms LinearQFT.quantum_inverse_polynomial

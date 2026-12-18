@@ -255,3 +255,19 @@ separate analysis of the operations realizing this channel.
   permutation. The only external mathematical input here is still the
   expander family. A program certificate alone does not bound the time taken
   by the classical controller.
+
+### Inverse-polynomial accuracy and asymptotic quantum bounds
+
+* [Bit lengths](../LinearQFT/Scaling/Length.lean) and
+  [parameter bounds](../LinearQFT/Scaling/Parameters.lean) give
+  p,m = O(log n) and Qp ≤ 6n whenever ε ≥ n⁻ᵈ and ε < 1, for fixed d.
+  [The finite inequalities](../LinearQFT/Scaling/Quantum.lean) bound
+  the quantum cost and number of fair bits by constant multiples of n,
+  the auxiliary qubits by a constant times (⌊log₂ n⌋+1)² and the
+  dyadic precision by a constant times ⌊log₂ n⌋+1.
+* [`quantum_inverse_polynomial`](../LinearQFT/Scaling/Optimal.lean)
+  combines accuracy, the quantum and auxiliary space bounds and the
+  matching lower bound for all sufficiently large n, at the reciprocal
+  of any fixed real polynomial of positive degree and positive leading
+  coefficient. The family of graphs is an explicit input to the upper
+  bound. This statement does not yet include the classical time bound.

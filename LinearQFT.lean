@@ -12,4 +12,5 @@ import LinearQFT.Implementation.Adaptive
 import LinearQFT.Implementation.Circuit
 import LinearQFT.Resource.Batch
 import LinearQFT.Resource.Transition
+import LinearQFT.Scaling.Optimal
 import LinearQFT.Stream.Execution
