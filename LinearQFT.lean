@@ -3,6 +3,8 @@ import LinearQFT.Bounds.Lower
 import LinearQFT.Circuit.Adder
 import LinearQFT.Circuit.Bounds
 import LinearQFT.Circuit.Inputs
+import LinearQFT.Classical.Streaming
+import LinearQFT.Classical.Time
 import LinearQFT.Decoder.Family
 import LinearQFT.Factory.Ideal
 import LinearQFT.Factory.Preparation

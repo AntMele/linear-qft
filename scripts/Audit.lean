@@ -92,3 +92,9 @@ run_cmd do
 #print axioms LinearQFT.Scaling.scaled_program
 #print axioms LinearQFT.inverse_polynomial
 #print axioms LinearQFT.quantum_inverse_polynomial
+#print axioms LinearQFT.DecodeRAM.binary_spec
+#print axioms LinearQFT.DecodeRAM.stream_spec
+#print axioms LinearQFT.DecodeRAM.decoder_spec
+#print axioms LinearQFT.DecodeRAM.decoder_ops
+#print axioms LinearQFT.DecodeRAM.recovery_with_cost
+#print axioms LinearQFT.DecodeRAM.estimate_with_cost

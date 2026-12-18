@@ -271,3 +271,32 @@ separate analysis of the operations realizing this channel.
   of any fixed real polynomial of positive degree and positive leading
   coefficient. The family of graphs is an explicit input to the upper
   bound. This statement does not yet include the classical time bound.
+
+### Bit complexity of the two decoders
+
+* The [expressions](../LinearQFT/RAM/Expression.lean) and
+  [commands](../LinearQFT/RAM/Commands.lean) form a bounded-word
+  random-access language. Its syntax is fixed independently of the input
+  length. There is no expression for evaluating an arbitrary Lean function.
+  `Cmd.ops` counts word operations including reads, writes, both branches
+  and all loop iterations. `Cmd.bitOps` charges 64 times the word length
+  for each such operation. This is a conservative cost model for addressed
+  word operations, not a gate count for a physical CPU.
+* [The binary program](../LinearQFT/Classical/Binary.lean) uses a stack in
+  place of the doubly linked list suggested in Appendix C. It rescans the
+  d incident checks when popping a candidate. Its
+  [step](../LinearQFT/Classical/Visit.lean) and [full execution](../LinearQFT/Classical/Worklist.lean)
+  refine the mathematical worklist for every syndrome. The word cap is
+  sufficient even with duplicate entries on the stack.
+* [The streaming program](../LinearQFT/Classical/Stream.lean) uses one
+  bit position at a time. [`stream_spec`](../LinearQFT/Classical/Streaming.lean)
+  proves exact agreement with `Graph.decode` even for invalid input.
+  [Subtraction](../LinearQFT/Classical/Subtract.lean) uses a single
+  borrow bit per check. [`decoder_spec`](../LinearQFT/Classical/Correction.lean)
+  identifies the two output arrays with `Factory.estimate`, the correction
+  used on the actual measurement branch.
+* [`recovery_with_cost` and `estimate_with_cost`](../LinearQFT/Classical/Time.lean)
+  bound this program by `decoderFactor d D * (m*p) * bits (m*p+2)`
+  bit operations. The cost follows from the syntax of the same program
+  and includes the cases where recovery fails. These statements require
+  the stored adjacency tables and the arrays of input bits.
