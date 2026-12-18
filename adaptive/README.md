@@ -36,7 +36,7 @@ The [physical version](LinearQFT/Paper/Hardware.lean) also checks the address of
 
 The [proof map](docs/ProofMap.md) connects each statement to the relevant section of the paper. The entry points for Theorem I.1, the decoder, resource preparation and the Clifford+T claim require no unproved graph, quantum or compilation lemma.
 
-The project pins Lean and Mathlib to v4.24.0. With Elan installed, run the following in this directory.
+The [entry points for all six lemmas](docs/ProofMap.md#proof-map) follow the numbering in the manuscript. The project pins Lean and Mathlib to v4.24.0. With Elan installed, run the following in this directory.
 
 ```sh
 lake exe cache get
@@ -53,6 +53,6 @@ the conclusion list the inputs and the conditions they must satisfy. Everything 
 `:= by` is the proof. To check the files locally after getting the Mathlib
 cache, run `./scripts/check.sh`. It builds the project and checks the axioms
 used by the project declarations. Only Lean's standard `propext`,
-`Quot.sound` and `Classical.choice` are allowed. The audit rejects incomplete
-proofs. Explicit hypotheses are visible in the theorem statements, so the
-proof map is essential for interpreting the audit.
+`Quot.sound` and `Classical.choice` are allowed. The audit checks every source module and rejects incomplete proofs.
+It also tests the types of the main result and the addressed Clifford+T
+result, so adding a new hypothesis to either statement fails the check.

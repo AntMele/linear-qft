@@ -7,14 +7,14 @@ The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean
 | Manuscript | Obligation |
 |---|---|
 | II | Adaptive single-qubit Fourier measurement, modular arithmetic, phase gates |
-| III.1, Appendix A | All block widths, including a short last block. Operator error at most 2π max(L−2,0) / 2ᵇ. Both injection circuits |
-| IV.1 | Joint preparation guarantee, recycling and total resources |
-| IV.2, Appendix B | Twirl, transition probability 12π² / 4ʷ, independent-copy relative entropy tail |
-| IV.3, Appendix C | Sparse parity decoding, modular carries, bounded-degree graph construction and costs |
-| IV.4 | Nondestructive check arithmetic and simultaneous correction |
-| IV.5 | Joint one-round error with a reference, no independence assumption on recycled checks |
-| I.1, Section V | Unhalved diamond error and simultaneous asymptotic bounds |
-| I.1, Appendix D | Worst-branch linear lower bound for arbitrary adaptive implementations |
+| [III.1, Appendix A](../LinearQFT/Paper/Implementation.lean) | All block widths, including a short last block. Operator error at most 2π max(L−2,0) / 2ᵇ. Both injection circuits |
+| [IV.1](../LinearQFT/Paper/Preparation.lean) | Joint preparation guarantee, recycling and total resources |
+| [IV.2, Appendix B](../LinearQFT/Paper/Raw.lean) | Twirl, transition probability 12π² / 4ʷ, independent-copy relative entropy tail |
+| [IV.3, Appendix C](../LinearQFT/Paper/Recovery.lean) | Sparse parity decoding, modular carries, bounded-degree graph construction and costs |
+| [IV.4](../LinearQFT/Paper/Correction.lean) | Nondestructive check arithmetic and simultaneous correction |
+| [IV.5](../LinearQFT/Paper/Correction.lean) | Joint one-round error with a reference, no independence assumption on recycled checks |
+| [I.1, Section V](../LinearQFT/Paper/Main.lean) | Unhalved diamond error and simultaneous asymptotic bounds |
+| [I.1, Appendix D](../LinearQFT/Bounds/Lower.lean) | Worst-branch linear lower bound for arbitrary adaptive implementations |
 | After I.1 and at the end of V | [Adaptive Clifford+T compilation](../LinearQFT/Paper/CliffordT.lean) and [physical gate addresses](../LinearQFT/Paper/Hardware.lean) |
 
 Reference identifiers are the section and lemma numbers in the pinned source. A theorem about the unitary model alone would not establish the adaptive lower bound.
@@ -429,6 +429,10 @@ The finite cost model is the random-access model used in the paper. It charges f
 [`Script.frame_bound`](../LinearQFT/Workspace/Support.lean) bounds the number and width of all live rows of a fixed controller, including the loop counters. [`finite_stack` and `reply_space`](../LinearQFT/Workspace/Encoding.lean) bound the storage for a frame and an incoming reply. [`decoder_storage`](../LinearQFT/Workspace/Calls.lean) bounds the maximum storage over all decoder calls. The graph occupies at most the space charged for its preprocessing, which [`graph_storage`](../LinearQFT/Workspace/Header.lean) bounds by a constant times bits(n)². [`Controller.WorksIn`](../LinearQFT/Workspace/Controller.lean) combines the budgets for the same controller used in Theorem I.1. As in the manuscript the instruction stream is output, so the computer need not store the full gate list.
 
 ### Individual lemmas and consequences
+
+* [`imperfect_states`](../LinearQFT/Paper/Raw.lean) combines the physical circuit, the randomized ensemble, both transition bounds and the relative-entropy tail of Lemma IV.2. The elementary cost bound is $103wp$, including the two input registers.
+* [`recovery_from_modular_syndromes`](../LinearQFT/Paper/Recovery.lean) states Lemma IV.3 with a binary matrix $H$ and a single program for all $p$. [`Graph.multiply`](../LinearQFT/Paper/Matrix.lean) proves that multiplication by $H$ over $\mathbb Z/2^p\mathbb Z$ agrees with summing the labels in each stored row. The time bound precedes any sparsity condition.
+* [`ideal_checks` and `one_round`](../LinearQFT/Paper/Correction.lean) combine Lemmas IV.4 and IV.5 with their gate and decoding costs. Both use the graph programs supplied by [`BitCode.construction`](../LinearQFT/BitCode/Explicit.lean). The second inequality holds with an arbitrary finite reference system and an arbitrary joint input matrix, so it includes correlated inputs.
 
 * [`Blocks.Layout.implementation`](../LinearQFT/Paper/Implementation.lean) isolates Lemma III.1. The input includes the resource registers. For b ≤ n, the consumer uses at most 903n elementary operations and 6b extra qubits. Its action with the ideal resources has diamond distance zero from the block approximation. The bound includes the final permutation.
 * [`choi_preparation`](../LinearQFT/Paper/Preparation.lean) gives Lemma IV.1 for arbitrary positive Q and p, including joint error, the logarithmic batch bound, the initial checks, unused copies and the classical work for constructing and using the checks.
