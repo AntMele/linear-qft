@@ -136,3 +136,9 @@ run_cmd do
 #print axioms LinearQFT.Control.Term.bound
 #print axioms LinearQFT.Control.Writes.adder
 #print axioms LinearQFT.Control.Writes.fresh
+#print axioms LinearQFT.Control.Writes.pass
+#print axioms LinearQFT.Control.unpack_pack
+#print axioms LinearQFT.Control.Queries.check
+#print axioms LinearQFT.Control.shiftAdd_final
+#print axioms LinearQFT.Control.Drives.sense
+#print axioms LinearQFT.Control.Drives.decode

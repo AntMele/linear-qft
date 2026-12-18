@@ -399,3 +399,9 @@ In `Assembly/Network.lean`, `listing_correct` turns the edge list into the two a
 `Control/Word.lean` and `Control/Kernel.lean` specify the operations available to the controller. `Writes` requires one finite syntax tree and one cost constant to work for the whole family of inputs. Address computation, loop tests and generation of individual pulses contribute to the cost. The reverse compiler reverses loop direction and individual operations without buffering an instruction list.
 
 `Writes.adder` and `Writes.subtract` generate the ripple circuits in linear word time. `Writes.fresh` generates the coherent operations for one randomized resource in time proportional to `p(w+1)+1` from its two sampled words. Taking the full bandwidth gives the quadratic cost for initial checks.
+
+### Computing the next instruction from the outcomes
+
+`Control/Pass.lean` proves that two descending loops read exactly the graph entries used by the quantum circuit. `Control/Packing.lean` proves that the two packed words of each outcome are recovered without loss. `Control/Product.lean` implements multiplication by a shift and an optional addition for each bit of the first factor.
+
+`Control/Script.lean` gives the semantics of the adaptive controller. The input to a feedback block consists of the bits read by the corresponding scan. The decoder takes its two latest measurement rows and the precomputed graph table. `Drives` requires equality of the possible records and a uniform bound on the worst-case number of word operations. The supremum over replies in the definition of `steps` is used only to bound this cost. The controller performs a single run.
