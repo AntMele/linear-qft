@@ -176,3 +176,6 @@ run_cmd do
 #print axioms LinearQFT.replacement_statistics
 #print axioms LinearQFT.Density.statistics
 #print axioms LinearQFT.resource_error
+#print axioms LinearQFT.Compiler.Valid.bind
+#print axioms LinearQFT.Compiler.Rotations.program
+#print axioms LinearQFT.Compiler.of_gates
