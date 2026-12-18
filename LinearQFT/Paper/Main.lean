@@ -1,4 +1,5 @@
 import LinearQFT.Control.Complete
+import LinearQFT.Workspace.Controller
 import LinearQFT.Bounds.Physical
 
 /-!
@@ -28,10 +29,11 @@ def Implements (C : Controller) {n : ℕ} (F : Process (Word n) (Word n))
 /-- The upper bound with a single finite program for all input widths.
 We use the full, unhalved diamond norm. -/
 def AdaptiveUpper (ε : ℕ → ℝ) :=
-  ∃ (C : Controller) (G A T : ℕ), ∀ᶠ n in atTop,
+  ∃ (C : Controller) (G A T B : ℕ), ∀ᶠ n in atTop,
     ∃ F : Process (Word n) (Word n),
       F.TP ∧ F.DiamondLE (fourierChannel n) (ε n) ∧
-      Implements C F (G*n) (A*bits n^2) ∧ C.time n ≤ T*n*bits n
+      Implements C F (G*n) (A*bits n^2) ∧
+      C.time n ≤ T*n*bits n ∧ C.WorksIn n (B*bits n^2)
 
 /-- The same lower bound holds directly for addressed circuits and
 for the relaxed local-history model. In the first formulation coin
@@ -56,14 +58,17 @@ theorem upper_bound {A : Decoder.Family} (E : Decoder.Explicit A)
     {ε : ℕ → ℝ} (he : PolynomialRegime ε) : AdaptiveUpper ε := by
   obtain ⟨d,hd⟩ := he
   let S := Setup.ofFamily A
-  obtain ⟨C,a,b,c,hc⟩ := generate S E d
-  refine ⟨C,recordFactor S d,spaceFactor S d,c,?_⟩
+  obtain ⟨C,a,b,c,header,hc⟩ := generate S E d
+  obtain ⟨B,hB⟩ := C.bounded a (Header.workFactor S E (factor S d))
+  refine ⟨C,recordFactor S d,spaceFactor S d,c,B,?_⟩
   filter_upwards [hd, eventually_gt_atTop 0, bits_pow_eventually 2, bits_pow_eventually 3,
-    bits_pow_eventually (E.polyDegree+1)] with n h hn h2 h3 hp
-  obtain ⟨ht,_,_,htime⟩ := hc n hn h2 h3 hp
+    bits_pow_eventually (E.polyDegree+1),graph_exponent E.polyDegree] with n h hn h2 h3 hp hg
+  obtain ⟨ht,hw,_,htime⟩ := hc n hn h2 h3 hp
+  have hspace := hB n (header.symm ▸ Plan.input_fits S E d hn h2)
+    (header.symm ▸ Header.graph_storage S E d hn hg) hw
   obtain ⟨htp,herr,_⟩ := integer_bounds S E h hn h2 h3 hp
   exact ⟨channel S d n hn,htp,herr.mono (half_le_self h.1.le),
-    implements_schedule S E d n hn h2 h3 C ht,htime⟩
+    implements_schedule S E d n hn h2 h3 C ht,htime,hspace⟩
 
 theorem lower_bound {ε : ℕ → ℝ} (he : PolynomialRegime ε) : AdaptiveLower ε := by
   obtain ⟨d,hd⟩ := he

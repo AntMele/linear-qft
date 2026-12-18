@@ -6,7 +6,7 @@ The target is the **adaptive** construction with inverse-polynomial error. The s
 
 ## Main result
 
-[Theorem I.1 in Lean](LinearQFT/Paper/Main.lean) is named `LinearQFT.optimal_approximate_qft`. It combines the three resource bounds below for **one circuit with one classical controller**. The upper bound takes the [strongly explicit graph construction](LinearQFT/External/Expanders.lean) used in Appendix C as an external hypothesis. The [lower bound](LinearQFT/Bounds/Lower.lean) is unconditional. The paper's separate Clifford+T claim is outside Theorem I.1.
+[Theorem I.1 in Lean](LinearQFT/Paper/Main.lean) is named `LinearQFT.optimal_approximate_qft`. It combines the three resource bounds below for **one circuit with one classical controller**. The upper bound takes the [strongly explicit graph construction](LinearQFT/External/Expanders.lean) used in Appendix C as an external hypothesis. The [lower bound](LinearQFT/Bounds/Physical.lean) is unconditional. The paper's separate Clifford+T claim is outside Theorem I.1.
 
 ## Statement
 
@@ -18,7 +18,7 @@ For every fixed inverse-polynomial accuracy, and all sufficiently large input wi
 | Classical bit operations, including instructions and feedforward | O(n log n) |
 | Auxiliary qubits | O(log² n) |
 
-Each exact one-qubit gate, single-qubit measurement, reset or CNOT counts as one operation. Output must return to the input wires. The separate adaptive Clifford+T compilation claim concerns gate count only.
+Each exact one-qubit gate, single-qubit measurement, reset or CNOT counts as one operation. Output must return to the input wires. The proof also bounds the controller’s working memory by O(log² n) bits, as stated in Section V. The separate adaptive Clifford+T compilation claim concerns gate count only.
 
 ## Verification
 

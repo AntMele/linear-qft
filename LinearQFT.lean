@@ -118,3 +118,9 @@ import LinearQFT.Scaling.Optimal
 import LinearQFT.Stream.Execution
 import LinearQFT.Tables.Time
 import LinearQFT.Uniform.Results
+import LinearQFT.Workspace.Calls
+import LinearQFT.Workspace.Controller
+import LinearQFT.Workspace.Encoding
+import LinearQFT.Workspace.Frames
+import LinearQFT.Workspace.Header
+import LinearQFT.Workspace.Support

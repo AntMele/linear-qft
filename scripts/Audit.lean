@@ -163,3 +163,8 @@ run_cmd do
 #print axioms LinearQFT.Compact.work_bound
 #print axioms LinearQFT.modular_recovery_with_space
 #print axioms LinearQFT.DecodeRAM.compactCompute_eq
+#print axioms LinearQFT.Control.Script.decoder_storage
+#print axioms LinearQFT.Control.Script.frame_bound
+#print axioms LinearQFT.Control.finite_stack
+#print axioms LinearQFT.Control.Header.graph_storage
+#print axioms LinearQFT.Control.Controller.bounded

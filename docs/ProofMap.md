@@ -1,6 +1,6 @@
 # Proof map
 
-Target source SHA-256 `12eae3c47955b8e886d3a7156b6b0bb157fc01459976a1db6c5c9077f4f80086` (18 December 2026).
+Target source SHA-256 `267c6af90ab3c51d09141b13f32f9e250205067662eaa86c87fd420c6ba8ce23` (18 December 2026).
 
 The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean). It proves Theorem I.1 given the two finite graph machines and their mathematical specifications in [`Decoder.Explicit`](../LinearQFT/External/Expanders.lean) and [`Decoder.Family`](../LinearQFT/Decoder/Family.lean). The recovery algorithm itself and the bounds on measurement error, gates, workspace and classical computation are proved here. The separate compilation sentence after the theorem requires additional work.
 
@@ -423,7 +423,7 @@ The graph premise specifies only the unpadded graph, its expansion and degree co
 
 ### Lower bound for the physical instruction set
 
-[`Physical.lower`](../LinearQFT/Bounds/Physical.lean) works directly with the addressed `Exec` semantics used in the upper bound. Each nonzero branch matrix element preserves the value on every untouched wire. On the all-zero input, each branch of fewer than `n/2` quantum operations therefore has at least one zero output bit. The bit may depend on the branch. This suffices for the support test in the proof. Tosses of classical coins are free in this bound.
+[`Physical.lower`](../LinearQFT/Bounds/Physical.lean) works directly with the addressed `Exec` semantics used in the upper bound. Each nonzero branch matrix element preserves the value on every untouched wire. On the all-zero input, each branch of fewer than `n/2` quantum operations therefore has at least one zero output bit. The bit may depend on the branch. Thus the branch has squared overlap with the ideal uniform state at most half its weight. Summing this bound over the branches gives the separating test. Tosses of classical coins are free in this bound.
 
 ### Appendix C in bits
 
@@ -432,3 +432,7 @@ The graph premise specifies only the unpadded graph, its expansion and degree co
 [`packed_eq`](../LinearQFT/Memory/Sheets.lean) proves equality to the RAM decoder for both measurement records on every input. We keep the preceding column, carries and a single incoming column, and write each output column once. The measurement record, syndromes and output labels occupy 14hp bits for m = 4h. [`storage_bits`](../LinearQFT/Memory/Space.lean) and [`space_bound`](../LinearQFT/Memory/Cost.lean) include the two buffers, the graph, two banks of scratch rows and scalar registers in the total O(mp + m log(m+2)) bits. The two passes fit the previous worst-case operation budget.
 
 [`compactCompute`](../LinearQFT/Memory/Feedback.lean) is the function used both by the instruction generator and by the branch tapes specifying the physical correction circuit. The controller caps each scan's width and row count by the header width. [`Plan.ofSetup`](../LinearQFT/Control/Plan.lean) proves that both maxima already fit this width, so the caps do not truncate the instructions.
+
+### Classical workspace in Section V
+
+[`Script.frame_bound`](../LinearQFT/Workspace/Support.lean) bounds the number and width of all live rows of a fixed controller, including the loop counters. [`finite_stack` and `reply_space`](../LinearQFT/Workspace/Encoding.lean) bound the storage for a frame and an incoming reply. [`decoder_storage`](../LinearQFT/Workspace/Calls.lean) bounds the maximum storage over all decoder calls. The graph occupies at most the space charged for its preprocessing, which [`graph_storage`](../LinearQFT/Workspace/Header.lean) bounds by a constant times bits(n)². [`Controller.WorksIn`](../LinearQFT/Workspace/Controller.lean) combines the budgets for the same controller used in Theorem I.1. As in the manuscript the instruction stream is output, so the computer need not store the full gate list.

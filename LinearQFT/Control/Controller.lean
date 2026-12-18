@@ -59,7 +59,8 @@ variable (S : Setup) (E : Decoder.Explicit S.family)
 n we generate precisely the traces of the physical schedule. The time
 bound includes preprocessing, addressing and outcome-dependent operations. -/
 theorem generate (d : ℕ) :
-    ∃ (C : Controller) (a b c : ℕ), ∀ (n : ℕ) (hn : 0 < n), bits n^2 ≤ n →
+    ∃ (C : Controller) (a b c : ℕ), C.header = Header.ofSetup S E d ∧
+      ∀ (n : ℕ) (hn : 0 < n), bits n^2 ≤ n →
       bits n^3 ≤ n → bits n^(E.polyDegree+1) ≤ n →
       C.traces n = instructions S E d n hn ∧ C.wordBits n ≤ a*bits n ∧
       C.steps n ≤ b*n ∧ C.time n ≤ c*n*bits n := by
@@ -68,7 +69,7 @@ theorem generate (d : ℕ) :
   let C := Controller.mk H k
   let b := (3*H.scalar+80) + j*(stepFactor (factor S d)+1)
   obtain ⟨a,ha⟩ := Controller.word_bound H k
-  refine ⟨C,a,b,classicalFactor E (factor S d)+b*(64*a),?_⟩
+  refine ⟨C,a,b,classicalFactor E (factor S d)+b*(64*a),rfl,?_⟩
   intro n hn h2 h3 he
   have hu := hj (Plan.ofSetup S E d hn h2)
   rw [Plan.input_eq] at hu
