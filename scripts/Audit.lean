@@ -157,3 +157,8 @@ run_cmd do
 #print axioms LinearQFT.optimal_regime
 #print axioms LinearQFT.optimal_approximate_qft
 #print axioms LinearQFT.Physical.lower
+#print axioms LinearQFT.Compact.pass_storage
+#print axioms LinearQFT.Compact.packed_eq
+#print axioms LinearQFT.Compact.storage_bits
+#print axioms LinearQFT.Compact.work_bound
+#print axioms LinearQFT.modular_recovery_with_space

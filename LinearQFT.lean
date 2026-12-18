@@ -100,6 +100,15 @@ import LinearQFT.Factory.Round
 import LinearQFT.Fourier.Measurement
 import LinearQFT.Implementation.Adaptive
 import LinearQFT.Implementation.Circuit
+import LinearQFT.Memory.Correct
+import LinearQFT.Memory.Cost
+import LinearQFT.Memory.Graph
+import LinearQFT.Memory.Invariant
+import LinearQFT.Memory.Pass
+import LinearQFT.Memory.Rows
+import LinearQFT.Memory.Sheets
+import LinearQFT.Memory.Space
+import LinearQFT.Paper.Decoding
 import LinearQFT.Paper.Main
 import LinearQFT.Resource.Batch
 import LinearQFT.Resource.Transition

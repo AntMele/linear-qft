@@ -424,3 +424,9 @@ The graph premise specifies only the unpadded graph, its expansion and degree co
 ### Lower bound for the physical instruction set
 
 [`Physical.lower`](../LinearQFT/Bounds/Physical.lean) works directly with the addressed `Exec` semantics used in the upper bound. Each nonzero branch matrix element preserves the value on every untouched wire. On the all-zero input, each branch of fewer than `n/2` quantum operations therefore has at least one zero output bit. The bit may depend on the branch. This suffices for the support test in the proof. Tosses of classical coins are free in this bound.
+
+### Appendix C in bits
+
+[`modular_recovery_with_space`](../LinearQFT/Paper/Decoding.lean) adds the storage guarantee. The mutable rows in [`Memory/Rows.lean`](../LinearQFT/Memory/Rows.lean) have finite width independent of `p`. [`finite_stores`](../LinearQFT/Memory/Invariant.lean) proves that each intermediate store fits, including those inside the worklist loop. [`tables`](../LinearQFT/Memory/Graph.lean) gives an explicit rectangular representation of the read-only lists.
+
+[`packed_eq`](../LinearQFT/Memory/Sheets.lean) proves equality to the RAM decoder for both measurement records on every input. We keep the preceding column, carries and a single incoming column, and write each output column once. The measurement record, syndromes and output labels occupy 14hp bits for m = 4h. [`storage_bits`](../LinearQFT/Memory/Space.lean) and [`space_bound`](../LinearQFT/Memory/Cost.lean) include the two buffers, the graph, two banks of scratch rows and scalar registers in the total O(mp + m log(m+2)) bits. The two passes fit the previous worst-case operation budget.
