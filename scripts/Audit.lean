@@ -181,3 +181,11 @@ run_cmd do
 #print axioms LinearQFT.Compiler.of_gates
 #print axioms LinearQFT.Compiler.Phases.step
 #print axioms LinearQFT.Compiler.all_rotations
+#print axioms LinearQFT.Expanders.poincare
+#print axioms LinearQFT.Expanders.contract
+#print axioms LinearQFT.Expanders.Local.enough
+#print axioms LinearQFT.Expanders.Seed.reach_lower
+#print axioms LinearQFT.Expanders.Seed.family
+#print axioms LinearQFT.Expanders.lossless
+#print axioms LinearQFT.quantum_unconditional
+#print axioms LinearQFT.recovery_unconditional
