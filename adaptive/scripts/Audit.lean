@@ -191,3 +191,8 @@ run_cmd do
 #print axioms LinearQFT.recovery_unconditional
 #print axioms LinearQFT.Compiler.Valid.compile
 #print axioms LinearQFT.Compiler.prepare_cat
+#print axioms LinearQFT.Compiler.Phases.prepare
+#print axioms LinearQFT.Compiler.compile
+#print axioms LinearQFT.Compiler.linear
+#print axioms LinearQFT.compile_schedule
+#print axioms LinearQFT.clifford_t_qft

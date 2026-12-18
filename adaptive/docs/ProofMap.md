@@ -2,7 +2,7 @@
 
 Target source SHA-256 `eaeb638dd69d0570623dd18799c5863fb23935208218a3c7cb51665d83e75575` (18 December 2026).
 
-The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean). It proves Theorem I.1 given the two finite graph machines and their mathematical specifications in [`Decoder.Explicit`](../LinearQFT/External/Expanders.lean) and [`Decoder.Family`](../LinearQFT/Decoder/Family.lean). The recovery algorithm itself and the bounds on measurement error, gates, workspace and classical computation are proved here. The separate compilation sentence after the theorem requires additional work.
+The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean). It proves Theorem I.1 given the two finite graph machines and their mathematical specifications in [`Decoder.Explicit`](../LinearQFT/External/Expanders.lean) and [`Decoder.Family`](../LinearQFT/Decoder/Family.lean). The recovery algorithm itself and the bounds on measurement error, gates, workspace and classical computation are proved here. The separate [Clifford+T claim](../LinearQFT/Paper/CliffordT.lean) after the theorem is proved independently of these machine inputs.
 
 | Manuscript | Obligation |
 |---|---|
@@ -15,7 +15,7 @@ The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean
 | IV.5 | Joint one-round error with a reference, no independence assumption on recycled checks |
 | I.1, Section V | Unhalved diamond error and simultaneous asymptotic bounds |
 | I.1, Appendix D | Worst-branch linear lower bound for arbitrary adaptive implementations |
-| After Section V | Separate compilation claim for outcome-dependent rotation requests |
+| After I.1 and at the end of V | [Adaptive Clifford+T compilation](../LinearQFT/Paper/CliffordT.lean) for outcome-dependent rotation requests |
 
 Reference identifiers are the section and lemma numbers in the pinned source. A theorem about the unitary model alone would not establish the adaptive lower bound.
 
@@ -447,7 +447,7 @@ The graph premise specifies only the unpadded graph, its expansion and degree co
 
 ### Adaptive compilation
 
-The introduction cites [Zhang et al., §2 and §4](https://arxiv.org/pdf/2609.39092). We treat adaptive choices explicitly. [`Discrete`](../LinearQFT/Compiler/Basis.lean) counts H, T and CNOT. [`Runtime`](../LinearQFT/Compiler/Runtime.lean) additionally charges initialization, readout and fair coins and keeps a separate cost for each complete history. [`Valid.bind`](../LinearQFT/Compiler/Bind.lean) composes the bound on the failed mass and the exponential moment separately for each ideal outcome. [`Rotations.program`](../LinearQFT/Compiler/Reduction.lean) reduces compilation of the adaptive circuit to implementing dyadic rotations, including the rotations chosen during a [causal readout](../LinearQFT/Compiler/Scanner.lean). This reduction alone does not establish a gate bound for the compiled QFT.
+The introduction cites [Zhang et al., §2 and §4](https://arxiv.org/pdf/2609.39092). We treat adaptive choices explicitly. [`Discrete`](../LinearQFT/Compiler/Basis.lean) counts H, T and CNOT. [`Runtime`](../LinearQFT/Compiler/Runtime.lean) additionally charges initialization, readout and fair coins and keeps a separate cost for each complete history. [`Valid.bind`](../LinearQFT/Compiler/Bind.lean) composes the bound on the failed mass and the exponential moment separately for each ideal outcome. [`Rotations.program`](../LinearQFT/Compiler/Reduction.lean) reduces compilation of the adaptive circuit to implementing dyadic rotations, including the rotations chosen during a [causal readout](../LinearQFT/Compiler/Scanner.lean). The initial phase states and the stopping rule are accounted for below.
 
 [`Phases.step`](../LinearQFT/Compiler/Step.lean) checks both outcomes of [injection](../LinearQFT/Compiler/Inject.lean) and the [refill circuit](../LinearQFT/Compiler/Refill.lean), using a catalytic qubit and one spare per angle. The recursion acts on the complement of the active pair. [`all_rotations`](../LinearQFT/Compiler/Dyadic.lean) proves that a pool with P·2ᵘ slots suffices for all dyadic rotations of precision P, even when the choice is made online. Each rotation increases the exponent in the moment bound by at most k whenever P ≤ k·u.
 
@@ -465,3 +465,7 @@ The proof of [`Seed.family`](../LinearQFT/Expanders/Family.lean) gives an altern
 [`Valid.compile`](../LinearQFT/Compiler/Diamond.lean) bounds the diamond error of the adaptive circuit, including every exhausted run and the error in the initial phase states. For each ideal measurement history we subtract the same successful Kraus contribution from both channels. The two residual maps have equal trace on every input, which gives the error bound with arbitrary references.
 
 [`prepare_cat`](../LinearQFT/Compiler/SingleState.lean) constructs one phase state from H, T and CNOT with resets and measurements. A [comparison circuit](../LinearQFT/Compiler/Table.lean) realizes the rounded real and imaginary parts as signed averages. [Normalizing](../LinearQFT/Compiler/Normalize.lean) the heralded state costs at most a factor four in vector error. The success probability is at least 1/16. [Stopping after 16w attempts](../LinearQFT/Compiler/Tail.lean) gives diamond error at most $18/2^w$ for at most $100000(w+1)^2$ operations when $w\ge 3$. The latter constant is a convenient upper bound.
+
+[`Phases.prepare`](../LinearQFT/Compiler/Initialize.lean) composes the individual approximations with a reference, so it remains valid on entangled inputs. With $P$ phase bits, chunks of $u$ bits, $N=P2^u$ angle slots and $w$ bits in the signed averages, [`compile`](../LinearQFT/Compiler/Compile.lean) bounds the additional diamond error by $(36N+2)/2^w$. If there are at most $g$ elementary operations and $k$ chunks per angle, we allow $16(kg+w)$ calls to injection and refill in total.
+
+[`table_size`](../LinearQFT/Compiler/Budget.lean) takes $u$ to be half the bit length of $n$, rounded down. Then $N$ times the squared bit length is eventually at most $n$ whenever $P$ is logarithmic. [`linear`](../LinearQFT/Compiler/Linear.lean) derives a linear worst-case gate count at inverse-polynomial accuracy. [`compile_schedule`](../LinearQFT/Paper/CliffordT.lean) applies this bound to the exact scheduled channel used in Section V, with half the error budget for its approximation of the QFT and half for compilation. [`clifford_t_qft`](../LinearQFT/Paper/CliffordT.lean) quantifies over all positive-degree polynomials with nonnegative leading coefficient and all sufficiently large input widths.

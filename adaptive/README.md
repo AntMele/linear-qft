@@ -6,7 +6,7 @@ This folder contains the Lean proofs for the **adaptive arXiv paper**. The [Hexa
 
 ## Main result
 
-[Theorem I.1 in Lean](LinearQFT/Paper/Main.lean) is named `LinearQFT.optimal_approximate_qft`. It combines the three resource bounds below for **one circuit with one classical controller**. The [quantum bounds and modular recovery](LinearQFT/Paper/Quantum.lean) and the [lower bound](LinearQFT/Bounds/Physical.lean) are unconditional. For the classical running time, the current proof takes two [graph algorithms](LinearQFT/External/Expanders.lean) with their cost bounds as inputs. The adaptive Clifford+T compilation is a separate claim after Theorem I.1.
+[Theorem I.1 in Lean](LinearQFT/Paper/Main.lean) is named `LinearQFT.optimal_approximate_qft`. It combines the three resource bounds below for **one circuit with one classical controller**. The [quantum bounds and modular recovery](LinearQFT/Paper/Quantum.lean) and the [lower bound](LinearQFT/Bounds/Physical.lean) are unconditional. For the classical running time, the current proof takes two [graph algorithms](LinearQFT/External/Expanders.lean) with their cost bounds as inputs.
 
 ## Statement
 
@@ -18,7 +18,12 @@ For every fixed inverse-polynomial accuracy, and all sufficiently large input wi
 | Classical bit operations, including instructions and feedforward | O(n log n) |
 | Auxiliary qubits | O(log² n) |
 
-Each exact one-qubit gate, single-qubit measurement, reset or CNOT counts as one operation. Output must return to the input wires. The proof also bounds the controller’s working memory by O(log² n) bits, as stated in Section V. The separate adaptive Clifford+T compilation claim concerns gate count only.
+Each exact one-qubit gate, single-qubit measurement, reset or CNOT counts as one operation. Output must return to the input wires. The proof also bounds the controller’s working memory by O(log² n) bits, as stated in Section V.
+## Adaptive Clifford+T compilation
+
+[Theorem `clifford_t_qft`](LinearQFT/Paper/CliffordT.lean) proves the separate claim immediately after Theorem I.1. We compile the same adaptive circuit to H, T and CNOT, with measurements and resets. The total cost is linear on every branch, including the preparation of all phase states and the branch where the circuit exhausts its budget. The diamond-norm bound includes all branches.
+
+This theorem has no external graph or compilation hypothesis. It makes no claim about the classical running time or the auxiliary space of the compiled circuit.
 
 ## Verification
 
@@ -31,7 +36,7 @@ lake exe cache get
 ./scripts/check.sh
 ```
 
-The LaTeX manuscript, credentials, proof caches and generated binaries are excluded from the repository.
+The adaptive manuscript is maintained separately. Only the source and build instructions are needed to check the Lean proofs.
 
 ### How to check this without knowing Lean
 
