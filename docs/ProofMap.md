@@ -191,3 +191,34 @@ The last four results use `Factory.Setup`, which is constructed from
 accuracy of the factory or the supplied resources is a hypothesis.
 These are accuracy results. Establishing the resource bounds requires a
 separate analysis of the operations realizing this channel.
+
+### Coherent gate decompositions and physical wires
+
+* [Register coordinates](../LinearQFT/Circuit/Register.lean) identify the
+  physical bits of each register. `Wiring.positions` proves that every
+  change of layout used in these rules is a permutation of the bits.
+  [The gate model](../LinearQFT/Circuit/Gates.lean) starts with H, X,
+  CNOT and exact dyadic one-qubit phase gates. The rule for temporary
+  wires charges for resetting them and requires that they return to zero.
+  [Reversal](../LinearQFT/Circuit/Inverse.lean) preserves both costs.
+* [Controlled phases and Toffoli](../LinearQFT/Circuit/Controlled.lean)
+  use at most five and nineteen elementary gates, respectively.
+  The latter uses dyadic denominator exponent at most three.
+  [The carry identity](../LinearQFT/Circuit/Half.lean) and
+  [ripple-carry circuit](../LinearQFT/Circuit/Adder.lean) prove addition
+  and subtraction modulo 2ᵖ with one carry qubit, restored at the end,
+  and at most 42p+1 operations. These are sufficient bounds, not claims
+  about minimal gate counts.
+* [Copying selected bits](../LinearQFT/Circuit/Projection.lean) and
+  [modular operations](../LinearQFT/Circuit/Modular.lean) cover shifts,
+  addition from padded registers, gradients, twirling and correction.
+  [The addend proofs](../LinearQFT/Circuit/Inputs.lean) verify that the
+  high bits of the suffix suffice in the physical coupling.
+* [Coherent arrays](../LinearQFT/Circuit/Parallel.lean) reuse the same
+  temporary wires. [Choi preparation](../LinearQFT/Circuit/Choi.lean)
+  costs at most (5w+2)p gates per raw vector after initialization and
+  (5w+96)p including randomization for p ≥ 1 and fixed sampled bits.
+  [The syndrome network](../LinearQFT/Circuit/Network.lean) costs at
+  most dm(84p+2) operations per pass.
+* [Routing](../LinearQFT/Circuit/Routing.lean) proves that a permutation
+  of n wires takes at most 3n CNOTs, including for the short last block.

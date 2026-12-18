@@ -1,5 +1,7 @@
 import LinearQFT.Blocks.Width
 import LinearQFT.Bounds.Lower
+import LinearQFT.Circuit.Adder
+import LinearQFT.Circuit.Inputs
 import LinearQFT.Decoder.Family
 import LinearQFT.Factory.Ideal
 import LinearQFT.Factory.Preparation
