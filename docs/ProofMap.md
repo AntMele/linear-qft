@@ -393,3 +393,9 @@ In `Assembly/Network.lean`, `listing_correct` turns the edge list into the two a
 `routing_correct` proves that reversing the bits in each block and then reversing the full register implements the final permutation, including a short last block. Each exchange uses three CNOTs, with at most `3n` CNOTs in all.
 
 `Assembly.encoded_schedule` checks the same `Uniform.channel` as `Uniform.integer_bounds`. The output is on the original input wires. On every branch the length is linear in `n`, the auxiliary pool is finite and of size at most `spaceFactor · bits(n)²`, and the angle exponent is at most `2b+1`. The fixed-width encoder uses two four-bit tags, a three-bit opcode, a result bit and four logarithmic-width fields. Every tape round-trips through the encoder and decoder, using at most `outputFactor · n · bits(n)` bits. This is a bound on the size of the instruction record. The time to compute it is a separate question.
+
+### Generating coherent gates with a fixed program
+
+`Control/Word.lean` and `Control/Kernel.lean` specify the operations available to the controller. `Writes` requires one finite syntax tree and one cost constant to work for the whole family of inputs. Address computation, loop tests and generation of individual pulses contribute to the cost. The reverse compiler reverses loop direction and individual operations without buffering an instruction list.
+
+`Writes.adder` and `Writes.subtract` generate the ripple circuits in linear word time. `Writes.fresh` generates the coherent operations for one randomized resource in time proportional to `p(w+1)+1` from its two sampled words. Taking the full bandwidth gives the quadratic cost for initial checks.

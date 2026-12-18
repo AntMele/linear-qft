@@ -45,6 +45,17 @@ import LinearQFT.Circuit.Inputs
 import LinearQFT.Classical.Batch
 import LinearQFT.Classical.Streaming
 import LinearQFT.Classical.Time
+import LinearQFT.Control.Address
+import LinearQFT.Control.Arithmetic
+import LinearQFT.Control.Band
+import LinearQFT.Control.Kernel
+import LinearQFT.Control.Known
+import LinearQFT.Control.Pulses
+import LinearQFT.Control.Ripple
+import LinearQFT.Control.Slice
+import LinearQFT.Control.Width
+import LinearQFT.Control.Word
+import LinearQFT.Control.Writes
 import LinearQFT.Decoder.Family
 import LinearQFT.Factory.Ideal
 import LinearQFT.Factory.Preparation
