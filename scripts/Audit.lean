@@ -33,3 +33,9 @@ run_cmd do
 #print axioms LinearQFT.Inject.block_branch
 #print axioms LinearQFT.Blocks.Layout.ideal_diamond
 #print axioms LinearQFT.Blocks.Layout.consume_tp
+#print axioms LinearQFT.Resource.twirl_eq
+#print axioms LinearQFT.Resource.finite_difference_energy
+#print axioms LinearQFT.Resource.transition_bound
+#print axioms LinearQFT.Law.chernoff
+#print axioms LinearQFT.Resource.transition_tail
+#print axioms LinearQFT.Resource.bad_probability

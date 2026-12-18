@@ -86,3 +86,24 @@ There is no external theorem hypothesis.
 * [`Resource.frame_gram`, `expansion` and `parseval`](../LinearQFT/Resource/Basis.lean)
   prove that the Fourier Choi vectors form an orthonormal basis with the
   error signs and normalization used in Section IV.
+
+### Appendix B and the probabilistic part of Lemma IV.2
+
+* [`Resource.eigen`](../LinearQFT/Resource/Weyl.lean) and
+  [`Resource.twirl_eq`](../LinearQFT/Resource/Twirl.lean) prove the
+  randomization identity as a matrix equality.
+* [`Resource.raw_factor` and `kept_card`](../LinearQFT/Resource/Band.lean)
+  express the retained circuit in terms of omitted phases and count at most
+  pw controlled phases. [`carry_tail` and `moments`](../LinearQFT/Resource/Carries.lean)
+  count changed bits, including modular wraparound, and prove E[K²] ≤ 6.
+* [`coefficient_bound` and `mean_shift`](../LinearQFT/Resource/PhaseError.lean)
+  control the change in phase.
+  [`coeff_formula` and `finite_difference_energy`](../LinearQFT/Resource/Translation.lean)
+  identify the two-dimensional Fourier coefficients and prove the shift
+  identity. [`transition_bound`](../LinearQFT/Resource/Transition.lean)
+  gives 12π² / 4ʷ for either label and every position below p.
+* [`Law.chernoff`](../LinearQFT/Probability/Chernoff.lean) proves the
+  finite binary relative-entropy tail directly. [`Resource.transition_tail`
+  and `Resource.bad_probability`](../LinearQFT/Resource/Batch.lean) prove the
+  single-layer and whole-batch bounds. Independence is used across copies only.
+  No external probability inequality is assumed.
