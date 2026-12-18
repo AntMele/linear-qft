@@ -39,3 +39,7 @@ run_cmd do
 #print axioms LinearQFT.Law.chernoff
 #print axioms LinearQFT.Resource.transition_tail
 #print axioms LinearQFT.Resource.bad_probability
+#print axioms LinearQFT.Decoder.Graph.binary_worst_case
+#print axioms LinearQFT.Decoder.Graph.stream_bounds
+#print axioms LinearQFT.Decoder.Code.recover
+#print axioms LinearQFT.Decoder.Family.code

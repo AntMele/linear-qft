@@ -107,3 +107,31 @@ There is no external theorem hypothesis.
   and `Resource.bad_probability`](../LinearQFT/Resource/Batch.lean) prove the
   single-layer and whole-batch bounds. Independence is used across copies only.
   No external probability inequality is assumed.
+
+### Appendix C and recovery in Lemma IV.3
+
+* [`Graph.incidence`](../LinearQFT/Decoder/Graph.lean) and
+  [`Graph.progress`](../LinearQFT/Decoder/Progress.lean) prove the
+  singleton-neighbor argument at expansion 7/8. A strict majority flip lowers
+  the number of unsatisfied checks even if the chosen bit was correct.
+* [The worklist](../LinearQFT/Decoder/Stack.lean) starts with every bit.
+  A flip queues only bits meeting one of its checks. Duplicate entries are
+  allowed. [`Graph.binary_worst_case` and `Graph.binary_correct`](../LinearQFT/Decoder/Binary.lean)
+  prove termination on every syndrome, at most h flips, at most
+  m + (dΔ+1)h stack visits, and recovery under the stated sparsity condition.
+* [`Graph.stream_correct`](../LinearQFT/Decoder/Carry.lean) proves the
+  measured syndrome identity including modular wraparound.
+  [`Graph.stream_invariant` and `Graph.stream_bounds`](../LinearQFT/Decoder/Streaming.lean)
+  prove recovery of every prefix and bounded carries even on failure.
+* [`Code.recover`](../LinearQFT/Decoder/Family.lean) is the recovery theorem
+  for an arbitrary check matrix satisfying the expansion and degree conditions.
+  Equality at the threshold τm is included. [`four_expands`](../LinearQFT/Decoder/Padding.lean)
+  proves the reduction to exactly m/4 rows, including disjoint copies and padding.
+
+**External input.** `Decoder.Family` specifies the family of graphs before
+padding. Its use is explicit wherever a uniform sequence of sizes is required.
+The intended source is [Golowich, Theorem 2, Remark 10 and Claim 15](https://arxiv.org/abs/2306.07551v2)
+with [O'Donnell and Pratt, Theorem 42, part 1](https://doi.org/10.4230/LIPIcs.CCC.2022.18).
+These deep expander constructions have not been formalized here. For any supplied
+family the four-copy construction, the threshold μ/(4(d+1)) and the bound on
+the first admissible size above a given target are checked in Lean.
