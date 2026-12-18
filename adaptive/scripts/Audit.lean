@@ -196,3 +196,4 @@ run_cmd do
 #print axioms LinearQFT.Compiler.linear
 #print axioms LinearQFT.compile_schedule
 #print axioms LinearQFT.clifford_t_qft
+#print axioms LinearQFT.BitCode.Counter.correct
