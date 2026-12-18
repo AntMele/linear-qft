@@ -3,3 +3,6 @@
 *.olean
 *.ilean
 .DS_Store
+
+# Local drafts of the supporting proof note
+/tmp/pdfs/

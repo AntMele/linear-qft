@@ -1,6 +1,6 @@
 # Proof map
 
-Target source SHA-256 `eaeb638dd69d0570623dd18799c5863fb23935208218a3c7cb51665d83e75575` (18 December 2026).
+Target source SHA-256 `8f5606eb22ef01b947b5d8f5e87e34b81012da2ade29b66af284456766531cd8` (18 December 2026).
 
 The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean). It proves Theorem I.1 given the two finite graph machines and their mathematical specifications in [`Decoder.Explicit`](../LinearQFT/External/Expanders.lean) and [`Decoder.Family`](../LinearQFT/Decoder/Family.lean). The recovery algorithm itself and the bounds on measurement error, gates, workspace and classical computation are proved here. The separate [Clifford+T claim](../LinearQFT/Paper/CliffordT.lean) after the theorem is proved independently of these machine inputs.
 
@@ -446,6 +446,8 @@ The graph premise specifies only the unpadded graph, its expansion and degree co
 * [`arbitrary_accuracy_real`](../LinearQFT/Accuracy/Arbitrary.lean) proves the discussion's O(n + log³(n/ε)) gate and O(log²(n/ε)) auxiliary bounds for exact single-qubit rotations. [`example_linear`](../LinearQFT/Accuracy/Example.lean) specializes to ε = 2^(−n^(1/3)) and gives linear gate count and O(n^(2/3)) auxiliary qubits. These results concern quantum cost.
 
 ### Adaptive compilation
+
+[The proof in mathematical notation](../output/pdf/Adaptive-Clifford-T.pdf) starts from Section V. [The source notes](clifford-t/) explain the equivalent estimates used in Lean and in the PDF.
 
 The introduction cites [Zhang et al., §2 and §4](https://arxiv.org/pdf/2609.39092). We treat adaptive choices explicitly. [`Discrete`](../LinearQFT/Compiler/Basis.lean) counts H, T and CNOT. [`Runtime`](../LinearQFT/Compiler/Runtime.lean) additionally charges initialization, readout and fair coins and keeps a separate cost for each complete history. [`Valid.bind`](../LinearQFT/Compiler/Bind.lean) composes the bound on the failed mass and the exponential moment separately for each ideal outcome. [`Rotations.program`](../LinearQFT/Compiler/Reduction.lean) reduces compilation of the adaptive circuit to implementing dyadic rotations, including the rotations chosen during a [causal readout](../LinearQFT/Compiler/Scanner.lean). The initial phase states and the stopping rule are accounted for below.
 

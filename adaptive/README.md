@@ -21,6 +21,8 @@ For every fixed inverse-polynomial accuracy, and all sufficiently large input wi
 Each exact one-qubit gate, single-qubit measurement, reset or CNOT counts as one operation. Output must return to the input wires. The proof also bounds the controller’s working memory by O(log² n) bits, as stated in Section V.
 ## Adaptive Clifford+T compilation
 
+[Read the five-page proof](output/pdf/Adaptive-Clifford-T.pdf) · [Source and build instructions](docs/clifford-t/)
+
 [Theorem `clifford_t_qft`](LinearQFT/Paper/CliffordT.lean) proves the separate claim immediately after Theorem I.1. We compile the same adaptive circuit to H, T and CNOT, with measurements and resets. The total cost is linear on every branch, including the preparation of all phase states and the branch where the circuit exhausts its budget. The diamond-norm bound includes all branches.
 
 This theorem has no external graph or compilation hypothesis. It makes no claim about the classical running time or the auxiliary space of the compiled circuit.
