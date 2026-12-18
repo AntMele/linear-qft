@@ -28,3 +28,15 @@ lake build
 ```
 
 The LaTeX manuscript, credentials, proof caches and generated binaries are excluded from the repository.
+
+### How to check this without knowing Lean
+
+Open [the proof map](docs/ProofMap.md) and follow a link to a named theorem.
+The part of the declaration before `:= by` is the statement. Parameters in
+parentheses such as `(err : ...)` are premises. Everything following
+`:= by` is the proof. To check the files locally after getting the Mathlib
+cache, run `./scripts/check.sh`. It builds the project and checks the axioms
+used by the project declarations. Only Lean's standard `propext`,
+`Quot.sound` and `Classical.choice` are allowed. The audit rejects incomplete
+proofs. Explicit hypotheses are visible in the theorem statements, so the
+proof map is essential for interpreting the audit.

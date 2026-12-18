@@ -1,0 +1,29 @@
+import LinearQFT
+import Lean.Util.CollectAxioms
+
+/-!
+Run after building the library. Visit the dependencies of every declaration
+from every imported project module, including the private declarations.
+Share the traversal between roots so a large proof is visited only once.
+-/
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let mut checked := 0
+  let mut modules := 0
+  let mut state : CollectAxioms.State := {}
+  for mod in env.header.moduleNames do
+    if (`LinearQFT).isPrefixOf mod then
+      modules := modules + 1
+      let some i := env.getModuleIdx? mod | throwError "module missing: {mod}"
+      for decl in env.header.moduleData[i.toNat]!.constants do
+        let (_, newState) := ((CollectAxioms.collect decl.name).run env).run state
+        state := newState
+        checked := checked + 1
+  unless checked > 0 do throwError "No project declarations were checked"
+  let allowed := #[`propext, `Classical.choice, `Quot.sound]
+  for ax in state.axioms do
+    unless allowed.contains ax do throwError "Unexpected axiom: {ax}"
+  logInfo m!"Checked {checked} declarations from {modules} modules. Axioms: {state.axioms}"
+
+#print axioms LinearQFT.adaptive_lower_bound

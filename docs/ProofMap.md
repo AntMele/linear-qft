@@ -18,3 +18,37 @@ A claim with only a local lemma, a conditional reduction or an algorithm tested 
 | After Section V | Separate compilation claim for outcome-dependent rotation requests |
 
 Reference identifiers are the section and lemma numbers in the pinned source. A theorem about the unitary model alone would not establish the adaptive lower bound.
+
+## Checked declarations
+
+All names are relative to the namespace `LinearQFT`. External mathematical
+hypotheses are listed separately from Lean's foundational axioms.
+
+### Channels and Fourier transform
+
+* [Basic](../LinearQFT/Quantum/Basic.lean), [Distance](../LinearQFT/Quantum/Distance.lean)
+  and [Channel](../LinearQFT/Quantum/Channel.lean) define column norms,
+  the operator unit ball, the trace norm by duality and finite Kraus processes.
+  `Process.bind` allows a different continuation for every outcome.
+  `Process.DiamondLE` tests every finite reference and every complex input
+  matrix of trace norm at most one. There is no factor of one half.
+* `Process.TP.contract`, `Process.DiamondLE.unitaries` and
+  [`Process.DiamondLE.seq`](../LinearQFT/Quantum/Composition.lean) prove
+  trace-norm contraction, the factor two for operator error, and the sum of
+  channel errors under sequential composition.
+* [`qft_formula`, `qft_gram`, `qft_zero`](../LinearQFT/Fourier/QFT.lean)
+  give the positive exponential, unitarity, and the uniform output on zero
+  for every width. [`bitsEquiv`](../LinearQFT/Fourier/Bits.lean) identifies
+  residues modulo 2ⁿ with the n data bits.
+
+### Appendix D and the lower bound of Theorem I.1
+
+[`adaptive_lower_bound`](../LinearQFT/Bounds/Lower.lean) proves `n ≤ 2*q`
+given a worst-case budget of `q` operations and unhalved diamond error strictly
+below one. The local rule permits *any* branch matrix preserving all but at
+most two data coordinates. This includes all the paper's elementary operations.
+Auxiliary systems can change between steps. Reading out different wires for
+free is excluded. Each branch has its own support bound. The
+[reflection test](../LinearQFT/Quantum/Reflection.lean) sums unnormalized
+branch weights, so zero-probability outcomes require no division or exception.
+There is no external theorem hypothesis.
