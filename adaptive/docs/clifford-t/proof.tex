@@ -1,33 +1,20 @@
-\documentclass[11pt,letterpaper]{article}
-\usepackage[T1]{fontenc}
+\documentclass[aps,pra,onecolumn,notitlepage,nofootinbib,10pt]{revtex4-2}
+
 \usepackage[utf8]{inputenc}
-\usepackage[letterpaper,left=0.93in,right=0.93in,top=0.89in,bottom=0.89in]{geometry}
-\usepackage{newpxtext}
-\usepackage{amsmath,amssymb,mathtools,newpxmath}
-\usepackage[scaled=.94]{sourcesanspro}
-\usepackage[scaled=.93]{zi4}
-\usepackage{xcolor,booktabs,array,microtype}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{tikz}
 \usepackage{hyperref}
-\definecolor{ink}{HTML}{182638}
-\definecolor{blue}{HTML}{135E69}
-\definecolor{slate}{HTML}{465E70}
-\definecolor{muted}{HTML}{CADAD9}
-\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue,
- pdftitle={Compiling the adaptive QFT with a linear number of Clifford+T gates},
- pdfsubject={Proof of the compilation claim following Theorem I.1},
- pdfauthor={Technical note prepared with OpenAI Codex}}
-\pagestyle{empty}
-\raggedbottom
-\setlength{\parindent}{1.2em}
-\setlength{\parskip}{1.5pt}
-\setlength{\abovedisplayskip}{7pt plus 1pt minus 1pt}
-\setlength{\belowdisplayskip}{7pt plus 1pt minus 1pt}
-\setlength{\abovedisplayshortskip}{4pt}
-\setlength{\belowdisplayshortskip}{5pt}
-\renewcommand{\arraystretch}{1.13}
-\setlength{\emergencystretch}{1em}
+\hypersetup{
+  colorlinks=true,linkcolor=red,citecolor=orange,urlcolor=red,
+  pdftitle={Compiling the adaptive QFT with a linear number of Clifford+T gates},
+  pdfsubject={Proof of the compilation claim following Theorem I.1},
+  pdfauthor={Technical note prepared with OpenAI Codex}
+}
+\usepackage{bookmark}
+\newtheorem{proposition}{Proposition}
 \newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\id}{\mathbb I}
 \newcommand{\F}{\mathcal F_n}
@@ -37,158 +24,290 @@
 \newcommand{\CNOT}{\mathrm{CNOT}}
 \newcommand{\maj}{\operatorname{maj}}
 \newcommand{\dn}[1]{\lVert #1\rVert_{\diamond}}
-\newcommand{\head}[1]{\par\noindent{\color{ink}\sffamily\bfseries\fontsize{19.5}{23}\selectfont #1\par}\vspace{7pt}\noindent\ignorespaces}
-\newcommand{\subhead}[1]{\par\vspace{7pt}\noindent{\sffamily\bfseries\color{blue}\large #1\par}\nobreak\vspace{2pt}\noindent\ignorespaces}
-\newcommand{\lead}[1]{\par\vspace{4pt}\noindent\textbf{#1}\enspace\ignorespaces}
 \newcommand{\repo}{https://github.com/AntMele/linear-qft}
 \newcommand{\src}[2]{\href{\repo/blob/main/adaptive/LinearQFT/#1.lean}{#2}}
-\newcommand{\panelrule}{\par\noindent{\color{muted}\rule{\linewidth}{0.6pt}}\par}
+
 \begin{document}
-\color{ink}
-\pdfbookmark[1]{The compilation claim}{claim}
-{\noindent\sffamily\bfseries\fontsize{24}{27}\selectfont
-Compiling the adaptive QFT with a linear\\
-number of Clifford+\(\boldsymbol{T}\) gates\par}
-\vspace{5pt}
-\noindent{\color{slate}\sffamily
-Supplement to \emph{Approximate quantum Fourier transform with linear gate complexity}\\
-by Antonio Anna Mele, Jens Eisert and Lennart Bittel\par}
-\vspace{7pt}
-\noindent
-The circuit in Theorem~I.1 uses single-qubit phase rotations whose angles can depend on previous measurement outcomes. Approximating each rotation separately would introduce an extra cost that grows with the requested accuracy. Here we show how to avoid this overhead, even when the sequence of angles is only known as the circuit runs.
+\pdfpagewidth=210mm
+\pdfpageheight=297mm
+\pagestyle{plain}
+\raggedbottom
+\title{Compiling the adaptive QFT with a linear number of Clifford+\texorpdfstring{$T$}{T} gates}
+\author{Antonio Anna Mele, Jens Eisert, and Lennart Bittel}
+\affiliation{Supplement to \emph{Approximate quantum Fourier transform with linear gate complexity}}
+\begin{abstract}
+In this note we show how to compile the adaptive quantum Fourier transform
+of Theorem~I.1 into a linear number of Clifford+$T$ gates while retaining
+inverse-polynomial accuracy in diamond norm. To this end, we adapt the method
+of Zhang et al.~\cite{zhang} to phase rotations whose angles depend on
+previous measurement outcomes.
+\end{abstract}
+\maketitle
 
-\panelrule
-\noindent\textbf{Claim.}
-Fix an inverse-polynomial target error \(\eps=\eps(n)\).
-For all sufficiently large \(n\), there is an adaptive circuit implementing a channel \(\T\) such that
-\[
-  \dn{\T-\F}\leq\eps
-  \qquad\text{using}\qquad
-  O(n)\ \text{gates from }\{H,T,\CNOT\}.
-\]
-\noindent
-Here \(\F\) is the channel of the \(n\)-qubit QFT. The gate count includes state preparation and holds on every measurement history. We also use \(O(n)\) single-qubit measurements and resets.
-\panelrule
+\section{The compilation claim}
 
-\subhead{A fixed set of rotations}
-We start from the adaptive circuit \(\Q\) in Section~V of the paper. We use the following three properties. First, \(\dn{\Q-\F}\leq\eps/2\), where we use the full diamond norm. Second, the circuit uses \(O(n)\) elementary quantum operations and \(O(n)\) random bits. Third, apart from \(H\), \(X\) and \(\CNOT\), all its gates are of the form
+Let $\F$ denote the channel of the $n$-qubit quantum Fourier transform (QFT)
+and $\Q$ the channel implemented by the adaptive circuit in Section~V of the
+paper. Since
+$\dn{\Q-\F}\leq\eps/2$, it suffices to approximate $\Q$ to within $\eps/2$
+in diamond norm. More precisely, we prove the following proposition.
+
+\begin{proposition}\label{prop:main}
+For any fixed inverse-polynomial error $\eps=\eps(n)$ and all sufficiently
+large $n$, there exists an adaptive circuit $\T$ such that
 \begin{equation}
- R(c)=\operatorname{diag}(1,c),\qquad c=\exp(2\pi i a/2^h),\qquad
- 0\leq a<2^h,\quad h\leq P=O(\log n).
+  \dn{\T-\Q}\leq\frac{\eps}{2}
+  \qquad\text{and hence}\qquad
+  \dn{\T-\F}\leq\eps .
+  \label{eq:claim}
+\end{equation}
+The circuit uses $O(n)$ gates from $\{H,T,\CNOT\}$ and $O(n)$ single-qubit
+measurements and resets. These bounds include state preparation and hold
+for every sequence of measurement outcomes.
+\end{proposition}
+
+\subsection{A fixed set of rotations}
+
+The circuit $\Q$ uses $O(n)$ elementary quantum operations and $O(n)$ random
+bits. Apart from $H$, $X$ and $\CNOT$, all the gates we need are of the form
+\begin{equation}
+ R(c)\coloneqq\operatorname{diag}(1,c),\qquad
+ c=\exp(2\pi i a/2^h),\qquad 0\leq a<2^h,\qquad h\leq P=O(\log n).
  \label{eq:phase}
 \end{equation}
-Indeed, for blocks of \(b\) qubits, the phase corrections have \(h\leq 2b\), and decomposing a controlled phase into single-qubit rotations increases \(h\) by at most one. A measurement in a basis chosen adaptively is performed by rotating the qubit and then measuring it in the computational basis.
+Indeed, for blocks of $b=\Theta(\log n)$ qubits, the phase corrections have
+$h\leq 2b$,
+and decomposing a controlled phase into single-qubit rotations increases $h$
+by at most one. To measure a qubit in an adaptively chosen basis, we first
+rotate it and then measure it in the computational basis.
 
-Following Zhang et al.~\cite{zhang}, let \(u=\lfloor(\lfloor\log_2 n\rfloor+1)/2\rfloor\) and write \(a=\sum_j a_j 2^{ju}\) in base \(2^u\). Each rotation in Eq.~\eqref{eq:phase} is then a product of at most \(\lceil P/u\rceil=O(1)\) rotations with phases in the fixed table
+Although we do not know $a$ in advance, we can write each $R(c)$ as a
+product of a constant number of rotations from a fixed set. To see this,
+let $u\coloneqq\lfloor(\lfloor\log_2 n\rfloor+1)/2\rfloor$ and write $a$
+in base $2^u$. We then have
 \begin{equation}
- c_{k,s}=\exp(2\pi i k/2^s),\qquad 0\leq k<2^u,\quad 1\leq s\leq P .
+ a=\sum_{j=0}^{\lceil h/u\rceil-1}a_j2^{ju}
+ \quad\Longrightarrow\quad
+ R(c)=\prod_{j=0}^{\lceil h/u\rceil-1}R(c_{a_j,h-ju}),\qquad
+ c_{k,s}\coloneqq\exp(2\pi i k/2^s).
  \label{eq:table}
 \end{equation}
-For digit \(a_j\) we use \(k=a_j\) and \(s=h-ju\), omitting identity factors. We thus need \(M=P2^u=O(\sqrt n\log n)\) entries, and at most \(L=O(n)\) requests arise from the original gates. We fix this table before measuring the first qubit.
+Each digit satisfies $0\leq a_j<2^u$, so it suffices to consider the
+$M\coloneqq P2^u=O(\sqrt n\log n)$ pairs $(k,s)$ with $0\leq k<2^u$
+and $1\leq s\leq P$. Since $\lceil P/u\rceil=O(1)$, the circuit requests
+at most $L=O(n)$ such rotations.
 
-\subhead{Idea of the proof}
-For each entry \(c\), we prepare two qubits in the state \((\ket{0}+c\ket{1})/\sqrt 2\). One copy suffices to apply the rotation up to a possible correction. The other allows us to replenish the first copy. In both cases the only further rotation we may need has phase \(c^2\), which is already in the table or equals one. We will show that a linear number of such steps suffices, even if the same entry is requested many times.
-\newpage
-\pdfbookmark[1]{Injection and replenishment}{operations}
-\head{Implementing a requested rotation}
-For each entry \(c=c_{k,s}\) we keep two qubits. The first is a catalyst in the state
-\[
-  \ket{c}=\frac{\ket{0}+c\ket{1}}{\sqrt 2}.
-\]
-\noindent
-The second is either in \(\ket{c}\), in which case we call it \emph{full}, or in \(\ket{+}\), in which case we call it \emph{empty}. A classical bit tells us which case applies. We first assume that all these states are prepared exactly and that every second qubit starts full.
+\subsection{Idea of the proof}
 
-\subhead{If the second qubit is full, we use it}
-We apply a \(\CNOT\) from the data qubit to the second qubit and measure the latter in the computational basis. For a basis state \(\ket{x}\), the amplitude of the outcome \(b\) is \(c^{b\oplus x}/\sqrt 2\). The two Kraus operators acting on the data are therefore
-\[
+For each pair $(k,s)$ we prepare two copies of the \emph{phase state}
+\begin{equation}
+  \ket{c}\coloneqq\frac{\ket{0}+c\ket{1}}{\sqrt 2},\qquad c=c_{k,s}.
+  \label{eq:state}
+\end{equation}
+We use one copy to apply $R(c)$ up to a possible correction. If we need
+the same rotation again, we can use the remaining copy to apply $R(c)$
+and simultaneously restore the copy we consumed. In either case the only
+further rotation we may need is $R(c^2)$. Since $c_{k,s}^2=c_{k,s-1}$,
+we can implement it using a different pair of qubits. The recursion
+ends at $c_{k,0}=1$. We assume for now that the phase states are exact
+and bound their preparation error in Section~\ref{sec:prepare}.
+
+\section{Implementing a requested rotation}\label{sec:rotation}
+
+We keep one of the two qubits in the state $\ket{c}$ and refer to it as the
+\emph{catalyst}, since we recover it at the end of the procedure. The second
+qubit is either in $\ket{c}$ or in $\ket{+}$, depending on whether we have
+already used the second copy. A classical bit tells us which of the following
+two cases applies.
+
+\subsection{Using a copy of the phase state}
+
+Suppose that the second qubit is in $\ket{c}$. We apply a $\CNOT$ from
+the data qubit to the second qubit and measure the latter in the computational
+basis. For a basis state $\ket{x}$ of the data qubit, we have
+\begin{equation}
+ \ket{x}\ket{c}\ \longmapsto\
+ \frac{\ket{x}}{\sqrt 2}\bigl(c^x\ket{0}+c^{1-x}\ket{1}\bigr).
+\end{equation}
+The Kraus operators acting on the data qubit for outcomes $0$ and $1$ are thus
+\begin{equation}
   K_0=\frac{R(c)}{\sqrt 2},\qquad
   K_1=\frac{c\,R(c)^\dagger}{\sqrt 2}.
-\]
-\noindent
-Each outcome occurs with probability \(1/2\), independently of the input, even if it is entangled with the rest of the computation. For outcome \(1\) we also apply \(R(c^2)\), since \(R(c^2)R(c)^\dagger=R(c)\). We reset the measured qubit and apply \(H\), leaving the second qubit empty.
-
-\subhead{If the second qubit is empty, we refill it while applying the gate}
-Let \(x,z,y\) be the bits of the data, catalyst and empty qubit, respectively. Using a reversible majority gate, we compute \(m=\maj(x,1-z,y)\), apply \(R(c^2)\) to the bit carrying \(m\), and undo the majority computation while writing \(z'=z\oplus x\oplus y\) in place of \(z\). The resulting map is
-\begin{equation}
-  \ket{x,z,y}\longmapsto c^{2m}\ket{x,z',y}.
-  \label{eq:refill}
+  \label{eq:inject}
 \end{equation}
-The key identity is \(z+2m=x+z'+y\), which follows by adding \(x,1-z,y\) in binary. The catalyst contributes the factor \(c^z\), so the amplitude after Eq.~\eqref{eq:refill} is proportional to \(c^x c^{z'} c^y\). Since \((z,y)\mapsto(z',y)\) is a permutation for each \(x\), we have proved
-\[
-  \ket{\psi}\ket{c}\ket{+}\longmapsto
-  R(c)\ket{\psi}\ket{c}\ket{c}.
-\]
-\noindent
-Thus both cases implement the requested gate and require at most one recursive call. In that call we use \(c^2=c_{k,s-1}\), with \(c_{k,0}=1\), so the recursion never touches the pair currently in use.
+Since $K_0^\dagger K_0=K_1^\dagger K_1=\id/2$, each outcome occurs with
+probability $1/2$, even if the data qubit is entangled with the rest of the
+computation. For outcome $0$ we have already applied $R(c)$, whereas for
+outcome $1$ it suffices to apply $R(c^2)$, since $R(c^2)R(c)^\dagger=R(c)$.
+We reset the measured qubit and apply $H$ to prepare it in $\ket{+}$.
 
-\subhead{Elementary gates}
-For completeness, write \(a=1-z\). Two CNOTs and a Toffoli map
-\((x,a,y)\) to \((m,a\oplus x,y\oplus x)\), since \(m=x\oplus((a\oplus x)(y\oplus x))\).
-After the phase, repeat the Toffoli, restore \(y\) with a CNOT from \(x\), and add \(y\) to the middle bit before flipping it back. This gives Eq.~\eqref{eq:refill}. We use \(X=HT^4H\) and obtain a Toffoli by conjugating a controlled-controlled \(Z\) by \(H\) on the target. For bits \(a,b,d\), the identity
-\[
- 4abd=a+b+d-(a\oplus b)-(a\oplus d)-(b\oplus d)+(a\oplus b\oplus d)
-\]
-implements the required sign using \(T\) or \(T^\dagger=T^7\) on parities computed and uncomputed by CNOTs. Each step therefore costs a constant number of gates, apart from the recursive call.
-\newpage
-\pdfbookmark[1]{The cost of adaptive requests}{adaptive}
-\head{Why a linear budget suffices}
-A single request can generate a chain of \(P\) calls. To bound the total cost, we use the fact that a refill always leaves one more qubit available for a later request. We first analyze the procedure without a cutoff and then impose a fixed budget.
+\subsection{Restoring the copy while applying the rotation}
 
-\subhead{Bounding the length of a request}
-Let \(e\) and \(e'\) be the number of empty second qubits before and after a request, and let \(D\) be the number of injection and refill steps it uses, including its recursive calls. We claim that, with \(q=5/4\),
+Suppose now that the second qubit is in $\ket{+}$. We show how to implement
+the transformation
 \begin{equation}
- \E\!\left[q^{D+e'-e}\,\middle|\,\text{previous outcomes and current request}\right]\leq 4 .
+ \ket{\psi}\ket{c}\ket{+}\ \longmapsto\
+ R(c)\ket{\psi}\ket{c}\ket{c}
+ \label{eq:catalysis}
+\end{equation}
+using a single application of $R(c^2)$ and a constant number of Clifford+$T$
+gates. Let $x,z,y$ denote the bits of the data qubit, the catalyst and the
+second qubit, respectively, and define
+\begin{equation}
+ m\coloneqq\maj(x,1-z,y),\qquad z'\coloneqq z\oplus x\oplus y,
+\end{equation}
+where $\maj$ denotes the majority of three bits. Adding $x,1-z,y$ in binary
+gives $x+(1-z)+y=(1-z')+2m$, or equivalently
+\begin{equation}
+ z+2m=x+z'+y.
+ \label{eq:majority}
+\end{equation}
+This identity tells us how to distribute the phase among the three qubits.
+We compute $m$ reversibly, apply $R(c^2)$ to the qubit carrying $m$ and
+undo the computation while replacing $z$ by $z'$. Since the catalyst
+contributes a phase $c^z$, we obtain
+\begin{align}
+ \ket{x}\ket{c}\ket{+}
+ &\longmapsto \frac{1}{2}\sum_{z,y=0}^1 c^{z+2m}\ket{x,z',y}
+ = \frac{c^x}{2}\sum_{z',y=0}^1 c^{z'}c^y\ket{x,z',y}
+ = R(c)\ket{x}\ket{c}\ket{c},
+\end{align}
+where we used Eq.~\eqref{eq:majority} and the fact that $(z,y)\mapsto(z',y)$
+is a permutation for each $x$. Equation~\eqref{eq:catalysis} follows by linearity.
+
+For completeness, set $a=1-z$. Two $\CNOT$ gates and a Toffoli gate map
+$(x,a,y)$ to $(m,a\oplus x,y\oplus x)$, since
+$m=x\oplus((a\oplus x)(y\oplus x))$. After applying the phase, we repeat
+the Toffoli, restore $y$ with a $\CNOT$ from $x$, add $y$ to the middle
+bit modulo two and flip it back. We use $X=HT^4H$ and obtain a Toffoli
+by conjugating a controlled-controlled $Z$ by $H$ on the target. Indeed,
+for bits $a,b,d$, the identity
+\begin{equation}
+ 4abd=a+b+d-(a\oplus b)-(a\oplus d)-(b\oplus d)+(a\oplus b\oplus d)
+\end{equation}
+implements $(-1)^{abd}$ using $T$ or $T^\dagger=T^7$ on parities
+computed and uncomputed with $\CNOT$ gates.
+
+\section{Bounding the number of rotations}\label{sec:cutoff}
+
+A single request for $R(c_{k,s})$ can require up to $s$ steps, since
+we may have to implement $R(c_{k,s-1})$, then $R(c_{k,s-2})$, and so on.
+We show that $O(n)$ steps suffice for all $L$ requests together, except
+with exponentially small probability. The key is that we can
+refill a pair only after we have consumed one of its copies.
+
+\subsection{The cost of a single request}
+
+We call the two procedures in Section~\ref{sec:rotation} \emph{injection}
+and \emph{refill}, respectively, and count each as one step. Let $D$ be
+the number of steps needed to implement a given rotation, including all
+recursive calls. We call a pair \emph{empty} once we have used the second copy
+and until we refill it. Let $e$ and $e'$ count the empty pairs before and
+after the request. For $q\coloneqq 5/4$, we have
+\begin{equation}
+ \E\!\left[q^{D+e'-e}\,\middle|\,\text{previous outcomes and current request}\right]\leq 4.
  \label{eq:potential}
 \end{equation}
-We argue by induction on the denominator exponent \(s\). The identity costs nothing. A refill uses one step and reduces the number of empty qubits by one, so its contribution to the exponent is zero and the induction hypothesis for the recursive call gives the bound. An injection uses one step and creates one empty qubit. It needs a correction with probability \(1/2\), so the conditional expectation is at most
-\[
- q^2\left(\frac12+\frac12\,4\right)=\frac{125}{32}<4 .
-\]
-This proves Eq.~\eqref{eq:potential} for every choice of the next angle.
+To see why we consider the exponent $D+e'-e$, notice that a refill takes
+one step and reduces the number of empty pairs by one. Its contribution
+to the exponent is therefore zero. An injection, on the other hand,
+takes one step and leaves one more pair empty, contributing two.
 
-\subhead{Conditioning on the original measurements}
-Fix a complete history \(h\) of the original circuit, including its random bits, and denote its Kraus operator by \(A_h\). For a fixed choice of injection outcomes, the resulting Kraus operator is \(A_h\) times one scalar of modulus \(1/\sqrt 2\) per injection. A refill adds no such factor. Hence for this fixed history we can generate all additional injection outcomes by fair coin tosses, even if later angles depend on \(h\). This argument is an identity of Kraus operators and requires no division by the probability of \(h\).
+We can now prove Eq.~\eqref{eq:potential} by induction on $s$. For $s=0$
+the rotation is the identity and the expectation is one. For a refill,
+the bound follows directly from the induction hypothesis applied to
+$R(c_{k,s-1})$. For an injection, we need this further rotation only
+with probability $1/2$, so the expectation is at most
+\begin{equation}
+ q^2\left(\frac{1}{2}+\frac{1}{2}\cdot 4\right)=\frac{125}{32}<4 .
+\end{equation}
 
-Pad each history with identities to \(L\) requests. Iterating Eq.~\eqref{eq:potential} makes the differences in the number of empty qubits telescope. Initially this number is zero and finally it is nonnegative, so the total number \(D_{\mathrm{tot}}\) of steps satisfies
-\[
- \E_h[q^{D_{\mathrm{tot}}}]\leq 4^L,\qquad
- \Pr_h(D_{\mathrm{tot}}>t)\leq 4^Lq^{-t}=:\delta .
-\]
-We allow at most \(t\) steps in total. If the next step would exceed this budget we can skip the outstanding rotations and finish the circuit. We retain every run.
+\subsection{Rotations chosen adaptively}
 
-\subhead{From a tail bound to diamond norm}
-Write \(W_h\) for the probability of staying within budget in the coin experiment for \(h\). With exact initial states, the capped circuit and the target \(\Q\) share the completely positive map \(X\mapsto\sum_h W_h A_h X A_h^\dagger\). Subtracting it leaves two completely positive maps whose adjoints both send the identity to
-\[
- \sum_h(1-W_h)A_h^\dagger A_h\leq\delta\id .
-\]
-Each remainder has diamond norm at most \(\delta\). Indeed, stacking its Kraus operators into a single operator \(V\) gives \(V^\dagger V\leq\delta\id\), and conjugation by \(V\) followed by a partial trace has trace-norm gain at most \(\delta\), also with a reference. The cutoff therefore costs at most \(2\delta\) in diamond norm, independently of the number of measurement histories.
-\newpage
-\pdfbookmark[1]{Preparing the phase states}{prepare}
-\head{Preparing the initial phase states}
-It remains to prepare two copies of \(\ket{c}\) for each table entry \(c\). Since there are only \(O(\sqrt n\log n)\) entries, we can afford a polylogarithmic cost per copy. We give an elementary construction that uses only the stated gate set and does not require a separate synthesis theorem.
+Fix a complete history $h$ of the original circuit $\Q$, including its
+random bits, and let $A_h$ be the corresponding Kraus operator. This fixes
+the requested rotations, but leaves open the outcomes of the additional
+measurements used for injection. By Eq.~\eqref{eq:inject}, after correction
+both outcomes implement the same rotation up to a scalar of modulus
+$1/\sqrt 2$. Thus, for any sequence of additional outcomes involving
+$j$ injections, the resulting Kraus operator is $2^{-j/2}e^{i\phi}A_h$
+for some phase $\phi$. We can therefore analyze the cost for each $h$
+by tossing a fair coin at each injection, without dividing by the probability of $h$.
 
-\subhead{One attempt}
-Choose an integer \(w\geq 3\) and set \(N=2^w\). For any \(r\in[-1,1]\) let
-\[
- m(r)=\left\lfloor \frac{N(1+r)}{2}\right\rfloor,\qquad
- f_r(j)=
+Let $D_{\rm tot}$ be the total number of steps, padding shorter histories
+with identity requests. Iterating Eq.~\eqref{eq:potential}, the differences
+$e'-e$ telescope. Since initially no pair is empty, the sum of these
+differences is nonnegative. Hence, by Markov's inequality,
+\begin{equation}
+ \E_h[q^{D_{\rm tot}}]\leq 4^L,\qquad
+ \Pr_h(D_{\rm tot}>t)\leq 4^Lq^{-t}\eqqcolon\delta .
+ \label{eq:tail}
+\end{equation}
+Here $\Pr_h$ and $\E_h$ refer to the additional coin tosses for the fixed history $h$.
+
+\subsection{Error due to stopping after \texorpdfstring{$t$}{t} steps}
+
+If the next step would exceed $t$, we omit the remaining rotations and
+finish the circuit. We retain every run. To bound the resulting error,
+consider an arbitrary input state $\rho$, possibly entangled with a
+reference, and write $B_h\coloneqq A_h\otimes\id$. Let $W_h$ denote the probability of completing all requests within $t$
+steps for history $h$. On these runs the two circuits coincide. Summing
+the contributions of the corresponding Kraus operators, we obtain the
+same positive operator in both output states, namely
+\begin{equation}
+ \sigma\coloneqq\sum_h W_h B_h\rho B_h^\dagger,\qquad
+ \operatorname{Tr}(\sigma)\geq (1-\delta)\sum_h
+ \operatorname{Tr}(B_h\rho B_h^\dagger)=1-\delta ,
+ \label{eq:common}
+\end{equation}
+where we used $W_h\geq 1-\delta$ for every $h$. Subtracting $\sigma$
+from each output leaves two positive operators of trace at most $\delta$.
+By the triangle inequality, the trace-norm error is at most $2\delta$ for every $\rho$, giving
+the same bound in diamond norm.
+
+\section{Preparing the phase states}\label{sec:prepare}
+
+It remains to prepare two copies of $\ket{c}$ for each of the
+$M=O(\sqrt n\log n)$ pairs $(k,s)$. Since $M$ is sublinear in $n$,
+we can afford a polylogarithmic number of gates per copy. We give an
+explicit construction using only $H$, $T$ and $\CNOT$, together with
+single-qubit measurements and resets.
+
+\subsection{Preparing one copy}
+
+The idea is to write the real and imaginary parts of $c$ as averages of
+signs, up to a small error, and use Hadamard gates to turn these averages
+into amplitudes. Let $w\geq 3$ be an integer and $N\coloneqq 2^w$.
+For any $r\in[-1,1]$, define
+\begin{equation}
+ m(r)\coloneqq\left\lfloor \frac{N(1+r)}{2}\right\rfloor,\qquad
+ f_r(j)\coloneqq
  \begin{cases}
      1 & j<m(r),\\
     -1 & j\geq m(r).
  \end{cases}
-\]
-The mean \(s(r)=N^{-1}\sum_{j=0}^{N-1}f_r(j)=2m(r)/N-1\) differs from \(r\) by at most \(2/N\). Thus for \(|z|=1\), writing \(\widetilde z=s(\operatorname{Re}z)+i\,s(\operatorname{Im}z)\) for the corresponding two signed averages gives \(|\widetilde z-z|\leq 4/N\).
+\end{equation}
+Since $s(r)\coloneqq N^{-1}\sum_{j=0}^{N-1}f_r(j)=2m(r)/N-1$, we have
+$|s(r)-r|\leq 2/N$. Thus, for any $z$ with $|z|=1$,
+\begin{equation}
+ \widetilde z\coloneqq s(\operatorname{Re}z)+i\,s(\operatorname{Im}z)
+ \qquad\text{satisfies}\qquad |\widetilde z-z|\leq 4/N .
+\end{equation}
 
-We prepare the output bit \(x\), a selector bit \(b\) and a \(w\)-bit register \(j\) in a uniform superposition. Set \(z_0=1\), \(z_1=c\). On a basis state we apply the phase
-\[
- \ket{x,b,j}\longmapsto i^b f_{r_{xb}}(j)\ket{x,b,j},\qquad
- r_{x0}=\operatorname{Re}z_x,\quad r_{x1}=\operatorname{Im}z_x .
-\]
-The circuit below shows one attempt. The diagonal gate \(D\) applies the phase just defined.
+We want the amplitudes of $\ket{0}$ and $\ket{1}$ to be proportional to
+$z_0\coloneqq 1$ and $z_1\coloneqq c$, respectively. To this end, we prepare
+the output qubit $x$, a qubit $b$ and a $w$-qubit register $j$ in a uniform
+superposition and apply the diagonal gate
+\begin{equation}
+ D\ket{x,b,j}\coloneqq i^b f_{r_{xb}}(j)\ket{x,b,j},\qquad
+ r_{x0}\coloneqq\operatorname{Re}z_x,\qquad r_{x1}\coloneqq\operatorname{Im}z_x .
+ \label{eq:diagonal}
+\end{equation}
+We then apply Hadamard gates to $b$ and $j$ and measure them in the computational basis.
 \begin{center}
-\begin{tikzpicture}[x=1pt,y=1pt,draw=ink,line width=.6pt,
- gate/.style={draw=ink,fill=white,minimum size=17pt,inner sep=1.6pt},
- lab/.style={text=slate,font=\small}]
+\begin{tikzpicture}[x=1pt,y=1pt,draw=black,line width=.6pt,
+ gate/.style={draw=black,fill=white,minimum size=17pt,inner sep=1.6pt},
+ lab/.style={font=\small}]
  \foreach \y/\name/\state in {0/x/0,-24/b/0,-48/j/{0^w}}{
     \draw (0,\y)--(194,\y);
     \node[anchor=west,lab] at (-51,\y) {\(\name\)};
@@ -198,7 +317,7 @@ The circuit below shows one attempt. The diagonal gate \(D\) applies the phase j
  \foreach \y in {-24,-48} {\draw[double, double distance=1.0pt] (194,\y)--(226,\y);}
  \foreach \y in {0,-24} {\node[gate] at (37,\y) {\(H\)};}
  \node[gate,minimum width=36pt] at (37,-48) {\(H^{\otimes w}\)};
- \node[gate,minimum width=40pt,minimum height=66pt,draw=blue,fill=blue!5] at (91,-24) {\(\color{blue}D\)};
+ \node[gate,minimum width=40pt,minimum height=65pt,draw=black,fill=black!4] at (91,-24) {\(D\)};
  \node[gate] at (145,-24) {\(H\)};
  \node[gate,minimum width=36pt] at (145,-48) {\(H^{\otimes w}\)};
  \foreach \y in {-24,-48}{
@@ -211,57 +330,130 @@ The circuit below shows one attempt. The diagonal gate \(D\) applies the phase j
  \node[anchor=west,lab] at (231,-48) {and \(0^w\)};
 \end{tikzpicture}
 \end{center}
-\noindent
-Implementing \(D\) takes \(O(w)\) gates. The factor \(i^b\) is \(T^2\) on the selector. For each of the four possible values of \((x,b)\), add the corresponding constant \(N-m(r_{xb})\) to \(j\) using one extra high bit initialized to zero. This bit becomes one precisely when \(j\geq m(r_{xb})\). Apply a minus sign conditioned on that bit and the selected value of \((x,b)\), and undo the addition. A ripple-carry adder uses a constant number of CNOTs and Toffolis per bit~\cite{adder}.
-
-The final Hadamards on \(b,j\) turn each signed sum into an amplitude. For the all-zero outcome, the amplitude of \(x\) is \((2\sqrt 2\,N)^{-1}\sum_{b,j}i^b f_{r_{xb}}(j)\). The unnormalized vector of the output qubit is therefore
+For the all-zero outcome, the amplitude of $\ket{x}$ is
+$(2\sqrt{2}\,N)^{-1}\sum_{b,j}i^b f_{r_{xb}}(j)=\widetilde z_x/(2\sqrt{2})$.
+The unnormalized state of the output qubit is therefore
 \begin{equation}
  v=\frac{1}{2\sqrt 2}\bigl(\widetilde z_0\ket{0}+\widetilde z_1\ket{1}\bigr),
  \qquad
  \left\|v-\tfrac12\ket{c}\right\|_2\leq\frac{2}{N}.
  \label{eq:vector}
 \end{equation}
-In particular \(\|v\|_2\geq 1/4\), so the probability of this outcome is at least \(1/16\). By the reverse triangle inequality, \(\bigl|\|v\|_2-1/2\bigr|\leq 2/N\), which together with Eq.~\eqref{eq:vector} gives \(\|v/\|v\|_2-\ket{c}\|_2\leq 8/N\).
+Since $\|v\|_2\geq 1/2-2/N\geq 1/4$, this outcome occurs with probability
+at least $1/16$. Moreover, by the reverse triangle inequality,
+$\bigl|\|v\|_2-1/2\bigr|\leq 2/N$. Thus, upon normalization,
+\begin{equation}
+ \left\|\frac{v}{\|v\|_2}-\ket{c}\right\|_2
+ \leq \big|1-2\|v\|_2\big|+2\left\|v-\tfrac12\ket{c}\right\|_2
+ \leq\frac{8}{N}.
+\end{equation}
+To implement $D$, we apply $T^2$ to $b$ for the factor $i^b$. For each of
+the four possible values of $(x,b)$, we add the constant $N-m(r_{xb})$
+to $j$ using an extra high bit initialized to zero. This bit becomes one
+precisely when $j\geq m(r_{xb})$. We apply a minus sign conditioned on
+this bit and the selected value of $(x,b)$, and undo the addition.
+Since a ripple-carry adder uses a constant number of $\CNOT$ and Toffoli
+gates per bit~\cite{adder}, each attempt costs $O(w)$ gates.
 
-\subhead{A fixed number of attempts}
-We start afresh after any other outcome and return \(\ket 0\) if all \(16w\) attempts fail. This event has probability at most \((15/16)^{16w}\leq 1/N\). On success, the trace-norm error is at most twice the vector error. On failure it is at most two. The state returned by the procedure therefore has trace-norm error at most \(18/N\) and costs \(O(w^2)\) gates in the worst case. No postselection is needed.
-\newpage
-\pdfbookmark[1]{Total error and gate count}{total}
-\head{Total error and gate count}
-Since the target error is inverse polynomial, there is a fixed integer \(d\) such that \(\eps\geq n^{-d}\) for all sufficiently large \(n\). Choose
-\[
-  w=(d+8)(\lfloor\log_2 n\rfloor+1),\qquad N=2^w,\qquad t=16(L+w).
-\]
-Replacing each of the \(2M\) exact phase states by the output of the preparation procedure changes their joint state by at most \(36M/N\) in trace norm, by replacing one copy at a time. This also bounds the diamond error of appending the states and running the capped circuit, since appending a fixed operator multiplies trace norms by its trace norm and all subsequent processing is a quantum channel.
+\subsection{A fixed number of attempts}
 
-Moreover, \(q^{16}\geq 4\) gives \(\delta=4^Lq^{-t}\leq 1/N\). Since \(M=O(\sqrt n\log n)\) implies \(M\leq n\) for all sufficiently large \(n\), and \(N\geq128n/\eps\), we obtain
-\begin{align*}
+We start afresh after any other outcome and return $\ket{0}$ if all $16w$
+attempts fail. This event has probability at most $(15/16)^{16w}\leq 1/N$.
+On success the trace-norm error is at most twice the vector error, while on
+failure it is at most two. The state $\rho_c$ returned by the procedure thus
+satisfies
+\begin{equation}
+ \bigl\|\rho_c-\ket{c}\!\bra{c}\bigr\|_1\leq 2\cdot\frac{8}{N}+\frac{2}{N}
+ =\frac{18}{N}.
+ \label{eq:onecopy}
+\end{equation}
+We use $O(w^2)$ gates in the worst case, without postselection.
+
+\section{Total error and gate count}
+
+\begin{proof}[Proof of Proposition~\ref{prop:main}]
+Since $\eps$ is inverse polynomial in $n$, there exists a fixed integer
+$d$ such that $\eps\geq n^{-d}$ for all sufficiently large $n$. We choose
+\begin{equation}
+ w\coloneqq(d+8)(\lfloor\log_2 n\rfloor+1),\qquad
+ N\coloneqq 2^w,\qquad t\coloneqq 16(L+w).
+ \label{eq:parameters}
+\end{equation}
+Let $\Q_t$ denote the circuit obtained by stopping after at most $t$
+injection and refill steps, assuming that all phase states are exact.
+By Section~\ref{sec:cutoff} and Eq.~\eqref{eq:tail},
+\begin{equation}
+ \dn{\Q_t-\Q}\leq 2\delta
+ =2\cdot 4^L q^{-16(L+w)}\leq \frac{2}{N},
+ \label{eq:cutoff}
+\end{equation}
+where we used $q^{16}\geq 4$.
+
+We now replace the $2M$ exact phase states by the states prepared in
+Section~\ref{sec:prepare} and denote the resulting circuit by $\T$.
+Replacing one copy at a time and using Eq.~\eqref{eq:onecopy}, the
+trace-norm error of their joint state is at most $2M\cdot 18/N$.
+This also bounds the diamond-norm error of the circuit. Indeed, let
+$\tau$ and $\widetilde\tau$ be the exact and approximate joint states,
+respectively. For any input $\rho$, including an arbitrary reference
+system, the trace-norm error immediately after appending the states is
+\begin{equation}
+ \left\|\rho\otimes\widetilde\tau-\rho\otimes\tau\right\|_1
+ =\|\rho\|_1\left\|\widetilde\tau-\tau\right\|_1
+ =\left\|\widetilde\tau-\tau\right\|_1\leq\frac{36M}{N}.
+\end{equation}
+All subsequent operations form a quantum channel and hence cannot
+increase this error. In particular, we only need to analyze the
+probabilities of the injection outcomes for the exact phase states.
+
+Combining the two contributions, we obtain
+\begin{align}
+ \dn{\T-\Q}
+ &\leq\dn{\T-\Q_t}+\dn{\Q_t-\Q}
+ \leq\frac{36M+2}{N}\leq\frac{\eps}{2},\label{eq:compiler}\\
  \dn{\T-\F}
- &\leq \underbrace{\dn{\Q-\F}}_{\text{adaptive QFT}}
-       +\underbrace{2\delta}_{\text{cutoff}}
-       +\underbrace{\frac{36M}{N}}_{\text{initial states}} \\
- &\leq \frac{\eps}{2}+\frac{36M+2}{N}\leq\eps .
-\end{align*}
-The initial states cost \(O(Mw^2)=O(\sqrt n\log^3 n)=o(n)\) gates. The remaining operations in the original circuit cost \(O(n)\), and injection and refill together use at most \(t=O(n)\) steps. Random bits cost at most a reset, a Hadamard and a measurement each. We track wire permutations classically and return the outputs to the input wires by swapping them first into \(n\) fresh qubits and then into the input wires, at a cost of \(2n\) swaps of three CNOTs each. This proves the claimed worst-case gate count.\hfill\(\square\)
+ &\leq\dn{\T-\Q}+\dn{\Q-\F}\leq\eps ,
+\end{align}
+where in Eq.~\eqref{eq:compiler} we used $M\leq n$
+and $N\geq128n/\eps$ for all sufficiently large $n$.
 
-\subhead{Scope of the result}
-The statement concerns the gate count of the compiled circuit. The space and classical time bounds in Theorem~I.1 apply to the original adaptive implementation. The compilation method follows Zhang et al.~\cite{zhang}. The point of conditioning on the original histories is to cover rotations selected by classical feedforward without summing a failure bound over exponentially many histories.
+Finally, preparing the $2M$ phase states costs
+$O(Mw^2)=O(\sqrt n\log^3 n)=o(n)$ gates. Each injection or refill
+requires a constant number of gates apart from the recursive call,
+and we perform at most $t=O(n)$ such steps, including all recursive
+calls. The remaining operations of $\Q$ cost $O(n)$ gates. We generate
+each of the $O(n)$ random bits with a reset, a Hadamard gate and a
+measurement. We track wire permutations classically and return the
+outputs to the input wires by swapping them first into $n$ fresh qubits
+and then into the input wires, using three $\CNOT$ gates per swap.
+Thus the total number of gates, measurements and resets is $O(n)$
+for every sequence of outcomes.
+\end{proof}
 
-\subhead{Lean formalization}
-The \href{\repo/tree/main/adaptive}{Lean~4 project} checks the \src{Compiler/Step}{two recursive steps}, the \src{Compiler/Moment}{adaptive cost estimate}, the \src{Compiler/SingleState}{initial state preparation} and the \src{Compiler/Diamond}{diamond-norm bound}. The finite bound is \src{Compiler/Compile}{\texttt{Compiler.compile}}. Its application to the adaptive QFT is \src{Paper/CliffordT}{\texttt{clifford\_t\_qft}}. The linked formalization concerns the adaptive arXiv paper only.
+\noindent\textit{Remark.}
+Proposition~\ref{prop:main} concerns the gate count of the compiled circuit.
+The bounds on the number of auxiliary qubits and on the classical runtime in
+Theorem~I.1 apply to the original adaptive circuit $\Q$.
 
-\begingroup\small
-\renewcommand{\refname}{\sffamily\color{blue}\normalsize References}
+\section*{Lean formalization}
+
+The \href{\repo/tree/main/adaptive}{Lean~4 formalization} includes the
+\src{Compiler/Step}{injection and refill procedures}, the
+\src{Compiler/Moment}{bound on their cost}, the
+\src{Compiler/SingleState}{preparation of the phase states} and the
+\src{Compiler/Diamond}{diamond-norm estimate}. The finite bound is proved in
+\src{Compiler/Compile}{\texttt{Compiler.compile}} and its application to
+the adaptive QFT in \src{Paper/CliffordT}{\texttt{clifford\_t\_qft}}.
+This proof note was prepared with OpenAI Codex.
+
 \begin{thebibliography}{2}
-\setlength{\itemsep}{2pt}
 \bibitem{zhang}
 C. Zhang, X. Tan, R. Kothari, D. Gosset and C. Gidney,
 \emph{Quantum circuit compilation with constant overhead},
 \href{https://arxiv.org/abs/2609.39092v1}{arXiv:2609.39092v1} (2026), Sections 2 and 4.
 \bibitem{adder}
 S. A. Cuccaro, T. G. Draper, S. A. Kutin and D. P. Moulton,
-\emph{A new quantum ripple-carry addition circuit},
-\href{https://arxiv.org/abs/quant-ph/0410184}{arXiv:quant-ph/0410184} (2004).
+\emph{A new quantum ripple-carry addition circuit} (2004),
+\href{https://arxiv.org/abs/quant-ph/0410184}{\mbox{arXiv:quant-ph/0410184}}.
 \end{thebibliography}
-\endgroup
 \end{document}

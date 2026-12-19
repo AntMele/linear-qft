@@ -10,7 +10,7 @@ The [addressed circuit proof](../../LinearQFT/Paper/Hardware.lean) checks the la
 
 ## Rebuilding the note
 
-Use TeX Live with `latexmk`, pdfLaTeX, New PX, Source Sans Pro, Inconsolata and TikZ. The final PDF uses ReportLab for the running titles and page numbers and pypdf to preserve the hyperlinks and bookmarks. From the `adaptive` directory, in a Python environment with ReportLab 4.4.9 and pypdf 6.21.4, run
+Use TeX Live with pdfLaTeX, REVTeX 4.2 and TikZ. From the `adaptive` directory, in a Python environment with pypdf 6.21.4, run
 
 ```sh
 python3 docs/clifford-t/build.py
