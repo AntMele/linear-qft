@@ -1,3 +1,6 @@
+import UnitaryQFT.Digits.Verified
+import UnitaryQFT.Select.Parameters
+import UnitaryQFT.Order.Hits
 import UnitaryQFT.Compact.Bound
 import UnitaryQFT.SeedMaker.Tables
 import UnitaryQFT.Small.Trial
@@ -74,6 +77,10 @@ private def amplitude {n : ℕ} (gs : List (Gate n)) (x y : ℕ) : Exact.Coeff :
       | .CNOT j k _ =>
         (read (if i.testBit j then (i ^^^ (1 <<< k.val)) else i)).scale 1) init
   out[x]?.getD Exact.Coeff.zero
+
+private def addressAnswers (n m q u : ℕ) (h : n+m ≤ 2^u)
+    (z : Wired.Order.Table n m q Bool) : Fin m → Bool :=
+  Wired.Order.query Wired.boolOrder q h z
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -335,3 +342,32 @@ def main : IO Unit := do
   let received := Wired.Compact.back edges route replies
   check "each marked record retrieves its reply through the same route"
     (received 0 == 3 && received 1 == 2 && received 2 == 1 && received 3 == 0)
+
+  let rows : Wired.Order.Rows 1 2 Bool := ![(2,false,true)]
+  let addresses : Fin 3 → LinearQFT.Word 2 := ![2,0,2]
+  let answers := addressAnswers 1 3 2 2 (by decide) (rows,addresses)
+  check "the lookup restores repeated requests in order and returns zero for a missing key"
+    ((List.finRange 3).map answers == [true,false,true])
+  let h := Wired.Order.hits addresses
+  check "repeated addresses mark a single table row"
+    ((List.finRange 4).map h == [true,false,true,false])
+
+  let longQueries : Wired.Select.Input 8 4 3 := (165,![0,6,2,7])
+  let shortQueries : Wired.Select.Input 2 4 1 := (2,![0,1,1,0])
+  let which : Wired.Compact.Marks 4 := ![true,true,false,false]
+  let selected := Wired.Select.combine
+    (which, Wired.Select.extract longQueries, Wired.Select.extract shortQueries)
+  check "each slot receives the bit from the indicated short or long table"
+    ((List.finRange 4).map selected == [true,false,true,false])
+
+  let dt : Wired.Digits.Data :=
+    (⟨⟨fun _ => ⟨-1,2⟩,3⟩,⟨64,-32⟩⟩)
+  let a1 : Wired.Digits.Cell 3 := (true,0,(false,true),2)
+  let a2 : Wired.Digits.Cell 3 := (true,0,(false,false),2)
+  let a3 : Wired.Digits.Cell 3 := (false,0,(true,true),2)
+  let tab := Wired.Digits.tableBit dt 3 1 2
+  check "the same digit is accepted only with its correct sign"
+    (tab (Wired.Digits.address 1 2 a1) && !tab (Wired.Digits.address 1 2 a2))
+  check "the argument and the coefficient use distinct rows"
+    (tab (Wired.Digits.address 1 2 a3) &&
+      !tab (Wired.Digits.address 1 2 (p:=3) (true,0,(true,true),2)))

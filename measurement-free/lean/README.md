@@ -47,10 +47,11 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 | Uniform encoders and their wiring | [Encoder](UnitaryQFT/Encoder/) |
 | Reversible computations and the circuits for phase batches | [Logic](UnitaryQFT/Logic/) · [Wired](UnitaryQFT/Wired/) · [Arguments](UnitaryQFT/Arguments/) · [BitPlans](UnitaryQFT/BitPlans/) · [Pivots](UnitaryQFT/Pivots/) · [Payloads](UnitaryQFT/Payloads/) |
 | Signed product batches and sparse record routing | [Outer](UnitaryQFT/Outer/) · [Compact](UnitaryQFT/Compact/) |
+| Sorting and reading the inverse-power tables | [Order](UnitaryQFT/Order/) · [Select](UnitaryQFT/Select/) · [Digits](UnitaryQFT/Digits/) |
 | Short products and coherent Taylor approximation | [Inner](UnitaryQFT/Inner/) · [Series](UnitaryQFT/Series/) · [Small](UnitaryQFT/Small/) |
 | Product and Fourier seed generation and calibration | [SeedMaker](UnitaryQFT/SeedMaker/) · [Bootstrap](UnitaryQFT/Bootstrap/) · [Calibration](UnitaryQFT/Calibration/) |
 | Final calibration, overlapping blocks and controlled output lists | [Amplifier](UnitaryQFT/Amplifier/) · [Listing](UnitaryQFT/Listing/) |
-| Fast integer arithmetic and inverse-power tables | [Fast](UnitaryQFT/Fast/) · [Recenter](UnitaryQFT/Recenter/) |
+| Fast integer arithmetic and inverse powers | [Fast](UnitaryQFT/Fast/) · [Recenter](UnitaryQFT/Recenter/) · [Reciprocal](UnitaryQFT/Reciprocal/) |
 | Assembly and cost of the finite circuits | [Main.lean](UnitaryQFT/Main.lean) · [Synthesis](UnitaryQFT/Synthesis/) |
 
 ## Reproducing the checks
