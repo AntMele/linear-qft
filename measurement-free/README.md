@@ -28,9 +28,14 @@ Section I.A gives an overview of the proof, and Section I.B compares the two con
 
 ## Lean verification
 
-At error $2^{-n}$, Lean verifies [circuits for both transforms](lean/UnitaryQFT/Synthesis/Space.lean) using $O(n^2)$ gates and $O(n)$ auxiliary qubits. Lean also proves a lower bound of $n$ gates over Hadamard, $T$ and CNOT.
+At diamond error $2^{-n}$, Lean proves a lower bound of $n$ gates for both transforms. The following two upper bounds are unconditional.
 
-The [linear gate upper bound](lean/UnitaryQFT/Synthesis/Compressed.lean) still assumes linear-size implementations of the binary decoder and the product phase. The classical generation time remains unverified. See the [proof map](lean/ProofMap.md) and [build instructions](lean/#reproducing-the-checks).
+| Verified construction | Gates | Auxiliary qubits |
+| --- | --- | --- |
+| [Subquadratic gate count](lean/UnitaryQFT/Synthesis/Subquadratic.lean) | $O(n^{\log_2 3})$ | $O(n^{\log_2 3})$ |
+| [Linear workspace](lean/UnitaryQFT/Synthesis/Space.lean) | $O(n^2)$ | $O(n)$ |
+
+The [linear-size binary decoder](lean/UnitaryQFT/Synthesis/LinearReadout.lean) is verified. The linear gate upper bound still assumes a linear-size product phase. The [proof map](lean/ProofMap.md) explains this assumption and the remaining work on classical circuit generation. See the [build instructions](lean/#reproducing-the-checks).
 
 ## Reproducing the paper and checks
 

@@ -45,7 +45,7 @@ theorem padded {z : ℂ} {U : Sq (Shift n)} (hs : s ≤ n)
     intro x
     simpa only [embed_phase hs] using he (embed s n x)
 
-private theorem accuracy (s : ℕ) {d : ℝ} (hd : d^2 ≤
+theorem accuracy (s : ℕ) {d : ℝ} (hd : d^2 ≤
     20 * (1/(2:ℝ)^(2*s+6) + 1/(2:ℝ)^(2*s+6))) :
     d ≤ 1/(2:ℝ)^s := by
   apply le_of_sq_le_sq _ (by positivity)

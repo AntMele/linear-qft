@@ -1,9 +1,9 @@
 import UnitaryQFT.Shifts.SeedScan
 
 /-!
-The binary decoder hypothesis can be removed from the probabilistic
-analysis of Appendix I. These statements include the size of the encoder
-and its transpose, but not the cost of the nearest-codeword decoder.
+The mask uses the common failure estimate for a systematic code.
+We allow any decoder with this guarantee. The distance construction
+below is one example. The voting construction also bounds the gate cost.
 -/
 
 noncomputable section
@@ -21,7 +21,10 @@ structure Family (k C : ℕ) (R : Type) [Fintype R] where
   cost : Both check (C*k)
   binary : encodeRows rows = encode (full check)
   lift : ∀ p : ℕ, ∀ t : Fin k → Word p, ∀ i, (rows i).lift t = words (full check) t i
-  separated : ∀ x y, x ≠ y → 7*k ≤ distance (encode (full check) x) (encode (full check) y)
+  recover : (Fin k ⊕ R → Bool) → Bits k
+  guarantee : ∀ [DecidableEq R] (P : Fin k ⊕ R → Law Bool),
+    (∀ i, (P i).mass true ≤ 1/2^48) →
+      (independent P).prob (commonFailure (encode (full check)) recover) ≤ 1/(k:ℝ)^5
 
 theorem family_exists :
     ∃ C : ℕ, ∀ k : ℕ, 0 < k →
@@ -30,17 +33,19 @@ theorem family_exists :
   refine ⟨C, fun k hk => ?_⟩
   obtain ⟨R,iR,A,hs,hc,hd⟩ := h k hk
   obtain ⟨rows,he,hl⟩ := rows_of_network ((both_one (I := Fin k)).pair hc).1
-  exact ⟨R,iR,⟨A,rows,hk,hs,hc,he,hl,hd⟩⟩
+  refine ⟨R,iR,⟨A,rows,hk,hs,hc,he,hl,decoder (encode (full A)),?_⟩⟩
+  intro _ P hp
+  exact common_event hk _ hd P hp
 
 namespace Family
 
 variable (F : Family k C R)
 
-def decode := decoder (encode (full F.check))
+def decode := F.recover
 
 theorem common (P : Fin k ⊕ R → Law Bool) (hp : ∀ i, (P i).mass true ≤ 1/2^48) :
     (independent P).prob (commonFailure (encode (full F.check)) F.decode) ≤ 1/(k:ℝ)^5 :=
-  common_event F.positive _ F.separated P hp
+  F.guarantee P hp
 
 theorem failure (hw : 28 ≤ w) (t : Fin k → Word p) :
     (independent (fun i => estimateLaw (show 0 < w by omega) ((F.rows i).lift t))).prob

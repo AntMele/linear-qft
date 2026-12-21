@@ -2,22 +2,19 @@
 
 [Paper](../paper/measurement-free-qft.pdf) · [LaTeX source](../paper/main.tex) · [Proof map](ProofMap.md) · [Source folders](#source-folders) · [Build instructions](#reproducing-the-checks)
 
-**Theorem I.1 is partially formalized.** Lean proves the error and workspace bounds for the QFT and its controlled version with a larger gate count. At diamond error $2^{-n}$, the verified upper bound is $O(n^2)$ gates and $O(n)$ auxiliary qubits. The linear gate count in the paper still depends on two circuit constructions.
+**Theorem I.1 is partially formalized.** For the QFT and controlled QFT at diamond error $2^{-n}$, Lean verifies two different circuits. One has a [subquadratic gate count](UnitaryQFT/Synthesis/Subquadratic.lean) and uses $O(n^{\log_2 3})$ gates and auxiliary qubits. The other uses [linear workspace](UnitaryQFT/Synthesis/Space.lean) and $O(n^2)$ gates. The paper's linear gate upper bound still depends on one circuit construction.
 
 ## What Lean proves
 
 * **Finite circuits.** Let $m=\lceil\log_2(1/\varepsilon)\rceil$ and $b=m+\lceil\log_2(2n)\rceil$. For every $n\ge1$ and $0<\varepsilon<1$, [`FiniteWidth.space_upper`](UnitaryQFT/Synthesis/Space.lean) gives measurement-free circuits over Hadamard, $T$ and CNOT with $O((n+m)b)$ gates and $O(b)$ auxiliary qubits. For each transform, the same circuit has joint operator error at most $\varepsilon/2$ and diamond error at most $\varepsilon$ after the auxiliary qubits are discarded.
 * **Lower bounds.** Any such circuit with diamond error below one uses at least $n$ gates for the [QFT](UnitaryQFT/Bounds/Lower.lean) or the [controlled QFT](UnitaryQFT/Bounds/ControlledLower.lean). Each gate in this alphabet can change at most one computational-basis bit. The paper's $n/2$ argument applies to a larger gate set.
 * **Ideal construction.** [`Dyadic.ideal_arbitrary`](UnitaryQFT/Paper/Accuracy.lean) proves the diamond-norm guarantee for the ideal channel at arbitrary input widths. It uses ideal word operations, state preparations and the exact comparison overlap.
-* **Binary decoding.** For sufficiently large $k$, [`Voting.physical_direct`](UnitaryQFT/Decoder/VoteCircuit.lean) gives a systematic encoder of length at most $4k$ using $O(k)$ gates and a decoder using $O(k\log\log k)$ gates. With independent flip probabilities at most $2^{-48}$, the failure probability is at most $k^{-5}$ uniformly over messages.
-* **Coherent erasure.** [`Readout.physical_erasure`](UnitaryQFT/Synthesis/PhysicalErase.lean) gives a circuit that erases the labels of $k$ Fourier states of $q$ qubits each with joint error at most $1/12$ on the labeled subspace. For the dyadic sizes used in the proof, it takes $O(kq\log\log k)$ gates.
+* **Binary decoding.** For sufficiently large $k$, [`Voting.physical_linear`](UnitaryQFT/Synthesis/LinearReadout.lean) gives a systematic encoder of length at most $4k$. Both encoding and decoding use $O(k)$ gates. With independent flip probabilities at most $2^{-48}$, the probability that decoding fails for any message is at most $k^{-5}$.
+* **Coherent erasure.** [`Readout.linear_physical`](UnitaryQFT/Synthesis/LinearReadout.lean) erases the labels of $k$ Fourier states of $q$ qubits each with joint error at most $1/12$ on the labeled subspace. At the dyadic sizes used in the proof, it takes $O(kq)$ gates.
 
 ## What remains open
 
-[`circuit_bounds_of_passes`](UnitaryQFT/Synthesis/Compressed.lean) proves the quantum bounds of Theorem I.1 **conditional on two hypotheses**. They imply $O(n+m)$ gates and $O(b)$ auxiliary qubits for both transforms, with the two error guarantees above.
-
-1. **Appendix F.** Implement the two [sparse voting passes](UnitaryQFT/Decoder/VotePasses.lean) within their per-scale budgets, including the routing of records across colors and their reassignment in the backward pass. This would remove the extra factor $\log\log k$ in the decoder.
-2. **Appendices G and H.** Construct the [cyclic tests and their circuits](UnitaryQFT/Product/Cyclic.lean) that give the phase $\exp(2\pi ixy/2^s)$ on two $s$-bit registers with $O(s)$ gates and joint error at most $2^{-s}$. The [direct implementation](UnitaryQFT/Product/Schoolbook.lean) achieves this accuracy using $O(s^2)$ gates and $O(s)$ auxiliary qubits.
+[`circuit_bounds_of_product`](UnitaryQFT/Synthesis/LinearReadout.lean) gives both transforms with $O(n+m)$ gates and $O(b)$ auxiliary qubits under one hypothesis. For each width $s$ we need to apply the phase $\exp(2\pi ixy/2^s)$ on two $s$-bit registers with $O(s)$ gates and work qubits and joint error at most $2^{-s}$. The [product-phase circuit proved so far](UnitaryQFT/Arithmetic/Phase.lean) achieves the accuracy with $O(s^{\log_2 3})$ gates and work qubits.
 
 The deterministic quasilinear time bound for generating the gate list is a separate open claim in Lean. The reduction above allows product phases on the full short register, where Appendix G allows exponential classical time. See the [proof map](ProofMap.md) for the construction with smaller registers.
 
@@ -29,6 +26,7 @@ The deterministic quasilinear time bound for generating the gate list is a separ
 | Reduction to short transforms, control and routing | [Reduction.lean](UnitaryQFT/Reduction.lean) · [Circuit](UnitaryQFT/Circuit/) |
 | Fourier identities, approximation errors and normalization | [Fourier](UnitaryQFT/Fourier/) · [Quantum](UnitaryQFT/Quantum/) · [Inverse](UnitaryQFT/Inverse/) |
 | Binary decoding and Fourier-label recovery | [Decoder](UnitaryQFT/Decoder/) · [Encoding](UnitaryQFT/Encoding/) · [Subword](UnitaryQFT/Subword/) |
+| Reversible multiplication and phase gradients | [Arithmetic](UnitaryQFT/Arithmetic/) |
 | Individual and batched product phases | [Product](UnitaryQFT/Product/) · [Phases](UnitaryQFT/Phases/) · [Shifts](UnitaryQFT/Shifts/) |
 | Assembly and cost of the finite circuits | [Main.lean](UnitaryQFT/Main.lean) · [Synthesis](UnitaryQFT/Synthesis/) |
 

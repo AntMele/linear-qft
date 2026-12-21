@@ -86,7 +86,31 @@ def main : IO Unit := do
             `UnitaryQFT.Voting.Partitions.Passes.total, `UnitaryQFT.circuit_bounds_of_passes,
             `UnitaryQFT.Product.schoolbook_space, `UnitaryQFT.FiniteWidth.of_product,
             `UnitaryQFT.FiniteWidth.finite_upper, `UnitaryQFT.FiniteWidth.finite_exponential,
-            `UnitaryQFT.FiniteWidth.space_upper, `UnitaryQFT.FiniteWidth.space_exponential] do
+            `UnitaryQFT.FiniteWidth.space_upper, `UnitaryQFT.FiniteWidth.space_exponential,
+            `UnitaryQFT.Readout.groups,
+            `UnitaryQFT.Voting.physical_linear,
+            `UnitaryQFT.Readout.linear_physical,
+            `UnitaryQFT.circuit_bounds_of_product,
+            `UnitaryQFT.circuit_bounds_of_cyclic,
+            `UnitaryQFT.Product.Cyclic.recursive_trial,
+            `UnitaryQFT.Arithmetic.karatsuba,
+            `UnitaryQFT.Arithmetic.product,
+            `UnitaryQFT.FiniteWidth.subquadratic,
+            `UnitaryQFT.FiniteWidth.subquadratic_exponential,
+            `UnitaryQFT.Product.Cyclic.Sample.screens_sparse,
+            `UnitaryQFT.Product.Cyclic.Sample.wired_trial,
+            `UnitaryQFT.Product.Cyclic.Modular.flat_address,
+            `UnitaryQFT.Product.Cyclic.Modular.addition_gates,
+            `UnitaryQFT.Product.Mask.translate_gates,
+            `UnitaryQFT.Product.Mask.joint_constants,
+            `UnitaryQFT.Product.Residual.mask_bounds,
+            `UnitaryQFT.Product.Residual.second_tails,
+            `UnitaryQFT.Product.Residual.combine,
+            `UnitaryQFT.Product.Cyclic.Sample.screen_bits,
+            `UnitaryQFT.Product.Cyclic.Sample.rectangular_shifts,
+            `UnitaryQFT.Seed.padded_common,
+            `UnitaryQFT.Seed.voting_family,
+            `UnitaryQFT.Product.Residual.physical_mask] do
     unless (checked.toKernelEnv.find? n).isSome do
       throw <| IO.userError s!"Missing theorem: {n}"
   IO.println s!"Kernel replay passed for {total} distinct declarations in {modules} modules."

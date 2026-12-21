@@ -194,3 +194,42 @@ example {n : ℕ} (hn : 0 < n) :
     Implements (qft n) (1/(2:ℝ)^n) (24000000000000*n^2) (4200*n) ∧
     Implements (ctrl (qft n)) (1/(2:ℝ)^n) (24000000000000*n^2) (4200*n) :=
   FiniteWidth.space_exponential hn
+
+#print axioms UnitaryQFT.Readout.groups
+#print axioms UnitaryQFT.Voting.physical_linear
+#print axioms UnitaryQFT.Readout.linear_physical
+#print axioms UnitaryQFT.circuit_bounds_of_product
+#print axioms UnitaryQFT.circuit_bounds_of_cyclic
+#print axioms UnitaryQFT.Product.Cyclic.recursive_trial
+#print axioms UnitaryQFT.Arithmetic.karatsuba
+#print axioms UnitaryQFT.Arithmetic.product
+#print axioms UnitaryQFT.FiniteWidth.subquadratic
+#print axioms UnitaryQFT.FiniteWidth.subquadratic_exponential
+
+open UnitaryQFT in
+example {g : ℕ} (h : ProductPhaseBound g) :
+    ∃ D : ℕ, (∀ n : ℕ, 0 < n → ∀ ε : ℝ, 0 < ε →
+      Both n ε (D * (n + precision ε)) (D * (precision ε + Nat.clog 2 (2*n)))) ∧
+      (∀ n : ℕ, 0 < n → Both n (1/(2:ℝ)^n) (D*n) (D*n)) :=
+  circuit_bounds_of_product h
+
+open UnitaryQFT in
+example : ∃ C : ℕ, ∀ n : ℕ, 0 < n →
+    Both n (1/(2:ℝ)^n) (C*3^Nat.clog 2 n) (C*3^Nat.clog 2 n) :=
+  FiniteWidth.subquadratic_exponential
+
+#print axioms UnitaryQFT.Product.Cyclic.Sample.screens_sparse
+#print axioms UnitaryQFT.Product.Cyclic.Sample.wired_trial
+#print axioms UnitaryQFT.Product.Cyclic.Modular.flat_address
+#print axioms UnitaryQFT.Product.Cyclic.Modular.addition_gates
+#print axioms UnitaryQFT.Product.Mask.translate_gates
+#print axioms UnitaryQFT.Product.Mask.joint_constants
+#print axioms UnitaryQFT.Product.Residual.mask_bounds
+#print axioms UnitaryQFT.Product.Residual.second_tails
+#print axioms UnitaryQFT.Product.Residual.combine
+
+#print axioms UnitaryQFT.Product.Cyclic.Sample.screen_bits
+#print axioms UnitaryQFT.Product.Cyclic.Sample.rectangular_shifts
+#print axioms UnitaryQFT.Seed.padded_common
+#print axioms UnitaryQFT.Seed.voting_family
+#print axioms UnitaryQFT.Product.Residual.physical_mask

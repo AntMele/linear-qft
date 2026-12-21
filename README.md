@@ -13,7 +13,14 @@ We study how many elementary gates are needed to approximate the quantum Fourier
 
 **Adaptive QFT.** Lean verifies [Theorem I.1](adaptive/) and [the compilation of the scheduled QFT into a linear number of Clifford+T gates](adaptive/prove2me/).
 
-**Unitary QFT.** At error $2^{-n}$, Lean verifies [circuits for both transforms](measurement-free/lean/UnitaryQFT/Synthesis/Space.lean) using $O(n^2)$ gates and $O(n)$ auxiliary qubits. It also proves a lower bound of $n$ gates. The [linear gate bound](measurement-free/lean/UnitaryQFT/Synthesis/Compressed.lean) still assumes linear-size circuits for the binary decoder and the product phase. The [proof map](measurement-free/lean/ProofMap.md) details these assumptions and the remaining work on classical generation time.
+**Unitary QFT.** At diamond error $2^{-n}$, Lean proves a lower bound of $n$ gates for both transforms. The following two upper bounds are unconditional.
+
+| Verified construction | Gates | Auxiliary qubits |
+| --- | --- | --- |
+| [Subquadratic gate count](measurement-free/lean/UnitaryQFT/Synthesis/Subquadratic.lean) | $O(n^{\log_2 3})$ | $O(n^{\log_2 3})$ |
+| [Linear workspace](measurement-free/lean/UnitaryQFT/Synthesis/Space.lean) | $O(n^2)$ | $O(n)$ |
+
+The [linear-size binary decoder](measurement-free/lean/UnitaryQFT/Synthesis/LinearReadout.lean) is verified. The linear gate upper bound still assumes a linear-size product phase. The [proof map](measurement-free/lean/ProofMap.md) explains this assumption and the remaining work on classical circuit generation.
 
 ## Reproducing the checks
 

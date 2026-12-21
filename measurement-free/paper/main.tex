@@ -125,11 +125,12 @@ We have not reviewed this manuscript.
 We asked the model to explain how the new construction works,
 but we have not checked the proofs.\par
 \noindent\textcolor{qftdisclosureheading}{\textit{Lean verification.}}
-The \href{https://github.com/AntMele/linear-qft/tree/main/measurement-free/lean}{Lean~4 formalization}
-verifies the gate lower bounds and the error and space bounds with
-more gates ($O(n^2)$ at error $2^{-n}$). The linear gate bound still assumes
-linear-size circuits for the binary decoder and the product phase.
-We have not formalized the classical runtime.\par
+At error $2^{-n}$, the \href{https://github.com/AntMele/linear-qft/tree/main/measurement-free/lean}{Lean~4 formalization}
+proves the gate lower bound and gives circuits with $O(n^{\log_2 3})$
+gates or, with $O(n)$ auxiliary qubits, $O(n^2)$ gates.
+We have verified the linear-size binary decoder. The linear gate bound
+still assumes a linear-size product phase, and the classical runtime
+remains unverified.\par
 \noindent\textcolor{qftdisclosureheading}{\textit{Companion manuscript.}}
 On October~10, 2026, GPT-6 Astra found the linear-size adaptive QFT
 circuit with inverse-polynomial error described in Ref.~\cite{MEB26Adaptive},
