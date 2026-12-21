@@ -1,0 +1,161 @@
+name: Publish on arXiv announcement
+on:
+  schedule:
+    - cron: '6,21,36,51 * * * *'
+  workflow_dispatch: {}  # Manual checks never change repository settings.
+
+permissions: {}
+concurrency: arxiv-release
+
+jobs:
+  check:
+    if: github.repository_id == '1498134086' && github.repository == 'AntMele/linear-qft' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      paper: ${{ steps.arxiv.outputs.paper }}
+    steps:
+      - name: Confirm the public abstract on arXiv
+        id: arxiv
+        if: github.event_name == 'workflow_dispatch' || github.event.repository.visibility != 'public'
+        shell: python
+        run: |
+          import html, os, re, time, urllib.parse, urllib.request
+          from html.parser import HTMLParser
+
+          TITLE = 'Approximate quantum Fourier transform with linear gate complexity'
+          ID = r'[0-9]{4}\.[0-9]{5}'
+          def normalize(s):
+              return ' '.join(re.findall(r'\w+', s.casefold()))
+
+          class Metadata(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.fields = {}
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'meta' and 'name' in a and 'content' in a:
+                      self.fields.setdefault(a['name'], []).append(a['content'])
+
+          def matches(page, paper):
+              meta = Metadata()
+              meta.feed(page)
+              f = meta.fields
+              authors = sorted(normalize(a) for a in f.get('citation_author', []))
+              abstract = normalize(' '.join(f.get('citation_abstract', [])))
+              return (f.get('citation_arxiv_id') == [paper]
+                      and list(map(normalize, f.get('citation_title', []))) == [normalize(TITLE)]
+                      and len(authors) == 3 and authors[:2] == ['bittel lennart', 'eisert jens']
+                      and authors[2] in ('mele antonio anna', 'mele antonio a', 'mele antonio')
+                      and 'adaptive' in abstract and 'inverse polynomial' in abstract
+                      and 'withdrawn' not in abstract)
+
+          def get(url):
+              request = urllib.request.Request(url, headers={
+                  'User-Agent': 'LinearQFT-publication-check/1.0 (https://github.com/AntMele/linear-qft)'})
+              with urllib.request.urlopen(request, timeout=20) as r:
+                  if r.status != 200 or r.geturl() != url:
+                      raise ValueError('Unexpected response from arXiv')
+                  return r.read(8_000_000).decode()
+
+          def candidates(listing):
+              for item in re.split(r'<dt\b[^>]*>', listing, flags=re.I)[1:]:
+                  link = re.search(r'''href\s*=\s*['"]/abs/(''' + ID + r''')['"]''', item)
+                  if link and normalize(TITLE) in normalize(html.unescape(re.sub('<[^>]*>', ' ', item))):
+                      yield link[1]
+
+          # The feed only suggests IDs. The public abstract is authoritative.
+          ids, sources = set(), 0
+          try:
+              listing = get('https://arxiv.org/list/quant-ph/recent?show=2000')
+              if not re.search('/abs/' + ID, listing):
+                  raise ValueError('No IDs found')
+              ids.update(candidates(listing))
+              sources += 1
+          except (OSError, ValueError) as e:
+              print('Recent listings unavailable:', e)
+          if not ids:
+              time.sleep(3)
+              try:
+                  query = urllib.parse.urlencode({'search_query': 'ti:"' + TITLE + '"', 'max_results': 10})
+                  feed = get('https://export.arxiv.org/api/query?' + query)
+                  if '<feed' not in feed or 'api/errors' in feed:
+                      raise ValueError('Invalid Atom response')
+                  ids.update(re.findall(r'<id>https?://arxiv\.org/abs/(' + ID + r')(?:v[0-9]+)?</id>', feed))
+                  sources += 1
+              except (OSError, ValueError) as e:
+                  print('Title search unavailable:', e)
+          if not sources:
+              raise SystemExit('Could not reach arXiv. No change.')
+          for paper in sorted(ids, reverse=True):
+              time.sleep(3)
+              url = 'https://arxiv.org/abs/' + paper
+              if matches(get(url), paper):
+                  print('Verified', url)
+                  with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+                      print('paper=' + paper, file=out)
+                  break
+          else:
+              print('No confirmed public match. No change.')
+
+  readiness:
+    if: github.event_name == 'workflow_dispatch' && github.actor == 'AntMele' && github.repository_id == '1498134086' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the release credential without making changes
+        env:
+          GH_TOKEN: ${{ secrets.ARXIV_RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::notice::ARXIV_RELEASE_TOKEN is not set yet."
+            exit 0
+          fi
+          gh api repos/AntMele/linear-qft | jq -e '.id == 1498134086 and .full_name == "AntMele/linear-qft"' >/dev/null
+          gh api repos/AntMele/linear-qft/actions/permissions | jq -e '.enabled' >/dev/null
+          echo "Read access to repository administration verified."
+
+  release:
+    needs: check
+    if: github.event_name == 'schedule' && (needs.check.outputs.paper != '' || github.event.repository.visibility == 'public')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Make the verified repository public once
+        if: needs.check.outputs.paper != ''
+        env:
+          GH_TOKEN: ${{ secrets.ARXIV_RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::ARXIV_RELEASE_TOKEN is missing"; exit 1; }
+          repo=$(gh api repos/AntMele/linear-qft)
+          jq -e '.id == 1498134086 and .full_name == "AntMele/linear-qft" and .archived == false' <<<"$repo" >/dev/null
+          if jq -e '.visibility == "private"' <<<"$repo" >/dev/null; then
+            gh api --method PATCH repos/AntMele/linear-qft -f visibility=public \
+              | jq -e '.id == 1498134086 and .visibility == "public"' >/dev/null
+          fi
+      - name: Confirm public access without credentials
+        run: |
+          set -euo pipefail
+          for i in {1..6}; do
+            if curl -qfsS --max-time 10 https://api.github.com/repos/AntMele/linear-qft \
+              | jq -e '.id == 1498134086 and .visibility == "public"' >/dev/null; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Retire this one-time workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT repos/AntMele/linear-qft/actions/workflows/arxiv-release.yml/disable
+      - name: Check manuscript links without credentials
+        run: |
+          set -euo pipefail
+          for path in tree/main/adaptive blob/main/adaptive/prove2me/Bridge/Main.lean \
+              blob/main/adaptive/docs/ProofMap.md \
+              blob/5a56c4a671f82f78fe8bc205bd7204b2152c2d97/measurement-free/paper/measurement-free-qft.pdf; do
+            curl -qfsSL --max-time 15 --retry 2 -o /dev/null "https://github.com/AntMele/linear-qft/$path"
+            echo "Public: $path"
+          done
