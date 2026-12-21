@@ -1,4 +1,4 @@
-import UnitaryQFT.Wired.Conditional
+import UnitaryQFT.Wired.Batch
 import UnitaryQFT.Bootstrap.Tables
 import UnitaryQFT.GraphProgram.Verified
 import UnitaryQFT.Amplifier.Generate
@@ -45,6 +45,25 @@ private def fourBit : List (Gate (4+1+0)) :=
 private def expected : List ℤ :=
   [27656281814336, -829795153088, -208537784640, 437724749248,
    8793697866304, -4654397806528, -4193254158720, -3819144619008]
+
+/-- An independent small state-vector evaluator for long lists on very few wires.
+The common denominator doubles at each gate. -/
+private def amplitude {n : ℕ} (gs : List (Gate n)) (x y : ℕ) : Exact.Coeff :=
+  let ids := (List.range (2^n)).toArray
+  let init := ids.map fun i => if i == y then Exact.Coeff.one else Exact.Coeff.zero
+  let out := gs.foldl (fun u gate =>
+    let read := fun j => u[j]?.getD Exact.Coeff.zero
+    ids.map fun i =>
+      match gate with
+      | .H j =>
+        let other := read (i ^^^ (1 <<< j.val))
+        let a := read i
+        (other.add (if i.testBit j then a.neg else a)).times Exact.Coeff.H
+      | .T j =>
+        if i.testBit j then (read i).times Exact.Coeff.T else (read i).scale 1
+      | .CNOT j k _ =>
+        (read (if i.testBit j then (i ^^^ (1 <<< k.val)) else i)).scale 1) init
+  out[x]?.getD Exact.Coeff.zero
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -152,3 +171,34 @@ def main : IO Unit := do
   let allGates := Wired.compile wave (n:=0) (Equiv.refl _)
   check "amplification includes the full workspace"
     (allGates == Amplifier.regroup 0 2 3 (Amplifier.triple 0 2 [.H 0,.H 1]))
+
+  let gates := Wired.compile (Wired.add 2) (Wired.bothOrder 2)
+  check "all 16 inputs to addition including overflow, with the carry returned to zero"
+    (gates.length == 156 && (List.range 16).all fun i =>
+      amplitude gates (i%4 + 4*((i%4+i/4)%4)) i == Exact.Coeff.one.scale gates.length)
+  check "amplification sends the half amplitude to one"
+    (amplitude allGates 0 0 == Exact.Coeff.one.scale allGates.length)
+  let seed := Wired.compile (Wired.raw 1 pairQft) (Wired.bothOrder 1)
+  check "copying the two operands selects the simulated diagonal"
+    ((List.range 4).all fun i =>
+      let data : Fin 2 → Bool := fun j => i.testBit j
+      amplitude seed i i == (Seed.eval pairQft data data).scale (seed.length-pairQft.length))
+  let sign := Wired.compile (Wired.nzSign 2) (Wired.wordOrder 2)
+  check "zero is the only positive amplitude of the nonzero sign"
+    ((List.range 4).all fun i =>
+      amplitude sign i i == (if i == 0 then Exact.Coeff.one else Exact.Coeff.one.neg).scale sign.length)
+
+  let localPhase := Wired.literal (a:=0) (Wired.bothOrder 1) (List.replicate 4 (.T 0))
+  let two := Wired.layer (Equiv.refl (Fin 2)) localPhase
+  let ix : Fin 2 × Fin 1 ≃ Fin 2 := finProdFinEquiv
+  let dataOrder := (Equiv.sumCongr ix ix).trans finSumFinEquiv
+  let both := Wired.compile two dataOrder
+  check "two disjoint workspaces and two independent signs in a phase batch"
+    (two.aux == 4 && [0,1,2,3,7,10,12,13].all fun i =>
+      amplitude both i i == (if (i.testBit 0 ^^ i.testBit 1) then Exact.Coeff.one.neg
+                              else Exact.Coeff.one).scale both.length)
+  let zero := Wired.layer (Equiv.refl (Fin 0)) localPhase
+  let ix0 : Fin 0 × Fin 1 ≃ Fin 0 := finProdFinEquiv
+  check "a batch with no pairs prints no gates"
+    ((Wired.compile zero ((Equiv.sumCongr ix0 ix0).trans finSumFinEquiv)).isEmpty &&
+      zero.aux == 0)
