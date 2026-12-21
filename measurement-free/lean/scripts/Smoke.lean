@@ -1,3 +1,4 @@
+import UnitaryQFT.Bootstrap.Tables
 import UnitaryQFT.GraphProgram.Verified
 import UnitaryQFT.Amplifier.Generate
 import UnitaryQFT.Listing.Read
@@ -128,3 +129,10 @@ def main : IO Unit := do
      Graph.checkTable 2 1 ports)
   check "dimension search at a large seed width"
     (Graph.Program.fitsSize (2^128) 1 (Graph.Program.params (2^128) 1))
+
+  check "trace threshold at equality and one unit below"
+    (Bootstrap.enough ⟨255,7⟩ 8 9 && !(Bootstrap.enough ⟨254,0⟩ 8 9))
+  check "approximate four-wire list fails exponential accuracy test"
+    (!(Bootstrap.probe 4 1 fourBit).out && !(Bootstrap.passes 4 1 fourBit))
+  check "search over three wires includes all one-gate lists"
+    ((Search.enumerate 3 1).length == 13 && (Search.enumerate 3 2).length == 157)

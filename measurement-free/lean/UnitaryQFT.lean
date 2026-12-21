@@ -19,6 +19,15 @@ import UnitaryQFT.Arithmetic.Gradient
 import UnitaryQFT.Arithmetic.Karatsuba
 import UnitaryQFT.Arithmetic.Phase
 import UnitaryQFT.Arithmetic.Precision
+import UnitaryQFT.Bootstrap.Accept
+import UnitaryQFT.Bootstrap.Count
+import UnitaryQFT.Bootstrap.Fidelity
+import UnitaryQFT.Bootstrap.Fourier
+import UnitaryQFT.Bootstrap.Select
+import UnitaryQFT.Bootstrap.Tables
+import UnitaryQFT.Bootstrap.Trace
+import UnitaryQFT.Bootstrap.Trial
+import UnitaryQFT.Bootstrap.Work
 import UnitaryQFT.Bounds.ControlledLower
 import UnitaryQFT.Bounds.Lower
 import UnitaryQFT.Bounds.Parameters
