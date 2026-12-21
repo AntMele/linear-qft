@@ -1,3 +1,4 @@
+import UnitaryQFT.Logic.Edges
 import UnitaryQFT.Wired.Batch
 import UnitaryQFT.Bootstrap.Tables
 import UnitaryQFT.GraphProgram.Verified
@@ -202,3 +203,21 @@ def main : IO Unit := do
   check "a batch with no pairs prints no gates"
     ((Wired.compile zero ((Equiv.sumCongr ix0 ix0).trans finSumFinEquiv)).isEmpty &&
       zero.aux == 0)
+
+  let oneIndex := Wired.Index.fin 1
+  let sumPlan := Wired.arrayPlus 1 oneIndex
+  let entry := oneIndex.bits 1
+  let inputs := Wired.joinOrder entry entry
+  let order := Wired.joinOrder (Wired.joinOrder inputs entry) (Wired.wordOrder sumPlan.extra)
+  let sumList := Wired.compile sumPlan.code order
+  check "two terms added to one destination, with both work registers cleared"
+    (sumPlan.code.aux == 4 && (List.range 4).all fun i =>
+      amplitude sumList (i+4*((i%2+i/2)%2)) i == Exact.Coeff.one.scale sumList.length)
+  let net := Wired.Net.inject (Wired.Index.fin 1) (Fin.castAddEmb 1)
+  let fromTwo := net.back 1
+  let twoOrder := (Wired.Index.fin 2).bits 1
+  let outOrder := Wired.joinOrder (Wired.joinOrder twoOrder entry) (Wired.wordOrder fromTwo.extra)
+  let backList := Wired.compile fromTwo.code outOrder
+  check "transpose of zero padding selects the intended wire"
+    ((List.range 4).all fun i =>
+      amplitude backList (i+4*(i%2)) i == Exact.Coeff.one.scale backList.length)
