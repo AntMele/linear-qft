@@ -19,3 +19,9 @@ name = "Compiler"
 
 [[lean_lib]]
 name = "Specialization"
+
+[[lean_lib]]
+name = "Bridge"
+
+[[lean_lib]]
+name = "LinearQFT"

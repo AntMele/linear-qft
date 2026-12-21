@@ -16,7 +16,7 @@ The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean
 | [IV.6](../LinearQFT/Paper/Correction.lean) | Joint one-round error with a reference, no independence assumption on recycled checks |
 | [I.1, Section V](../LinearQFT/Paper/Main.lean) | Unhalved diamond error and simultaneous asymptotic bounds |
 | [I.1, Appendix D](../LinearQFT/Bounds/Lower.lean) | Worst-branch linear lower bound for arbitrary adaptive implementations |
-| After I.1 and at the end of V | [Accuracy budget](../LinearQFT/Paper/Compilation.lean) and [application of Zhang et al.](../prove2me/Specialization.lean) in separate Lean projects |
+| After I.1 and at the end of V | [Translation to the compiler model](../prove2me/Bridge/Physical.lean) and [Clifford+T gate count and error](../prove2me/Bridge/Main.lean) |
 
 The section and lemma numbers refer to the source above. [`paper_statement`](../LinearQFT/Paper/Statement.lean) gives a single statement with the resource bounds and the error guarantee of Theorem I.1. It bounds every physical history of the original circuit from above, exhibits a history of positive probability on the zero input requiring at least $n/2$ quantum operations, and proves the same worst-case lower bound for any adaptive implementation at this accuracy.
 
@@ -448,20 +448,21 @@ The finite cost model is the random-access model used in the paper. It charges f
 
 ### Adaptive compilation
 
-The last paragraph of Section V uses [Zhang, Tan, Kothari, Gosset and Gidney, *Quantum circuit compilation with constant overhead*, Theorem 1 and Remark 5](https://prove2.me/theorems/94621996-4c34-4d52-873a-955d017a8c30). The extended theorem covers circuits with intermediate measurements and classical feedforward.
-
-**What Lean checks.** [`compilation_budget`](../LinearQFT/Paper/Compilation.lean) gives a linear budget $G=gn$ for the scheduled circuit $F$ and a fixed positive integer $d$ such that $1/(2G^d)\leq\varepsilon/2$. For any channel $H$ within $1/(2G^d)$ of $F$ on all input states with a reference, the triangle inequality gives
+[`clifford_t_qft`](../prove2me/Bridge/Main.lean) proves the Clifford+T claim at the end of Section V. For any fixed inverse-polynomial accuracy $\varepsilon$, the compiled channel $H$ uses $O(n)$ gates and satisfies
 
 $$
-\|(H\otimes I)(\rho)-(\mathcal F_n\otimes I)(\rho)\|_1
-\leq \frac{1}{2G^d}+\frac{\varepsilon}{2}\leq\varepsilon.
+\|H-\mathcal F_n\|_\diamond
+\leq \|H-F\|_\diamond+\|F-\mathcal F_n\|_\diamond
+\leq \frac{\varepsilon}{2}+\frac{\varepsilon}{2}=\varepsilon,
 $$
 
-In the [Prove2Me project](../prove2me/), [`compile_linear`](../prove2me/Specialization.lean) applies the accepted proof of Theorem 1 with $K=2$ and $c=d$. Given an adaptive circuit with at most $G$ gates, it gives an adaptive Clifford+T circuit with at most $C n$ gates on every measurement history and error at most $1/(2G^d)$. The theorem counts unitary gates and allows intermediate measurements. It gives no bound here on the compiled circuit's workspace or classical runtime.
+where $F$ is the [scheduled adaptive QFT](../LinearQFT/Uniform/Results.lean) and $\mathcal F_n$ is the exact QFT. [`compile_scheduled`](../prove2me/Bridge/Main.lean) bounds the first term, and [`scheduled_accuracy`](../LinearQFT/Uniform/Accuracy.lean) bounds the second.
 
-**How the models correspond.** The QFT proof describes the circuit by the instructions issued on each measurement history. Prove2Me uses a tree whose branches are the measurement outcomes. To obtain this tree, follow the controller until the next measurement and continue separately for each outcome. A random bit uses a Hadamard on a fresh zero qubit and a measurement. A reset uses a measurement and a conditional bit flip. Each instruction therefore requires at most one unitary gate. The budget $G$ counts every instruction.
+**Translating the circuit.** [`physical`](../prove2me/Bridge/Physical.lean) turns the [program](../LinearQFT/Circuit/Program.lean) for $F$ into an adaptive circuit tree. If the program uses at most $g$ operations and $r$ random bits, the tree uses at most $2(g+r)+n$ unitary gates on every measurement history. The [translation](../prove2me/Bridge/Program.lean) implements a random bit by a Hadamard and a measurement, resets measured wires for reuse and [returns the outputs](../prove2me/Bridge/Route.lean) to the input wires with at most $n$ swaps. On inputs with zero workspace, the two lists of Kraus operators agree up to reordering, including multiplicities. Hence the [data channels agree](../prove2me/Bridge/OutputIdentify.lean).
 
-Apply the compiler to all wires, including the original workspace. [`CloseOnStates.data`](../LinearQFT/Paper/Compilation.lean) proves that initializing this workspace and tracing it out afterwards cannot increase the error on the data. Both estimates use the full trace norm and allow arbitrary finite reference systems. The two Lean projects check the estimates separately. The translation from instruction histories to trees and the identification of their data channels have not been formalized across the two projects.
+**Applying the compiler.** Both $g$ and $r$ are linear in $n$ by [`scheduled_scaling`](../LinearQFT/Uniform/Results.lean). For a linear gate budget $G$ and a fixed positive integer $c$, [`compile_linear`](../prove2me/Specialization.lean) applies [Zhang et al., Theorem 1 and Remark 5](https://prove2.me/theorems/94621996-4c34-4d52-873a-955d017a8c30) with $K=2$. We choose $c$ so that the compilation error $1/(2G^c)$ is at most $\varepsilon/2$. [Initializing and discarding the original workspace](../prove2me/Bridge/Output.lean) cannot increase this error. The gate count includes $H$, $T$ and CNOT on all wires. This corollary gives no bound on the compiled circuit's measurement count, workspace or classical runtime.
+
+**Comparing the error definitions.** Prove2Me tests density operators with an arbitrary reference. Theorem I.1 takes the [supremum](../LinearQFT/Quantum/Diamond.lean) over all matrices of trace norm at most one. [`all_tests`](../prove2me/Bridge/AllTests.lean) proves that the first bound implies the second with the same constant. We add [one bit to the reference](../prove2me/Bridge/Flag.lean) to encode two vectors in a single pure state and use trace duality to recover the bound for arbitrary matrices.
 
 ### A self-contained construction for Appendix C
 

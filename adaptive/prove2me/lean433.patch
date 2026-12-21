@@ -1,0 +1,592 @@
+--- a/LinearQFT/Blocks/Layout.lean
++++ b/LinearQFT/Blocks/Layout.lean
+@@ -82,7 +82,7 @@
+ /-- The factor L−2 is truncated at zero in the natural numbers. -/
+ theorem error (s : Layout b n L) : Near s.approx (qft n) (truncError b L) := by
+   induction s with
+-  | last => simpa [truncError] using near_self (qft _)
++  | last => simpa [approx,truncError] using near_self (qft _)
+   | @more q L hb tail ih =>
+     rw [approx, exact_step b q]
+     have h := tail.dimensions
+--- a/LinearQFT/Circuit/Half.lean
++++ b/LinearQFT/Circuit/Half.lean
+@@ -14,8 +14,7 @@
+   have H := oneBit.apply_symm_apply b
+   change (oneBit.symm b).val.testBit 0 = b at H
+   rw [Nat.testBit_zero] at H
+-  have hu := ZMod.val_lt (oneBit.symm b)
+-  norm_num at hu
++  have hu : (oneBit.symm b).val < 2 := ZMod.val_lt (oneBit.symm b)
+   rw [Nat.mod_eq_of_lt hu] at H
+   generalize (oneBit.symm b).val = n at hu H ⊢
+   cases b <;> simp at H ⊢ <;> omega
+--- a/LinearQFT/Circuit/Inverse.lean
++++ b/LinearQFT/Circuit/Inverse.lean
+@@ -35,7 +35,7 @@
+ theorem restored_adjoint {V : Sq (A × B)} (hv : IsIso V)
+     (h : V * zeroIn A B = zeroIn A B * U) :
+     Vᴴ * zeroIn A B = zeroIn A B * Uᴴ := by
+-  have he : U * Uᴴ = 1 := Matrix.mul_eq_one_comm.mp (restored_iso hv h).gram
++  have he : U * Uᴴ = 1 := mul_eq_one_comm.mp (restored_iso hv h).gram
+   calc
+     _ = Vᴴ * (zeroIn A B * (U * Uᴴ)) := by rw [he, Matrix.mul_one]
+     _ = _ := by
+--- a/LinearQFT/Circuit/Measurements.lean
++++ b/LinearQFT/Circuit/Measurements.lean
+@@ -19,6 +19,7 @@
+     Program P (measureLeft V B) ((g+1)*width A) (width B + width A) 0 := by
+   refine ((read B h).view (Wiring.refl B) (Wiring.comm A B)).rename (Equiv.refl A) ?_
+   intro o
++  change A at o
+   ext i ⟨x,y⟩
+   change ((readLeft A B).K o * onLeft V B) i (x,y) =
+     ((readRight B A).K o * onRight B V) i (y,x)
+@@ -37,6 +38,7 @@
+     [DecidableEq B] : Program P (readLeft A B) (width A) (width B + width A) 0 := by
+   refine ((discard B A).view (Wiring.refl B) (Wiring.comm A B)).rename (Equiv.refl A) ?_
+   intro o
++  change A at o
+   ext i ⟨x,y⟩
+   change (readLeft A B).K o i (x,y) = (readRight B A).K o i (y,x)
+   simp [readLeft, readRight, and_comm]
+@@ -60,6 +62,7 @@
+   refine (hc.rename (Equiv.refl (Word p)) ?_).mono (by rw [width_word]; omega)
+     (by simp only [width_word,width_prod]; omega) le_rfl
+   intro o
++  change Word p at o
+   ext i ⟨x,y⟩
+   change ((readLeft (Word p) (Word p)).K o * onLeft (meterRows p) (Word p)) i (x,y) =
+     (((readRight (Word p) (Word p)).K o * onRight (Word p) (meterRows p)) *
+--- a/LinearQFT/Circuit/Readout.lean
++++ b/LinearQFT/Circuit/Readout.lean
+@@ -58,11 +58,11 @@
+       simp only [f, Matrix.mul_apply, conjTranspose_apply]
+
+ theorem gram (R : Readout P V g) : Vᴴ * V = 1 := by
+-  apply Matrix.mul_eq_one_comm.mp
++  apply mul_eq_one_comm.mp
+   ext s t
+   rw [R.overlap, Matrix.one_apply]
+   have hid (s : A) (i : Pos A) : R.gate s i * (R.gate s i)ᴴ = 1 :=
+-    Matrix.mul_eq_one_comm.mp (R.cost s i).iso.gram
++    mul_eq_one_comm.mp (R.cost s i).iso.gram
+   split_ifs with h
+   · subst t; simp [hid]
+   · obtain ⟨i,hi,he⟩ := R.firstDifference h
+--- a/LinearQFT/Circuit/Reversible.lean
++++ b/LinearQFT/Circuit/Reversible.lean
+@@ -108,7 +108,7 @@
+   have E : (move f)ᴴ = move r := by
+     have H := h.gate.iso.gram
+     rw [← Matrix.one_mul (move f)ᴴ, ← I, Matrix.mul_assoc,
+-      Matrix.mul_eq_one_comm.mp H, Matrix.mul_one]
++      mul_eq_one_comm.mp H, Matrix.mul_one]
+   exact h.gate.adjoint.congr E
+
+ theorem clean {F : A × B → A × B} (h : Reversible P F g a)
+--- a/LinearQFT/Circuit/Routing.lean
++++ b/LinearQFT/Circuit/Routing.lean
+@@ -87,7 +87,7 @@
+ theorem exchange_cost (p m : ℕ) :
+     Gates P (Factory.exchange p m) (m*(3*(p+p))) 0 :=
+   Gates.array _ (fun _ => by
+-    simpa only [width_prod, width_word] using
++    simpa only [width_prod, width_word] using!
+       routing_cost (P := P) (Wiring.comm (Word p) (Word p)))
+
+ end LinearQFT.Circuit
+--- a/LinearQFT/Classical/Binary.lean
++++ b/LinearQFT/Classical/Binary.lean
+@@ -67,6 +67,6 @@
+   · intro i hi
+     have hi' : i < m := by simpa [start] using hi
+     have hlt : limit m h p d D - m + i < limit m h p d D - m + m := by omega
+-    simp [write, start, patch, hlt, min_eq_left (hi'.le.trans hm)]
++    simp [write, start, patch, eval, cap_eq, size_eq, size, hlt, min_eq_left (hi'.le.trans hm)]
+
+ end LinearQFT.DecodeRAM
+--- a/LinearQFT/Classical/Memory.lean
++++ b/LinearQFT/Classical/Memory.lean
+@@ -12,6 +12,7 @@
+ open Decoder RAM Finset
+ open scoped symmDiff
+
++set_option backward.isDefEq.respectTransparency false in
+ inductive Bank
+   | col | row | rowLen | adjacent | adjLen
+   | guess | unsat | stack | depth
+@@ -20,11 +21,13 @@
+   | source | sourceRows
+ deriving DecidableEq, Fintype, Repr
+
++set_option backward.isDefEq.respectTransparency false in
+ inductive Var
+   | head | tail | votes | pass | edge | slot | sumIx | pivot
+   | msg | check | layer | shift | parity | bitPos | tmp | value | copy
+ deriving DecidableEq, Fintype, Repr
+
++set_option backward.isDefEq.respectTransparency false in
+ inductive Dim
+   | m | h | p | d | D | neighborhood | fuel | four
+ deriving DecidableEq, Fintype, Repr
+--- a/LinearQFT/Classical/Stack.lean
++++ b/LinearQFT/Classical/Stack.lean
+@@ -11,13 +11,13 @@
+     (h : HasList x (i :: t) (w - (i :: t).length)) (hf : (i :: t).length ≤ w) :
+     x (w - (i :: t).length) = i.val ∧ HasList x t (w - t.length) := by
+   constructor
+-  · simpa using h 0 (by simp)
++  · simpa using! h 0 (by simp)
+   intro k hk
+   have he : w - t.length + k = w - (i :: t).length + (k+1) := by
+     simp only [List.length_cons] at *
+     omega
+   rw [he]
+-  simpa using h (k+1) (by simpa)
++  simpa using! h (k+1) (by simpa)
+
+ theorem push_stack {w : ℕ} {u t : List (Fin m)} {x y : ℕ → ℕ}
+     (hx : HasList x t (w - t.length)) (hy : HasList y u)
+@@ -51,7 +51,7 @@
+   have hl' : t.length ≤ limit m h p d D := by omega
+   have hf' : t.length + (G.affected i).card ≤ limit m h p d D := by omega
+   have hnot : Var.head ≠ Var.slot := by decide
+-  simp only [pushAdjacent, exec, eval, cap_eq, size_eq, size, hi, hl,
++  simp only [pushAdjacent, exec, eval_sub, eval, cap_eq, size_eq, size, hi, hl,
+     Function.update_of_ne hnot, Function.update_self, Nat.zero_min,
+     min_eq_left hw, min_eq_left hl', ht.adjLen i, min_eq_left ha, min_eq_left hf',
+     write_here, write_other (b := Bank.depth) (b' := .adjLen) _ _ _ (by decide),
+--- a/LinearQFT/Classical/Stream.lean
++++ b/LinearQFT/Classical/Stream.lean
+@@ -73,7 +73,7 @@
+   have hrow := hb j
+   have hcnt := (card_le_card (inter_subset_right (s₁ := u) (s₂ := G.row j))).trans
+     (hrow.trans hd)
+-  simp only [hits, eval, size_eq, size, cap_eq, Nat.zero_min,
++  simp only [hits, eval_sub, eval, size_eq, size, cap_eq, Nat.zero_min,
+     Function.update_self, Function.update_of_ne (show Var.check ≠ Var.edge by decide), hj,
+     min_eq_left hh, ht.rowLen, min_eq_left (hrow.trans hd)]
+   rw [← min_eq_left hcnt]
+--- a/LinearQFT/Classical/Time.lean
++++ b/LinearQFT/Classical/Time.lean
+@@ -11,20 +11,23 @@
+
+ variable {h p d D : ℕ}
+
++theorem ops_sub (s : Shape Dim) (x y : Val) :
++    (x - y).ops s = x.ops s + y.ops s + 3 := rfl
++
+ def inner (d D : ℕ) := 901 + 58*D + 193*D*d + 46*D*d^2 + 18*D^2*d^2 + 184*d
+
+ theorem stream_ops (h p d D : ℕ) :
+     stream.ops (shape (4*h) h p d D) = 25 + 65*h + 103*p + inner d D*h*p := by
+   simp only [stream, initStream, advance, newSyndrome, writeBits, updateCarry, nextBit,
+     needed, exclusive, hits, binary, initStack, zeroGuess, pop, votes, flipBit, toggle,
+-    changeChecks, pushAdjacent, Cmd.tab, Cmd.ops, Expr.ops, size_eq, size, budget, inner]
++    changeChecks, pushAdjacent, Cmd.tab, Cmd.ops, ops_sub, Expr.ops, size_eq, size, budget, inner]
+   ring
+
+ theorem decoder_ops (h p d D : ℕ) :
+     decoder.ops (shape (4*h) h p d D) =
+       81 + 156*h + 273*p + (2*inner d D + 234)*h*p := by
+   simp only [decoder, Cmd.ops, stream_ops, subtractWords, borrowBit, measured, owed, difference,
+-    save, Cmd.tab, Expr.ops, size_eq, size]
++    save, Cmd.tab, ops_sub, Expr.ops, size_eq, size]
+   ring
+
+ theorem stream_le_decoder (h p d D : ℕ) :
+--- a/LinearQFT/Classical/Toggle.lean
++++ b/LinearQFT/Classical/Toggle.lean
+@@ -13,7 +13,7 @@
+     let b := (toggle k x).exec (shape m h p d D) l a
+     (∀ k', k' ≠ k → b k' = a k') ∧ HasMask (b k 0) (u ∆ {i}) := by
+   have hw : 1 ≤ limit m h p d D := by unfold limit; omega
+-  simp only [toggle, exec, eval, hx, Nat.zero_min, cap_eq, min_eq_left hw,
++  simp only [toggle, exec, eval_sub, eval, hx, Nat.zero_min, cap_eq, min_eq_left hw,
+     loadMask hu i hw]
+   constructor
+   · intro j hj; simp [write, hj]
+--- a/LinearQFT/Decoder/Carry.lean
++++ b/LinearQFT/Decoder/Carry.lean
+@@ -31,7 +31,7 @@
+   ext i
+   simp only [Resource.layer, mem_filter, mem_univ, true_and, transition, mem_symmDiff,
+     mem_plane, prev]
+-  cases bit (z i) k <;> cases previous (z i) k <;> simp
++  cases hb : bit (z i) k <;> cases hp : previous (z i) k <;> simp [hb, hp]
+
+ def oddMask (c : Fin h → ℕ) : Mask h := univ.filter fun j => c j % 2 = 1
+
+--- a/LinearQFT/Expanders/Encoding.lean
++++ b/LinearQFT/Expanders/Encoding.lean
+@@ -18,7 +18,7 @@
+
+ theorem weave_right {p : ℕ} (z : Point p) (j : Fin p) :
+     weave p z (odd j) = bit z.2 j.val := by
+-  simp only [weave,odd]
++  change (if (j.val*2+1)%2 = 0 then bit z.1 ((j.val*2+1)/2) else bit z.2 ((j.val*2+1)/2)) = _
+   rw [if_neg (by omega),show (j.val * 2 + 1)/2 = j.val by omega]
+
+ theorem weave_bijective (p : ℕ) : Function.Bijective (weave p) := by
+--- a/LinearQFT/Expanders/Raw.lean
++++ b/LinearQFT/Expanders/Raw.lean
+@@ -41,7 +41,8 @@
+     simp only [edge,Prod.mk.injEq] at he
+     obtain ⟨⟨rfl,rfl⟩,rfl,rfl⟩ := he
+     refine mem_image.mpr ⟨(z.2,i),?_,rfl⟩
+-    simp [Local.pairs,cluster,endpoint,hz]
++    refine mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _, ?_⟩, mem_univ _⟩
++    simpa [endpoint] using hz
+   · intro h
+     obtain ⟨⟨t,i⟩,hi,he⟩ := mem_image.mp h
+     obtain ⟨rfl,rfl⟩ := Prod.mk.inj he
+--- a/LinearQFT/External/BitMachine.lean
++++ b/LinearQFT/External/BitMachine.lean
+@@ -12,6 +12,7 @@
+
+ namespace LinearQFT.BitMachine
+
++set_option backward.isDefEq.respectTransparency false in
+ inductive Port
+   | index | size | vertex | edge | first | second | workA | workB
+ deriving DecidableEq, Fintype
+--- a/LinearQFT/Fourier/Character.lean
++++ b/LinearQFT/Fourier/Character.lean
+@@ -51,7 +51,7 @@
+   rw [turn, mul_add, phase_add]; rfl
+
+ theorem turn_small (x : ℝ) : ‖turn x - 1‖ ≤ 2 * π * |x| := by
+-  simpa only [abs_mul, abs_of_pos Real.pi_pos, abs_of_pos (by norm_num : (0:ℝ) < 2)]
++  simpa only [turn, abs_mul, abs_of_pos Real.pi_pos, abs_of_pos (by norm_num : (0:ℝ) < 2)]
+     using phase_small (2 * π * x)
+
+ variable {p : ℕ}
+--- a/LinearQFT/Fourier/Measurement.lean
++++ b/LinearQFT/Fourier/Measurement.lean
+@@ -78,11 +78,11 @@
+ theorem tp (p : ℕ) : (instrument p).TP := by
+   intro x
+   have h := congrArg (· ^ 2) (iqft_iso p x)
+-  dsimp only at h
+   rw [len_sq] at h
+   convert h using 1
+   apply sum_congr rfl
+   intro i _
++  change Word p at i
+   simp [len_sq, instrument, mulVec, dotProduct, adaptive_eq]
+
+ end Meter
+--- a/LinearQFT/Fourier/QFT.lean
++++ b/LinearQFT/Fourier/QFT.lean
+@@ -55,7 +55,7 @@
+   · simp [h, Ne.symm h]
+
+ theorem qft_cogram (p : ℕ) : qft p * (qft p)ᴴ = 1 :=
+-  Matrix.mul_eq_one_comm.mp (qft_gram p)
++  mul_eq_one_comm.mp (qft_gram p)
+
+ theorem qft_iso (p : ℕ) : IsIso (qft p) := isIso_gram _ (qft_gram _)
+ theorem iqft_iso (p : ℕ) : IsIso (qft p)ᴴ := by
+--- a/LinearQFT/Implementation/Injection.lean
++++ b/LinearQFT/Implementation/Injection.lean
+@@ -77,7 +77,7 @@
+ theorem coupling_branch (f g : A → Word p) (o : Pair p) :
+     (coupling f g (choi p)).K o = choi p o • diagonal (fun x => χ (f x * g x)) := by
+   ext y x
+-  rw [coupling_entry, smul_apply, diagonal_apply]
++  rw [coupling_entry, Matrix.smul_apply, diagonal_apply]
+   by_cases hh : y = x
+   · subst x
+     rcases o with ⟨r,s⟩
+--- a/LinearQFT/Implementation/Schedule.lean
++++ b/LinearQFT/Implementation/Schedule.lean
+@@ -80,6 +80,6 @@
+     (Process.TP.single (perm_iso _))
+   have J := (H.triangle s.finish_exact.diamond).triangle
+     (Process.DiamondLE.unitaries s.iso (qft_iso _) hu hδ)
+-  simpa only [add_zero] using J
++  simpa only [add_zero] using! J
+
+ end LinearQFT.Blocks.Layout
+--- a/LinearQFT/Implementation/Transfer.lean
++++ b/LinearQFT/Implementation/Transfer.lean
+@@ -76,7 +76,7 @@
+       (diagonal (fun z : Pair a => χ (z.1*z.2)) * appendKet (Word a) (plus a)) =
+       sc a • qft a := by
+   ext z x
+-  rw [Matrix.mul_apply, sum_eq_single (x,z+t), smul_apply, smul_eq_mul, qft_apply]
++  rw [Matrix.mul_apply, sum_eq_single (x,z+t), Matrix.smul_apply, smul_eq_mul, qft_apply]
+   · simp only [transfer_entry, diagonal_mul, appendKet, of_apply, plus, ite_true]
+     have hh : χ (-(t*x)) * χ (x*(z+t)) = χ (x*z) := by
+       rw [← χ_add]; congr 1; ring
+--- a/LinearQFT/Quantum/Branches.lean
++++ b/LinearQFT/Quantum/Branches.lean
+@@ -40,7 +40,7 @@
+ theorem Exact.coords (h : F.Exact U) (out : D ≃ B) (inp : C ≃ A) :
+     (F.coords out inp).Exact (U.submatrix out inp) := by
+   obtain ⟨c,hc,hw⟩ := h
+-  refine ⟨c, fun i => ?_, hw⟩
++  refine ⟨c, fun (i : F.Outcome) => ?_, hw⟩
+   change (F.K i).submatrix out inp = _
+   rw [hc]
+   rfl
+@@ -48,7 +48,7 @@
+ theorem Exact.withRef (h : F.Exact U) (R : Type) [DecidableEq R] :
+     (F.withRef R).Exact (onLeft U R) := by
+   obtain ⟨c,hc,hw⟩ := h
+-  refine ⟨c, fun i => ?_, hw⟩
++  refine ⟨c, fun (i : F.Outcome) => ?_, hw⟩
+   change onLeft (F.K i) R = _
+   rw [hc]
+   ext ⟨j,r⟩ ⟨k,s⟩
+--- a/LinearQFT/Quantum/Channel.lean
++++ b/LinearQFT/Quantum/Channel.lean
+@@ -58,7 +58,7 @@
+   congr 1
+   funext ⟨i,j⟩
+   change onLeft ((G i).K j * F.K i) R = onLeft ((G i).K j) R * onLeft (F.K i) R
+-  simpa only [one_mul] using Matrix.mul_kronecker_mul ((G i).K j) (F.K i)
++  simpa only [one_mul] using! Matrix.mul_kronecker_mul ((G i).K j) (F.K i)
+     (1 : Sq R) (1 : Sq R)
+
+ section
+--- a/LinearQFT/Quantum/Composition.lean
++++ b/LinearQFT/Quantum/Composition.lean
+@@ -25,7 +25,7 @@
+     apply len_eq_of_sq
+     simp [len_sq_fibers]
+   rw [he, he (fun i => x i.1)] at H
+-  simpa [slice, mulVec, dotProduct, Fintype.sum_prod_type] using H
++  simpa [slice, mulVec, dotProduct, Fintype.sum_prod_type] using! H
+
+ omit [Fintype A] in
+ @[simp] theorem slice_unit (X : Sq A) : slice (onLeft X Unit) () () = X := by
+@@ -45,6 +45,7 @@
+   ext i j
+   simp [slice, act, withRef, Matrix.sum_apply, Matrix.mul_apply,
+     Fintype.sum_prod_type, onLeft_apply, ite_mul, apply_ite (starRingEnd ℂ), mul_ite, conjTranspose_apply]
++  rfl
+
+ theorem ext_ref {F G : Process A B} (h : ∀ X, F.act X = G.act X)
+     [Fintype R] [DecidableEq R] (X : Sq (A × R)) :
+--- a/LinearQFT/Quantum/Mixing.lean
++++ b/LinearQFT/Quantum/Mixing.lean
+@@ -27,7 +27,7 @@
+
+ theorem avg_entry (P : Law I) (f : I → Sq A) (a b : A) :
+     average P f a b = ∑ i, (P.mass i : ℂ) * f i a b := by
+-  simp only [average, Matrix.sum_apply, smul_apply, smul_eq_mul]
++  simp only [average, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+
+ namespace Process
+
+@@ -49,7 +49,9 @@
+
+ theorem mix_act (P : Law I) (F : I → Process A B) (X : Sq A) :
+     (mix P F).act X = average P (fun i => (F i).act X) := by
+-  simp only [mix, act, Fintype.sum_sigma, scalar_evolve, weight_squared,
++  unfold mix act
++  rw [Fintype.sum_sigma]
++  simp only [scalar_evolve, weight_squared,
+     average, Finset.smul_sum]
+
+ theorem act_average (G : Process A B) (P : Law I) (f : I → Sq A) :
+@@ -61,7 +63,9 @@
+ theorem TP.mix (P : Law I) {F : I → Process A B} (h : ∀ i, (F i).TP) :
+     (Process.mix P F).TP := by
+   intro x
+-  simp only [Process.mix, Fintype.sum_sigma, smul_mulVec, len_smul, mul_pow, weight_squared,
++  unfold Process.mix
++  rw [Fintype.sum_sigma]
++  simp only [smul_mulVec, len_smul, mul_pow, weight_squared,
+     ← mul_sum, h _ x, ← sum_mul, P.total, one_mul]
+
+ end Process
+--- a/LinearQFT/Quantum/Wiring.lean
++++ b/LinearQFT/Quantum/Wiring.lean
+@@ -30,12 +30,13 @@
+   simp [afterLeft, act, Matrix.sum_apply, Matrix.mul_apply, Fintype.sum_prod_type,
+     tensor_entry, onRight_apply, conjTranspose_apply, mul_ite,
+     apply_ite (starRingEnd ℂ), mul_sum, sum_mul, mul_assoc, mul_comm]
++  rfl
+
+ theorem readRight_tensor (X : Sq A) (Y : Sq B) :
+     (readRight A B).act (tensor X Y) = Y.trace • X := by
+   ext i j
+   change (∑ s : B, (readRight A B).K s * tensor X Y * ((readRight A B).K s)ᴴ) i j = _
+-  rw [Matrix.sum_apply, smul_apply, smul_eq_mul, trace, sum_mul]
++  rw [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, trace, sum_mul]
+   apply sum_congr rfl
+   intro s _
+   rw [Matrix.mul_apply]
+--- a/LinearQFT/Resource/Basis.lean
++++ b/LinearQFT/Resource/Basis.lean
+@@ -87,7 +87,7 @@
+   · simp [h, Ne.symm h]
+
+ theorem kernel_cogram (p : ℕ) : kernel p * (kernel p)ᴴ = 1 :=
+-  Matrix.mul_eq_one_comm.mp (kernel_gram _)
++  mul_eq_one_comm.mp (kernel_gram _)
+
+ theorem frame_split (p : ℕ) : frame p = diagonal twist * kernel p := by
+   ext z l
+@@ -108,7 +108,7 @@
+     twist_gram, Matrix.one_mul, kernel_gram]
+
+ theorem frame_cogram (p : ℕ) : frame p * (frame p)ᴴ = 1 :=
+-  Matrix.mul_eq_one_comm.mp (frame_gram _)
++  mul_eq_one_comm.mp (frame_gram _)
+
+ def coeff (v : Ket (Pair p)) : Ket (Label p) := (frame p)ᴴ *ᵥ v
+
+--- a/LinearQFT/Resource/Batch.lean
++++ b/LinearQFT/Resource/Batch.lean
+@@ -40,7 +40,9 @@
+
+ theorem single_transition (p w : ℕ) (s : Side) (k : Fin p) :
+     (rawLaw p w).prob (fun l => transition (s.get l) k = true) ≤ alpha w := by
+-  simpa only [Law.prob, rawLaw] using transition_bound p w s k.isLt
++  refine le_trans (sum_le_sum ?_) (transition_bound p w s k.isLt)
++  intro l _
++  by_cases h : transition (s.get l) k = true <;> simp [h, rawLaw]
+
+ theorem transition_tail (m : ℕ) (s : Side) (k : Fin p)
+     (ht : alpha w < t) (h1 : t < 1) :
+--- a/LinearQFT/Resource/Transition.lean
++++ b/LinearQFT/Resource/Transition.lean
+@@ -56,6 +56,7 @@
+
+ namespace Resource
+
++set_option backward.isDefEq.respectTransparency false in
+ inductive Side | u | v deriving DecidableEq, Fintype
+
+ def Side.get (s : Side) (l : Label p) : Word p :=
+--- a/LinearQFT/Resource/Translation.lean
++++ b/LinearQFT/Resource/Translation.lean
+@@ -36,7 +36,6 @@
+     coeff (raw p w) (u,v) = invM p ^ 2 *
+       ∑ z : Pair p, residual p w z * χ (v*z.1 - u*z.2) := by
+   have he := congrArg (fun x => (kernel p)ᴴ *ᵥ x) (residual_expansion p w)
+-  dsimp only at he
+   rw [mulVec_mulVec, kernel_gram, one_mulVec] at he
+   rw [he, mulVec, dotProduct, mul_sum]
+   apply sum_congr rfl
+@@ -61,7 +60,6 @@
+     kernel p *ᵥ (fun l => (osc l h - 1) * coeff (raw p w) l) =
+       fun z => invM p * (residual p w (z+h) - residual p w z) := by
+   have he := congrArg₂ (· - ·) (translated w h) (residual_expansion p w)
+-  dsimp only at he
+   rw [← mulVec_sub] at he
+   simpa only [sub_mul, one_mul, Pi.sub_def, Pi.smul_def, smul_eq_mul, mul_sub] using he
+
+--- a/LinearQFT/Resource/Twirl.lean
++++ b/LinearQFT/Resource/Twirl.lean
+@@ -63,7 +63,7 @@
+         invM p * invM p * (osc z i * conj (osc z j)) * (coeff v i * conj (coeff v j)) := by
+     rw [map_mul]
+     ring
+-  simp only [Matrix.sum_apply, smul_apply, smul_eq_mul, pureState, vecMulVec_apply,
++  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, pureState, vecMulVec_apply,
+     Pi.star_apply, Complex.star_def, diag_vec, he, ← sum_mul, avg_relative_phase,
+     diagonal_apply]
+   by_cases h : i = j
+@@ -75,7 +75,7 @@
+     mixture w = frame p * diagonal (fun l => (w l : ℂ)) * (frame p)ᴴ := by
+   ext i j
+   rw [Matrix.mul_apply]
+-  simp only [mixture, Matrix.sum_apply, smul_apply, smul_eq_mul, pureState,
++  simp only [mixture, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, pureState,
+     vecMulVec_apply, mul_diagonal,
+     conjTranspose_apply, frame, of_apply, Pi.star_apply]
+   apply sum_congr rfl
+--- a/LinearQFT/Scaling/Length.lean
++++ b/LinearQFT/Scaling/Length.lean
+@@ -24,7 +24,7 @@
+
+ theorem bits_le (hk : 0 < k) (h : n < 2^k) : bits n ≤ k := by
+   by_cases hn : n = 0
+-  · simpa [bits, hn] using hk
++  · simpa [bits, hn] using (show 1 ≤ k by omega)
+   by_contra he
+   have hh : k ≤ Nat.log 2 n := by unfold bits at he; omega
+   exact h.not_ge ((Nat.pow_le_pow_right (by decide) hh).trans (Nat.pow_log_le_self _ hn))
+--- a/LinearQFT/Stream/Consumer.lean
++++ b/LinearQFT/Stream/Consumer.lean
+@@ -23,12 +23,13 @@
+ theorem supplied_tp (s : Slot p A) {v : Ket (Pair p)} (h : len v = 1) :
+     (s.supplied v).TP := by
+   intro x
+-  simp only [supplied, ← mulVec_mulVec, s.tp _, append_iso h x]
++  simpa only [supplied, ← mulVec_mulVec, append_iso h x] using! s.tp (appendKet A v *ᵥ x)
+
+ theorem supplied_act (s : Slot p A) (v : Ket (Pair p)) (X : Sq A) :
+     (s.supplied v).act X = s.use.act (tensor X (pureState v)) := by
+   rw [← append_act]
+   simp only [Process.act, supplied, conjTranspose_mul, Matrix.mul_assoc]
++  rfl
+
+ def ideal : List (Slot p A) → Process A A
+   | [] => Process.single 1
+--- a/LinearQFT/Stream/Lift.lean
++++ b/LinearQFT/Stream/Lift.lean
+@@ -55,8 +55,9 @@
+   refine (supplied_entry (s.right B) v i (x,a) (y,b)).trans ?_
+   change ∑ r : Pair p, onRight B (s.use.K i) (x,a) (y,b,r) * v r =
+     onRight B ((s.supplied v).K i) (x,a) (y,b)
+-  by_cases hh : x = y <;> simp only [onRight_apply, hh, supplied_entry, ite_true, ite_false,
++  by_cases hh : x = y <;> simp only [onRight_apply, hh, ite_true, ite_false,
+     zero_mul, Finset.sum_const_zero]
++  exact (supplied_entry s v i a b).symm
+
+ theorem supplied_left (s : Slot p A) (v : Ket (Pair p)) :
+     (s.left B).supplied v = (s.supplied v).withRef B := by
+--- a/LinearQFT/Tables/Neighbors.lean
++++ b/LinearQFT/Tables/Neighbors.lean
+@@ -48,7 +48,7 @@
+     have hk : k ≤ limit m h p d D := (show k < D from hkd).le.trans hd
+     have hlen : (load .rowLen 0 (.reg .check) - .reg .slot : Val).eval s b e =
+         (G.row j).card - k := by
+-      simp only [s,e,eval,Function.update_self,Function.update_of_ne (show Var.check ≠ Var.slot
++      simp only [s,e,eval_sub,eval,Function.update_self,Function.update_of_ne (show Var.check ≠ Var.slot
+         by decide),hj,cap_eq,Nat.zero_min,min_eq_left hh,hr.length j,min_eq_left hk,
+         min_eq_left ((hb j).trans hd)]
+     change I (k+1) (exec s e b (.branch _ _ _))
+--- a/LinearQFT/Tables/Ordered.lean
++++ b/LinearQFT/Tables/Ordered.lean
+@@ -18,9 +18,9 @@
+     simp only [mem_sort,List.mem_singleton]
+     rintro a ha _ rfl rfl
+     exact hi ha
+-  apply List.eq_of_perm_of_sorted _ (sort_sorted _ _)
++  apply List.Perm.eq_of_pairwise' (pairwise_sort _ _)
+   · apply List.pairwise_append.mpr
+-    exact ⟨sort_sorted _ _, List.pairwise_singleton _ _, by simpa using hh⟩
++    exact ⟨pairwise_sort _ _, List.pairwise_singleton _ _, by simpa using hh⟩
+   apply (List.perm_ext_iff_of_nodup (sort_nodup _ _) hn).mpr
+   intro a
+   simp [or_comm]
+--- a/LinearQFT/Tables/Time.lean
++++ b/LinearQFT/Tables/Time.lean
+@@ -14,7 +14,7 @@
+ theorem build_ops (h p d D : ℕ) :
+     build.ops (shape (4*h) h p d D) = 59 + 437*h + 764*h*d + 336*h*d*D := by
+   simp only [build,expand,writeCol,colAddress,checkAddress,offset4,populate,rows, near,gather,
+-    columnScan,rowScan, addRow, push, fresh,lengthAt,addLast,Cmd.tab,Cmd.ops, Expr.ops,size_eq,size]
++    columnScan,rowScan, addRow, push, fresh,lengthAt,addLast,Cmd.tab,Cmd.ops, ops_sub, Expr.ops,size_eq,size]
+   ring
+
+ def buildFactor (d D : ℕ) := (496 + 764*d + 336*d*D) * (64 * (bits (capFactor d D)+1))
+--- a/LinearQFT/Quantum/TraceNorm.lean
++++ b/LinearQFT/Quantum/TraceNorm.lean
+@@ -21,7 +21,8 @@
+   have hs : ∀ i, 0 ≤ s i := hr.eigenvalues_nonneg
+   have hu : U * Uᴴ = 1 := (Matrix.mem_unitaryGroup_iff.mp hr.1.eigenvectorUnitary.property)
+   have hv : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff'.mp hr.1.eigenvectorUnitary.property)
+-  have ha : Uᴴ * R * U = diagR s := hr.1.star_mul_self_mul_eq_diagonal
++  have ha : Uᴴ * R * U = diagR s := by
++    simpa only [Unitary.conjStarAlgAut_star_apply] using! hr.1.conjStarAlgAut_star_eigenvectorUnitary
+   have hb : (X*U)ᴴ * (X*U) = diagR s * diagR s := by
+     calc
+       _ = Uᴴ * (Xᴴ * X) * U := by simp only [conjTranspose_mul,Matrix.mul_assoc]

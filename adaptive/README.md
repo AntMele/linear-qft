@@ -28,12 +28,9 @@ Appendix C calls for a family of sparse graphs whose neighbors can be computed e
 
 ## Compilation in Section V
 
-We apply [Zhang et al., Theorem 1 and Remark 5](https://prove2.me/theorems/94621996-4c34-4d52-873a-955d017a8c30) to the adaptive circuit. The theorem allows the choice of each gate to depend on earlier measurement outcomes.
+[Theorem `clifford_t_qft`](prove2me/Bridge/Main.lean) proves that, for any fixed inverse-polynomial accuracy $\varepsilon$, the adaptive QFT can be implemented with $O(n)$ gates from $\{H,T,\mathrm{CNOT}\}$ and diamond-norm error at most $\varepsilon$.
 
-* [`compilation_budget`](LinearQFT/Paper/Compilation.lean) gives a linear gate budget $G=gn$ and a fixed exponent $d>0$ such that $1/(2G^d)\leq\varepsilon/2$. It also proves that an implementation within this distance of our circuit has error at most $\varepsilon$ on every input state, including inputs entangled with a reference.
-* [`compile_linear`](prove2me/Specialization.lean) applies the [Prove2Me proof](prove2me/) with these parameters. It gives an adaptive Clifford+T circuit with $O(n)$ gates and the required compilation error.
-
-The projects use different Lean versions and circuit models. We explain the [translation between them](docs/ProofMap.md#adaptive-compilation) in the proof map. This translation is the part of the compilation argument that remains outside Lean. Theorem I.1 is independent of it.
+We [translate the scheduled circuit](prove2me/Bridge/Physical.lean) into the model of [Zhang et al., Theorem 1 and Remark 5](https://prove2.me/theorems/94621996-4c34-4d52-873a-955d017a8c30) and apply their [compilation theorem](prove2me/Specialization.lean). The original circuit and the compilation each contribute at most $\varepsilon/2$ to the error. The gate bound holds for every sequence of measurement outcomes. It counts unitary gates and gives no bound on the compiled circuit's workspace or classical runtime.
 
 ## Verification
 
@@ -44,7 +41,7 @@ lake exe cache get
 ./scripts/check.sh
 ```
 
-The [Prove2Me check](prove2me/) runs separately with Lean v4.33.1. The adaptive manuscript is maintained separately.
+The [Clifford+T proof](prove2me/) checks the translation, compiler and final error together in Lean v4.33.1. The adaptive manuscript is maintained separately.
 
 ### How to check this without knowing Lean
 
