@@ -1,3 +1,4 @@
+import UnitaryQFT.Layer.Generate
 import UnitaryQFT.Correction.Generate
 import UnitaryQFT.Digits.Verified
 import UnitaryQFT.Select.Parameters
@@ -99,6 +100,19 @@ private def inverseChecks : IO Unit := do
     (phaseFlag ((true,true),true,3) == ((false,true),true) &&
      (phaseFlag ((true,false),true,3)).1.1 &&
      phaseFlag ((false,false),false,3) == ((false,false),false))
+
+private def fourierChecks : IO Unit := do
+  let cutsFourier : Calibration.Cuts := ⟨1,2,3⟩
+  let choices := (List.range 4).map fun i =>
+    Wired.Layer.which cutsFourier (i : LinearQFT.Word 2)
+  check "the Fourier selector assigns all four phases in order"
+    (choices == [((false,false),false),((false,true),false),
+      ((false,false),true),((false,true),true)])
+  let original := Wired.Layer.seed (s:=1) (w:=0) (a:=1) pairQft
+  check "exposing the seed workspace preserves every gate"
+    (Wired.compile original (Wired.Layer.seedOrder 1 0 1) == pairQft)
+  check "the final Fourier comparison rounds 95 over 126 down"
+    (Wired.Layer.cutoff 10 == 772)
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -390,3 +404,4 @@ def main : IO Unit := do
     (tab (Wired.Digits.address 1 2 a3) &&
       !tab (Wired.Digits.address 1 2 (p:=3) (true,0,(true,true),2)))
   inverseChecks
+  fourierChecks
