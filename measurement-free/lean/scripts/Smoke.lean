@@ -1,4 +1,4 @@
-import UnitaryQFT.Listing.Uniform
+import UnitaryQFT.Amplifier.Generate
 import UnitaryQFT.Listing.Read
 import UnitaryQFT.Classical.SelectSeed
 import UnitaryQFT.Classical.Repeated
@@ -97,3 +97,20 @@ def main : IO Unit := do
   check "encoding both output streams"
     (Binary.readStream _ out.streams.1 == some out.plain &&
      Binary.readStream _ out.streams.2 == some out.controlled)
+
+  -- Compare the linear division pass with direct integer division.
+  check "reciprocal bits, including the empty register" ([0,1,2,7,23,53,128,1024,8192].all
+    fun k =>
+      let a := Amplifier.thresholdBits k
+      let v := Amplifier.numer * 2^k / Amplifier.denom
+      a.size == k && (List.range k).all fun i => a[i]? == some (v.testBit i))
+  let z := fun _ : Fin 1 => false
+  let pos := Amplifier.reflectList 0 0 true
+  let neg := Amplifier.reflectList 0 0 false
+  check "both reflection signs on an empty workspace"
+    (Seed.eval pos z z == Exact.Coeff.one.scale pos.length &&
+     Seed.eval neg z z == Exact.Coeff.one.neg.scale neg.length)
+  let r := Amplifier.finish (P:=2) ⟨0,pairQft⟩
+  check "calibration and amplification on two data wires"
+    (r.workBits == 11 && r.gates.length > pairQft.length &&
+     Binary.readStream _ (Binary.write r.gates) == some r.gates)
