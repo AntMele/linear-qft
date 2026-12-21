@@ -82,6 +82,7 @@ theorem inspect_labels (G : Graph m h) (x : Batch p m) (c : Batch p h) (o : Wire
       readCoef (checkAfter G.interactions x c) o • productState (dataAfter G.interactions x c) := by
   simp only [inspect, ← mulVec_mulVec, network_labels, right_product, read_product, measured_all]
 
+/-- Lemma IV.3. Reading out the ideal checks leaves the labeled batch unchanged. -/
 theorem inspect_clean (G : Graph m h) (x : Batch p m) (o : Wires p h) :
     (inspect G p).K o *ᵥ pairKet (productState x) (clean p h) =
       readCoef (phaseLabels (G.sums (us x))) o • productState x := by

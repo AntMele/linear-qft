@@ -67,7 +67,7 @@ def main : IO Unit := do
     -- name index for the next file, just as when importing a module.
     checked := Environment.ofKernelEnv verified.toKernelEnv
     total := total + batch.size
-  for n in [`LinearQFT.optimal_approximate_qft, `LinearQFT.addressed_clifford_t_qft,
+  for n in [`LinearQFT.optimal_approximate_qft, `LinearQFT.compilation_budget,
             `LinearQFT.paper_statement] do
     unless (checked.toKernelEnv.find? n).isSome do
       throw <| IO.userError s!"Missing theorem: {n}"

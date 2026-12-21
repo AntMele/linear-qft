@@ -3,7 +3,7 @@ import LinearQFT.BitCode.Explicit
 
 /-!
 The same two finite programs serve every batch size, word width and
-requested accuracy. They give the uniform forms of Lemmas IV.1 and IV.3.
+requested accuracy. They give the uniform forms of Lemmas IV.1 and IV.4.
 -/
 
 namespace LinearQFT

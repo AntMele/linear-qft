@@ -6,10 +6,10 @@ We study how many elementary gates are needed to approximate the quantum Fourier
 
 | Paper | Circuit | Diamond-norm error | Materials |
 | --- | --- | --- | --- |
-| **arXiv** · *Approximate quantum Fourier transform with linear gate complexity* | Adaptive, with measurements and classical feedforward | Inverse polynomial in $n$ | [Lean proofs](adaptive/) · [Clifford+T proof (PDF)](adaptive/output/pdf/Adaptive-Clifford-T.pdf) |
+| **arXiv** · *Approximate quantum Fourier transform with linear gate complexity* | Adaptive, with measurements and classical feedforward | Inverse polynomial in $n$ | [Lean proofs](adaptive/) · [Compilation theorem on Prove2Me](https://prove2.me/theorems/94621996-4c34-4d52-873a-955d017a8c30) |
 | **Hexagon** · *A linear-size quantum Fourier transform at exponential accuracy* | Unitary, without intermediate measurements | $2^{-n}$ | [Paper](measurement-free/paper/measurement-free-qft.pdf) · [LaTeX source](measurement-free/paper/main.tex) · [Lean proofs (partial)](measurement-free/lean/) · [Numerical checks](measurement-free/checks/) |
 
-Both papers give linear gate counts at the stated accuracies. The [adaptive formalization](adaptive/) covers the main theorem of the arXiv paper. For the [unitary paper](measurement-free/), Lean verifies the ideal construction and the lower bounds. The finite-gate upper bounds remain conditional and the classical generation time is open in Lean. See the [proof map](measurement-free/lean/ProofMap.md) for the precise scope.
+Both papers give linear gate counts at the stated accuracies. The [adaptive formalization](adaptive/) covers the main theorem of the arXiv paper. The [Prove2Me project](adaptive/prove2me/) checks the constant-overhead theorem used at the end of Section V. For the [unitary paper](measurement-free/), Lean verifies the ideal construction and the lower bounds. The finite-gate upper bounds remain conditional and the classical generation time is open in Lean. See the [proof map](measurement-free/lean/ProofMap.md) for the precise scope.
 
 ## Reproducing the checks
 

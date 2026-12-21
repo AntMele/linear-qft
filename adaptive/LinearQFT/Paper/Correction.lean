@@ -1,7 +1,7 @@
 import LinearQFT.Paper.Factory
 import LinearQFT.Quantum.Density
 
-/-! Lemmas IV.4 and IV.5 with both quantum and classical costs, using the same tables as the modular decoder. -/
+/-! Lemmas IV.5 and IV.6 with both quantum and classical costs, using the same tables as the modular decoder. -/
 
 noncomputable section
 namespace LinearQFT

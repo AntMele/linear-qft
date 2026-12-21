@@ -1,7 +1,7 @@
 import LinearQFT.Factory.Correction
 
 /-!
-Lemma IV.4. The estimates are computed from the measurement record alone.
+Lemma IV.5. The estimates are computed from the measurement record alone.
 The same correction rule is applied on every branch, even on failure.
 -/
 

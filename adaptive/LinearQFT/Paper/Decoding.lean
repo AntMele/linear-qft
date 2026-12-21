@@ -2,7 +2,7 @@ import LinearQFT.Memory.Cost
 import LinearQFT.Classical.Batch
 
 /-!
-Lemma IV.3 and the bit-storage assertion of Appendix C. The table is built
+Lemma IV.4 and the bit-storage assertion of Appendix C. The table is built
 once. Both syndromes then use the same read-only grid and scratch rows.
 -/
 

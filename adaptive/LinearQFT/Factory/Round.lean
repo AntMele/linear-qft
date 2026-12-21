@@ -1,7 +1,7 @@
 import LinearQFT.Factory.Fresh
 
 /-!
-Lemma IV.5. The comparison state factors, while the actual input may have
+Lemma IV.6. The comparison state factors, while the actual input may have
 arbitrary correlations with a reference. The theorem is stated for any
 upper bound on the incoming trace error and any reference in the trace
 unit ball.

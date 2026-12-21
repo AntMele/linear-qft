@@ -33,6 +33,8 @@ run_cmd do
 #print axioms LinearQFT.Blocks.Layout.implementation_at_accuracy
 #print axioms LinearQFT.choi_preparation
 #print axioms LinearQFT.imperfect_states
+#print axioms LinearQFT.Factory.twoReads_clean
+#print axioms LinearQFT.Factory.twoReads_record
 #print axioms LinearQFT.recovery_from_modular_syndromes
 #print axioms LinearQFT.ideal_checks
 #print axioms LinearQFT.one_round
@@ -43,8 +45,8 @@ run_cmd do
 #print axioms LinearQFT.Physical.positive_branch
 #print axioms LinearQFT.adaptive_lower_bound
 #print axioms LinearQFT.replacement_statistics
-#print axioms LinearQFT.clifford_t_qft
-#print axioms LinearQFT.addressed_clifford_t_qft
+#print axioms LinearQFT.CloseOnStates.data
+#print axioms LinearQFT.compilation_budget
 #print axioms LinearQFT.Process.diamond_le
 #print axioms LinearQFT.NormCheck.standard
 #print axioms LinearQFT.operator_error_iff
@@ -58,9 +60,14 @@ example (p : ℝ[X]) (hd : 0 < p.degree) (hl : 0 ≤ p.leadingCoeff) :
     AdaptiveUpper ε ∧ AdaptiveLower ε :=
   optimal_approximate_qft p hd hl
 
-open LinearQFT Filter Polynomial in
+open LinearQFT LinearQFT.Control Filter Polynomial in
 example (p : ℝ[X]) (hd : 0 < p.degree) (hl : 0 ≤ p.leadingCoeff) :
-    ∃ G A : ℕ, ∀ᶠ n in atTop, ∃ H : Process (Word n) (Word n),
-      H.TP ∧ H.DiamondLE (fourierChannel n) (p.eval (n:ℝ))⁻¹ ∧
-      Hardware.Addressed H (G*n) (A*n) :=
-  addressed_clifford_t_qft p hd hl
+    ∃ (C : Controller) (g d a : ℕ), 0 < d ∧ ∀ᶠ n : ℕ in atTop,
+      let ε := (p.eval (n:ℝ))⁻¹
+      let δ := 1 / (2 * ((g*n : ℕ) : ℝ)^d)
+      1 ≤ g*n ∧ δ ≤ ε/2 ∧
+      ∃ F : Process (Word n) (Word n),
+        F.TP ∧ Implements C F (g*n) (a*bits n^2) ∧
+        F.DiamondLE (fourierChannel n) (ε/2) ∧
+        ∀ H, CloseOnStates H F δ → CloseOnStates H (fourierChannel n) ε :=
+  compilation_budget p hd hl

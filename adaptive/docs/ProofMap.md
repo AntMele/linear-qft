@@ -1,8 +1,8 @@
 # Proof map
 
-Target source SHA-256 `8f5606eb22ef01b947b5d8f5e87e34b81012da2ade29b66af284456766531cd8` (18 December 2026).
+Target source SHA-256 `247719d05041175620d9276ac8ae9e46602513ad51fb75beb581d97197b36dc9` (21 December 2026).
 
-The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean). It proves Theorem I.1 for each fixed polynomial of positive degree and positive leading coefficient. The proof includes both [the graph construction](../LinearQFT/Expanders/Family.lean) and [the bit programs](../LinearQFT/BitCode/Explicit.lean) required for the classical bounds. [`uniform_factory`](../LinearQFT/Paper/Factory.lean) uses one choice of graph and programs for all word widths, batch sizes and preparation accuracies. The separate [Clifford+T claim](../LinearQFT/Paper/CliffordT.lean) concerns the same scheduled quantum channel.
+The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean). It proves Theorem I.1 for each fixed polynomial of positive degree and positive leading coefficient. The proof includes both [the graph construction](../LinearQFT/Expanders/Family.lean) and [the bit programs](../LinearQFT/BitCode/Explicit.lean) required for the classical bounds. [`uniform_factory`](../LinearQFT/Paper/Factory.lean) uses one choice of graph and programs for all word widths, batch sizes and preparation accuracies. Section V then applies the [constant-overhead compilation theorem](#adaptive-compilation) to this circuit.
 
 | Manuscript | Obligation |
 |---|---|
@@ -10,14 +10,15 @@ The main entry point is [`optimal_approximate_qft`](../LinearQFT/Paper/Main.lean
 | [III.1, Appendix A](../LinearQFT/Paper/Implementation.lean) | All block widths, including a short last block. Operator error at most 2π max(L−2,0) / 2ᵇ. Both injection circuits |
 | [IV.1](../LinearQFT/Paper/Preparation.lean) | Joint preparation guarantee, recycling and total resources |
 | [IV.2, Appendix B](../LinearQFT/Paper/Raw.lean) | Twirl, transition probability 12π² / 4ʷ, independent-copy relative entropy tail |
-| [IV.3, Appendix C](../LinearQFT/Paper/Recovery.lean) | Sparse parity decoding, modular carries, bounded-degree graph construction and costs |
-| [IV.4](../LinearQFT/Paper/Correction.lean) | Nondestructive check arithmetic and simultaneous correction |
-| [IV.5](../LinearQFT/Paper/Correction.lean) | Joint one-round error with a reference, no independence assumption on recycled checks |
+| [IV.3](../LinearQFT/Factory/Correction.lean) | The ideal checks reveal the syndromes and leave the labeled batch unchanged |
+| [IV.4, Appendix C](../LinearQFT/Paper/Recovery.lean) | Sparse parity decoding, modular carries, bounded-degree graph construction and costs |
+| [IV.5](../LinearQFT/Paper/Correction.lean) | Simultaneous correction with ideal checks |
+| [IV.6](../LinearQFT/Paper/Correction.lean) | Joint one-round error with a reference, no independence assumption on recycled checks |
 | [I.1, Section V](../LinearQFT/Paper/Main.lean) | Unhalved diamond error and simultaneous asymptotic bounds |
 | [I.1, Appendix D](../LinearQFT/Bounds/Lower.lean) | Worst-branch linear lower bound for arbitrary adaptive implementations |
-| After I.1 and at the end of V | [Adaptive Clifford+T compilation](../LinearQFT/Paper/CliffordT.lean) and [physical gate addresses](../LinearQFT/Paper/Hardware.lean) |
+| After I.1 and at the end of V | [Accuracy budget](../LinearQFT/Paper/Compilation.lean) and [application of Zhang et al.](../prove2me/Specialization.lean) in separate Lean projects |
 
-The section and lemma numbers refer to the source above. [`paper_statement`](../LinearQFT/Paper/Statement.lean) gives a single statement with the resource bounds, the error guarantee and the separate compilation result. It bounds every physical history of the original circuit from above, exhibits a history of positive probability on the zero input requiring at least $n/2$ quantum operations, and proves the same worst-case lower bound for any adaptive implementation at this accuracy.
+The section and lemma numbers refer to the source above. [`paper_statement`](../LinearQFT/Paper/Statement.lean) gives a single statement with the resource bounds and the error guarantee of Theorem I.1. It bounds every physical history of the original circuit from above, exhibits a history of positive probability on the zero input requiring at least $n/2$ quantum operations, and proves the same worst-case lower bound for any adaptive implementation at this accuracy.
 
 ## Checked declarations
 
@@ -111,7 +112,7 @@ The [probability bound](../LinearQFT/Bounds/Probability.lean) gives the projecti
   single-layer and whole-batch bounds. Independence is used across copies only.
   No external probability inequality is assumed.
 
-### Appendix C and recovery in Lemma IV.3
+### Appendix C and recovery in Lemma IV.4
 
 * [`Graph.incidence`](../LinearQFT/Decoder/Graph.lean) and
   [`Graph.progress`](../LinearQFT/Decoder/Progress.lean) prove the
@@ -131,16 +132,15 @@ The [probability bound](../LinearQFT/Bounds/Probability.lean) gives the projecti
   Equality at the threshold τm is included. [`four_expands`](../LinearQFT/Decoder/Padding.lean)
   proves the reduction to exactly m/4 rows, including disjoint copies and padding.
 
-**Choice of graph.** [`Decoder.Family`](../LinearQFT/Decoder/Family.lean) specifies the graphs before padding. The manuscript appeals to [Golowich, Theorem 2, Remark 10 and Claim 15](https://arxiv.org/abs/2306.07551v2)
-with [O'Donnell and Pratt, Theorem 42, part 1](https://doi.org/10.4230/LIPIcs.CCC.2022.18).
-We prove the required properties directly with [a different base graph](#a-self-contained-construction-for-appendix-c). The four-copy construction, the threshold μ/(4(d+1)) and the bound on the first admissible size above a given target hold for any family meeting the specification.
+**Choice of graph.** [`Decoder.Family`](../LinearQFT/Decoder/Family.lean) specifies the graphs before padding. In Appendix C the manuscript uses [Cohen, Roth and Ta-Shma, Theorem 5.2](https://eccc.weizmann.ac.il/report/2023/090/).
+We prove the required properties directly with [a different construction](#a-self-contained-construction-for-appendix-c). The four-copy construction, the threshold μ/(4(d+1)) and the bound on the first admissible size above a given target hold for any family meeting the specification.
 
-### Figures 3–5 and Lemmas IV.4 and IV.5
+### Figures 3–5 and Lemmas IV.3, IV.5 and IV.6
 
 * [The additions](../LinearQFT/Factory/Edges.lean) and
   [their two-register invariant](../LinearQFT/Factory/Interaction.lean)
   keep the data labels unchanged and transfer a sum to the check.
-  [The two passes](../LinearQFT/Factory/Network.lean) use disjoint sets of
+  [The two passes](../LinearQFT/Factory/Correction.lean) use disjoint sets of
   checks. The sign of the second sum follows from exchanging the registers.
 * [Readout](../LinearQFT/Factory/Readout.lean) proves that each measurement
   with nonzero amplitude reports the required difference.
@@ -412,7 +412,7 @@ At job index `k` the remaining width is `n − b⌊k/2⌋`. A bit of the index s
 * [The graph program](../LinearQFT/Control/Graph.lean) retains only two finite transition tables and six integers from the graph construction. [The controller header](../LinearQFT/Control/Header.lean) computes all five parameter words and calls this program from the sole input `n`. The two divisions are proved correct by reduction to repeated subtraction.
 * [The word bound](../LinearQFT/Control/Size.lean) accounts for subexpressions, counters, indices, the decoder cap and the packed feedback words. [`Control.generate`](../LinearQFT/Control/Controller.lean) gives one controller for all sufficiently large widths, with linear word count after preprocessing, logarithmic word width and total bit time at most `c n bits(n)` including preprocessing.
 * [`Script.causal`](../LinearQFT/Control/Causality.lean) proves that the first difference between two possible tapes is the answer to the same read or toss. [`no_extra_branches`](../LinearQFT/Control/Complete.lean) proves equality of the controller records and the physical circuit histories. Every sequence of replies determines a unique history, including a sequence whose probability is zero.
-* [`controller_schedule`](../LinearQFT/Paper/Main.lean) retains the scheduled channel and the chosen graph, so that [`paper_statement`](../LinearQFT/Paper/Statement.lean) can apply the compiler to that channel and bound both errors by $\varepsilon/2$ each.
+* [`controller_schedule`](../LinearQFT/Paper/Main.lean) gives the scheduled channel and the chosen graph. [`paper_statement`](../LinearQFT/Paper/Statement.lean) bounds the diamond error of this channel by $\varepsilon/2$.
 * [`optimal_regime` and `optimal_approximate_qft`](../LinearQFT/Paper/Main.lean) combine these statements. The quantifiers choose a finite controller and constants before the universal quantifier over all sufficiently large input widths. The hypothesis covers every fixed reciprocal of a positive-degree real polynomial with positive leading coefficient. More generally, the error may vary subject to an eventual inverse-polynomial lower bound and `0 < ε < 1`.
 
 The finite cost model is the random-access model used in the paper. It charges for arithmetic on the full word width.
@@ -436,8 +436,9 @@ The finite cost model is the random-access model used in the paper. It charges f
 ### Individual lemmas and consequences
 
 * [`imperfect_states`](../LinearQFT/Paper/Raw.lean) combines the physical circuit, the randomized ensemble, both transition bounds and the relative-entropy tail of Lemma IV.2. The elementary cost bound is $103wp$, including the two input registers.
-* [`recovery_from_modular_syndromes`](../LinearQFT/Paper/Recovery.lean) states Lemma IV.3 with a binary matrix $H$ and a single program for all $p$. [`Graph.multiply`](../LinearQFT/Paper/Matrix.lean) proves that multiplication by $H$ over $\mathbb Z/2^p\mathbb Z$ agrees with summing the labels in each stored row. The time bound precedes any sparsity condition.
-* [`ideal_checks` and `one_round`](../LinearQFT/Paper/Correction.lean) combine Lemmas IV.4 and IV.5 with their gate and decoding costs. Both use the graph programs supplied by [`BitCode.construction`](../LinearQFT/BitCode/Explicit.lean). The second inequality holds with an arbitrary finite reference system and an arbitrary joint input matrix, so it includes correlated inputs.
+* [`inspect_clean` and `inspect_support`](../LinearQFT/Factory/Readout.lean) prove the readout identity in Lemma IV.3 for one set of checks. [`twoReads_clean` and `twoReads_record`](../LinearQFT/Factory/Correction.lean) give the unchanged batch and both syndromes after the two passes.
+* [`recovery_from_modular_syndromes`](../LinearQFT/Paper/Recovery.lean) states Lemma IV.4 with a binary matrix $H$ and a single program for all $p$. [`Graph.multiply`](../LinearQFT/Paper/Matrix.lean) proves that multiplication by $H$ over $\mathbb Z/2^p\mathbb Z$ agrees with summing the labels in each stored row. The time bound precedes any sparsity condition.
+* [`ideal_checks` and `one_round`](../LinearQFT/Paper/Correction.lean) combine Lemmas IV.5 and IV.6 with their gate and decoding costs. Both use the graph programs supplied by [`BitCode.construction`](../LinearQFT/BitCode/Explicit.lean). The second inequality holds with an arbitrary finite reference system and an arbitrary joint input matrix, so it includes correlated inputs.
 
 * [`Blocks.Layout.implementation`](../LinearQFT/Paper/Implementation.lean) isolates Lemma III.1. The input includes the resource registers. For b ≤ n, the consumer uses at most 903n elementary operations and 6b extra qubits. Its action with the ideal resources has diamond distance zero from the block approximation. The bound includes the final permutation.
 * [`choi_preparation`](../LinearQFT/Paper/Preparation.lean) gives Lemma IV.1 for arbitrary positive Q and p, including joint error, the logarithmic batch bound, the initial checks, unused copies and the classical work for constructing and using the checks.
@@ -447,11 +448,20 @@ The finite cost model is the random-access model used in the paper. It charges f
 
 ### Adaptive compilation
 
-[The proof in mathematical notation](../output/pdf/Adaptive-Clifford-T.pdf) starts from Section V. [The source notes](clifford-t/) explain the equivalent estimates used in Lean and in the PDF.
+The last paragraph of Section V uses [Zhang, Tan, Kothari, Gosset and Gidney, *Quantum circuit compilation with constant overhead*, Theorem 1 and Remark 5](https://prove2.me/theorems/94621996-4c34-4d52-873a-955d017a8c30). The extended theorem covers circuits with intermediate measurements and classical feedforward.
 
-The introduction cites [Zhang et al., §2 and §4](https://arxiv.org/pdf/2609.39092). We treat adaptive choices explicitly. [`Discrete`](../LinearQFT/Compiler/Basis.lean) counts H, T and CNOT. [`Runtime`](../LinearQFT/Compiler/Runtime.lean) additionally charges initialization, readout and fair coins and keeps a separate cost for each complete history. [`Valid.bind`](../LinearQFT/Compiler/Bind.lean) composes the bound on the failed mass and the exponential moment separately for each ideal outcome. [`Rotations.program`](../LinearQFT/Compiler/Reduction.lean) reduces compilation of the adaptive circuit to implementing dyadic rotations, including the rotations chosen during a [causal readout](../LinearQFT/Compiler/Scanner.lean). The initial phase states and the stopping rule are accounted for below.
+**What Lean checks.** [`compilation_budget`](../LinearQFT/Paper/Compilation.lean) gives a linear budget $G=gn$ for the scheduled circuit $F$ and a fixed positive integer $d$ such that $1/(2G^d)\leq\varepsilon/2$. For any channel $H$ within $1/(2G^d)$ of $F$ on all input states with a reference, the triangle inequality gives
 
-[`Phases.step`](../LinearQFT/Compiler/Step.lean) checks both outcomes of [injection](../LinearQFT/Compiler/Inject.lean) and the [refill circuit](../LinearQFT/Compiler/Refill.lean), using a catalytic qubit and one spare per angle. The recursion acts on the complement of the active pair. [`all_rotations`](../LinearQFT/Compiler/Dyadic.lean) proves that a pool with P·2ᵘ slots suffices for all dyadic rotations of precision P, even when the choice is made online. Each rotation increases the exponent in the moment bound by at most k whenever P ≤ k·u.
+$$
+\|(H\otimes I)(\rho)-(\mathcal F_n\otimes I)(\rho)\|_1
+\leq \frac{1}{2G^d}+\frac{\varepsilon}{2}\leq\varepsilon.
+$$
+
+In the [Prove2Me project](../prove2me/), [`compile_linear`](../prove2me/Specialization.lean) applies the accepted proof of Theorem 1 with $K=2$ and $c=d$. Given an adaptive circuit with at most $G$ gates, it gives an adaptive Clifford+T circuit with at most $C n$ gates on every measurement history and error at most $1/(2G^d)$. The theorem counts unitary gates and allows intermediate measurements. It gives no bound here on the compiled circuit's workspace or classical runtime.
+
+**How the models correspond.** The QFT proof describes the circuit by the instructions issued on each measurement history. Prove2Me uses a tree whose branches are the measurement outcomes. To obtain this tree, follow the controller until the next measurement and continue separately for each outcome. A random bit uses a Hadamard on a fresh zero qubit and a measurement. A reset uses a measurement and a conditional bit flip. Each instruction therefore requires at most one unitary gate. The budget $G$ counts every instruction.
+
+Apply the compiler to all wires, including the original workspace. [`CloseOnStates.data`](../LinearQFT/Paper/Compilation.lean) proves that initializing this workspace and tracing it out afterwards cannot increase the error on the data. Both estimates use the full trace norm and allow arbitrary finite reference systems. The two Lean projects check the estimates separately. The translation from instruction histories to trees and the identification of their data channels have not been formalized across the two projects.
 
 ### A self-contained construction for Appendix C
 
@@ -462,16 +472,6 @@ The proof of [`Seed.family`](../LinearQFT/Expanders/Family.lean) gives an altern
 * [`total_load`](../LinearQFT/Expanders/Light.lean) bounds the number of incidences at endpoints where the local expansion guarantee might fail. At least 30 out of the 32 incidences per column qualify on average. Each such incidence contributes at least 30 checks on average. Thus [`reach_lower`](../LinearQFT/Expanders/Raw.lean) gives at least 900s distinct checks for a small set of s columns. With degree 1024, the required bound is 896s. The size ratio is exactly 4. The proof makes no claim that these constants are practical.
 * [`quantum_unconditional` and `recovery_unconditional`](../LinearQFT/Paper/Quantum.lean) use only the graph properties. These statements separate the quantum bounds and correctness of the modular decoder from the cost of computing the graph. [`Seed.entry`](../LinearQFT/Expanders/Sorted.lean) identifies the sorted neighbor queried by the classical controller.
 
-### Compiling with imperfect phase states
-
-[`Valid.compile`](../LinearQFT/Compiler/Diamond.lean) bounds the diamond error of the adaptive circuit, including every exhausted run and the error in the initial phase states. For each ideal measurement history we subtract the same successful Kraus contribution from both channels. The two residual maps have equal trace on every input, which gives the error bound with arbitrary references.
-
-[`prepare_cat`](../LinearQFT/Compiler/SingleState.lean) constructs one phase state from H, T and CNOT with resets and measurements. A [comparison circuit](../LinearQFT/Compiler/Table.lean) realizes the rounded real and imaginary parts as signed averages. [Normalizing](../LinearQFT/Compiler/Normalize.lean) the heralded state costs at most a factor four in vector error. The success probability is at least 1/16. [Stopping after 16w attempts](../LinearQFT/Compiler/Tail.lean) gives diamond error at most $18/2^w$ for at most $100000(w+1)^2$ operations when $w\ge 3$. The latter constant is a convenient upper bound.
-
-[`Phases.prepare`](../LinearQFT/Compiler/Initialize.lean) composes the individual approximations with a reference, so it remains valid on entangled inputs. With $P$ phase bits, chunks of $u$ bits, $N=P2^u$ angle slots and $w$ bits in the signed averages, [`compile`](../LinearQFT/Compiler/Compile.lean) bounds the additional diamond error by $(36N+2)/2^w$. If there are at most $g$ elementary operations and $k$ chunks per angle, we allow $16(kg+w)$ calls to injection and refill in total.
-
-[`table_size`](../LinearQFT/Compiler/Budget.lean) takes $u$ to be half the bit length of $n$, rounded down. Then $N$ times the squared bit length is eventually at most $n$ whenever $P$ is logarithmic. [`linear`](../LinearQFT/Compiler/Linear.lean) derives a linear worst-case gate count at inverse-polynomial accuracy. [`compile_schedule`](../LinearQFT/Paper/CliffordT.lean) applies this bound to the exact scheduled channel used in Section V, with half the error budget for its approximation of the QFT and half for compilation. [`clifford_t_qft`](../LinearQFT/Paper/CliffordT.lean) quantifies over all positive-degree polynomials with nonnegative leading coefficient and all sufficiently large input widths.
-
 ### Computing the graph
 
 Both programs use the [same bit machine](../LinearQFT/External/BitMachine.lean) as the classical cost theorem. [Composition and iteration](../LinearQFT/BitCode/Compose.lean) redirect transitions of a finite control. Each transition reads or writes a single bit, and [the simulation](../LinearQFT/BitCode/Machine.lean) preserves the step count.
@@ -481,9 +481,3 @@ For the graph of index $p$, put $a=96r$, where $r$ is fixed by the choice of see
 For a neighbor query, the [first ten port bits and the low $a$ column bits](../LinearQFT/BitCode/Read.lean) select a short walk and a local check. The walk acts on the two coordinates by [two affine forms](../LinearQFT/BitCode/Affine.lean). Each form $u x+v y+c$ needs only [a carry between zero and $u+v+c$](../LinearQFT/BitCode/Carry.lean), so the carries fit in the fixed control. The [machine](../LinearQFT/BitCode/PairStream.lean) reads and writes one pair of bits at a time. [The resulting integer](../LinearQFT/BitCode/Row.lean) is the address of the requested check, including the case of zero. [`asked`](../LinearQFT/BitCode/Explicit.lean) proves that this is precisely the requested entry in increasing order.
 
 For $h$ columns, both machines halt within $64\,\mathrm{bits}(h+2)^2$ transitions. The time bound counts one transition per bit operation. The fixed table may be very large. Only its existence is needed to choose a single finite controller before the input width is known.
-
-### Physical Clifford+T compilation
-
-[`addressed_clifford_t_qft`](../LinearQFT/Paper/Hardware.lean) strengthens the compilation theorem to the [addressed instruction model](../LinearQFT/Assembly/Exec.lean). [The allowed instructions](../LinearQFT/Hardware/Alphabet.lean) are H, the rotation with numerator 1 and denominator 8, CNOT, reset and computational readout. [Generating a random word](../LinearQFT/Hardware/Sample.lean) takes exactly three instructions per bit. In particular, there are no external random bits in this version.
-
-A measurement can change which qubits are live. [`places`](../LinearQFT/Hardware/Place.lean) tracks the available wires on each history and [`Paths.close`](../LinearQFT/Hardware/Close.lean) combines the resulting continuations into a single adaptive computation. [The final transfer](../LinearQFT/Hardware/Return.lean) uses two swaps per data qubit, via a fresh register. Each swap takes [three CNOTs](../LinearQFT/Hardware/Swap.lean) and we charge one reset and one readout for each transfer. [`addressed`](../LinearQFT/Hardware/Addressed.lean) therefore turns a budget of $g$ into $g+10n$ instructions using at most $g+2n$ auxiliary wires. The channel is unchanged, every answer stream selects a unique trace and the output is on the original data wires.

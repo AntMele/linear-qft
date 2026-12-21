@@ -30,7 +30,7 @@ variable {h p : ℕ}
 def dec (C : Code h) (s : Fin h → Word p) : Fin (4*h) → Word p :=
   C.graph.decode C.d C.D s
 
-/-- Recovery holds at the inclusive threshold of Lemma IV.3. -/
+/-- Recovery holds at the inclusive threshold of Lemma IV.4. -/
 theorem recover (C : Code h) {z : Fin (4*h) → Word p}
     (hs : ∀ k : Fin p, ((layer z k).card : ℝ) ≤ C.τ * (4*h : ℕ)) :
     C.dec (C.graph.sums z) = z := by

@@ -1,6 +1,6 @@
 import LinearQFT.Paper.Matrix
 
-/-! Lemma IV.3 in matrix notation. The same binary matrix works at every precision, with a bound on decoding time for every input. -/
+/-! Lemma IV.4 in matrix notation. The same binary matrix works at every precision, with a bound on decoding time for every input. -/
 
 noncomputable section
 namespace LinearQFT
