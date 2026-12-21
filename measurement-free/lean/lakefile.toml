@@ -1,0 +1,10 @@
+name = "unitaryQFT"
+version = "0.1.0"
+defaultTargets = ["UnitaryQFT"]
+
+[[require]]
+name = "linearQFT"
+path = "../../adaptive"
+
+[[lean_lib]]
+name = "UnitaryQFT"

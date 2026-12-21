@@ -2,9 +2,9 @@
 
 **Antonio Anna Mele, Jens Eisert and Lennart Bittel**
 
-This folder contains the **measurement-free Hexagon paper** and its numerical checks. The [Lean formalization](../adaptive/) covers the adaptive arXiv paper only.
+This folder contains the **measurement-free Hexagon paper**, a partial Lean 4 formalization and numerical checks.
 
-[Read the paper (PDF)](paper/measurement-free-qft.pdf) · [LaTeX source](paper/main.tex) · [Numerical checks](checks/README.md)
+[Read the paper (PDF)](paper/measurement-free-qft.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](lean/) · [Numerical checks](checks/README.md)
 
 We show that the quantum Fourier transform on $n$ qubits can be implemented with **$\Theta(n)$ gates and no measurements** at diamond norm error $2^{-n}$. The circuit uses only Hadamard, $T$ and CNOT gates. The same bounds hold for the controlled QFT.
 
@@ -25,6 +25,10 @@ Here $\widetilde O$ suppresses polylogarithmic factors. A CNOT may act on any pa
 We reduce the QFT to shorter transforms on overlapping pairs of blocks. Within each short transform, we arrange the couplings in two layers and implement the phases in each layer together. Averaging coherently over shifts of the input and output reduces the effect of reordering the couplings to a single scalar that we can correct.
 
 Section I.A gives an overview of the proof, and Section I.B compares the two constructions. Section III reduces the QFT to shorter transforms, Section IV implements them and Section V derives the error and resource bounds. The constants in the unitary construction are very large. At inverse-polynomial error, the earlier adaptive circuit is simpler and more practical.
+
+## Lean verification
+
+Lean proves the diamond-norm guarantee for the ideal construction and a lower bound of $n$ gates for both transforms over Hadamard, $T$ and CNOT. The finite-gate upper bounds assume a linear-cost implementation of the corrected average. Establishing this premise and verifying the classical generation time are still open. See the [proof map](lean/ProofMap.md) and [build instructions](lean/).
 
 ## Reproducing the paper and checks
 
