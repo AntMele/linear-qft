@@ -2,7 +2,13 @@
 
 [Verification status](README.md) · [Manuscript](../paper/measurement-free-qft.pdf) · [Audit](scripts/Audit.lean)
 
-All names below are in the `UnitaryQFT` namespace. The files follow the mathematical construction. Start with the statements in [Paper/Accuracy.lean](UnitaryQFT/Paper/Accuracy.lean).
+All names below are in the `UnitaryQFT` namespace.
+
+| Result | Lean statement |
+| --- | --- |
+| Verified gate and space bounds for the QFT and controlled QFT | [`FiniteWidth.space_upper` and `space_exponential`](UnitaryQFT/Synthesis/Space.lean) |
+| Linear gate bound under two circuit assumptions | [`circuit_bounds_of_passes`](UnitaryQFT/Synthesis/Compressed.lean) |
+| Diamond-norm error for the ideal channel | [`Dyadic.ideal_arbitrary`](UnitaryQFT/Paper/Accuracy.lean) |
 
 ## 1. Accuracy with ideal operations
 

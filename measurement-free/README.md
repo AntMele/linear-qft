@@ -4,11 +4,11 @@
 
 This folder contains the **measurement-free Hexagon paper**, a partial Lean 4 formalization and numerical checks.
 
-[Read the paper (PDF)](paper/measurement-free-qft.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](lean/) · [Numerical checks](checks/README.md)
+[Paper (PDF)](paper/measurement-free-qft.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](lean/) · [Proof map](lean/ProofMap.md) · [Numerical checks](checks/)
 
 We show that the quantum Fourier transform on $n$ qubits can be implemented with **$\Theta(n)$ gates and no measurements** at diamond norm error $2^{-n}$. The circuit uses only Hadamard, $T$ and CNOT gates. The same bounds hold for the controlled QFT.
 
-## Resource bounds
+## Resource bounds in the paper
 
 We count the classical bit operations needed to generate the entire gate list, including the wire indices.
 
@@ -28,7 +28,9 @@ Section I.A gives an overview of the proof, and Section I.B compares the two con
 
 ## Lean verification
 
-Lean proves the error and auxiliary-qubit bounds for both transforms with a larger gate count. At error $2^{-n}$ the verified circuits use $O(n^2)$ gates and $O(n)$ auxiliary qubits. Lean also proves a lower bound of $n$ gates over Hadamard, $T$ and CNOT. The linear gate upper bound still assumes linear-size implementations of the binary decoder and the product phase. The classical generation time remains unverified. See the [proof map](lean/ProofMap.md) and [build instructions](lean/).
+At error $2^{-n}$, Lean verifies [circuits for both transforms](lean/UnitaryQFT/Synthesis/Space.lean) using $O(n^2)$ gates and $O(n)$ auxiliary qubits. Lean also proves a lower bound of $n$ gates over Hadamard, $T$ and CNOT.
+
+The [linear gate upper bound](lean/UnitaryQFT/Synthesis/Compressed.lean) still assumes linear-size implementations of the binary decoder and the product phase. The classical generation time remains unverified. See the [proof map](lean/ProofMap.md) and [build instructions](lean/#reproducing-the-checks).
 
 ## Reproducing the paper and checks
 

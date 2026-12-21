@@ -1,6 +1,6 @@
 # Unitary QFT · Lean 4 proofs
 
-[Paper](../paper/measurement-free-qft.pdf) · [LaTeX source](../paper/main.tex) · [Proof map](ProofMap.md) · [Main statements](UnitaryQFT/Paper/Accuracy.lean)
+[Paper](../paper/measurement-free-qft.pdf) · [LaTeX source](../paper/main.tex) · [Proof map](ProofMap.md) · [Source folders](#source-folders) · [Build instructions](#reproducing-the-checks)
 
 **Theorem I.1 is partially formalized.** Lean proves the error and workspace bounds for the QFT and its controlled version with a larger gate count. At diamond error $2^{-n}$, the verified upper bound is $O(n^2)$ gates and $O(n)$ auxiliary qubits. The linear gate count in the paper still depends on two circuit constructions.
 
@@ -20,6 +20,17 @@
 2. **Appendices G and H.** Construct the [cyclic tests and their circuits](UnitaryQFT/Product/Cyclic.lean) that give the phase $\exp(2\pi ixy/2^s)$ on two $s$-bit registers with $O(s)$ gates and joint error at most $2^{-s}$. The [direct implementation](UnitaryQFT/Product/Schoolbook.lean) achieves this accuracy using $O(s^2)$ gates and $O(s)$ auxiliary qubits.
 
 The deterministic quasilinear time bound for generating the gate list is a separate open claim in Lean. The reduction above allows product phases on the full short register, where Appendix G allows exponential classical time. See the [proof map](ProofMap.md) for the construction with smaller registers.
+
+## Source folders
+
+| What to look for | Where to start |
+| --- | --- |
+| Error criteria and resource bounds | [Paper](UnitaryQFT/Paper/) · [Bounds](UnitaryQFT/Bounds/) |
+| Reduction to short transforms, control and routing | [Reduction.lean](UnitaryQFT/Reduction.lean) · [Circuit](UnitaryQFT/Circuit/) |
+| Fourier identities, approximation errors and normalization | [Fourier](UnitaryQFT/Fourier/) · [Quantum](UnitaryQFT/Quantum/) · [Inverse](UnitaryQFT/Inverse/) |
+| Binary decoding and Fourier-label recovery | [Decoder](UnitaryQFT/Decoder/) · [Encoding](UnitaryQFT/Encoding/) · [Subword](UnitaryQFT/Subword/) |
+| Individual and batched product phases | [Product](UnitaryQFT/Product/) · [Phases](UnitaryQFT/Phases/) · [Shifts](UnitaryQFT/Shifts/) |
+| Assembly and cost of the finite circuits | [Main.lean](UnitaryQFT/Main.lean) · [Synthesis](UnitaryQFT/Synthesis/) |
 
 ## Reproducing the checks
 
