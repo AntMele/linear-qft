@@ -1,3 +1,4 @@
+import UnitaryQFT.Payloads.Certified
 import UnitaryQFT.Pivots.Bounds
 import UnitaryQFT.BitPlans.Sampler
 import UnitaryQFT.Arguments.Certified
@@ -267,3 +268,10 @@ def main : IO Unit := do
   let x : Fin 5 → Bool := fun i => decide (i.val ≥ 1)
   check "only the first active bit in each row is selected"
     (((List.finRange 5).map (p.first x)) == [false,true,true,false,false])
+
+  let flags := Wired.compile Wired.Payloads.check Wired.BitPlans.Code.bitsTwo
+  check "the rejection bit clears both possible signs from the clean block"
+    (amplitude flags 1 1 == Exact.Coeff.zero && amplitude flags 3 3 == Exact.Coeff.zero)
+  check "the accepted terms have opposite signs"
+    (amplitude flags 0 0 == Exact.Coeff.one.scale flags.length &&
+      amplitude flags 2 2 == (Exact.Coeff.one.scale flags.length).neg)
