@@ -58,13 +58,20 @@ def prepare_qft():
 
 
 def prepare(path):
+    # Cache the unmodified upstream file, before renaming any theorem.
+    digest = LOCK["files"][path]
+    cached = ROOT / ".lake" / "formalpedia" / digest
     if SNAPSHOT:
         data = (SNAPSHOT / path).read_bytes()
+    elif cached.is_file():
+        data = cached.read_bytes()
     else:
         with urlopen(f"{URL}/{path}", timeout=90) as response:
             data = response.read()
-    if sha256(data).hexdigest() != LOCK["files"][path]:
+    if sha256(data).hexdigest() != digest:
         raise ValueError(f"Unexpected source digest for {path}")
+    if not SNAPSHOT:
+        install(cached, data)
 
     folder, *dirs, filename = Path(path).parts[2:]
     if folder == "Solutions":

@@ -11,7 +11,7 @@ We study how many elementary gates are needed to approximate the quantum Fourier
 
 ## Lean verification
 
-**Adaptive QFT.** Lean verifies [Theorem I.1](adaptive/) and [the compilation of the scheduled QFT into a linear number of Clifford+T gates](adaptive/prove2me/).
+**Adaptive QFT.** Lean verifies [Theorem I.1](adaptive/) and [the compilation of the scheduled QFT into a linear number of Clifford+T gates](adaptive/prove2me/). [Check both proofs with one command](#adaptive-qft).
 
 **Unitary QFT.** Lean proves the [gate, workspace and error bounds](measurement-free/lean/UnitaryQFT/Paper/Linear.lean) for the QFT and controlled QFT without additional hypotheses. At diamond error $2^{-n}$ each transform needs at least $n$ gates over Hadamard, $T$ and CNOT, and $O(n)$ gates and auxiliary qubits suffice.
 
@@ -19,11 +19,28 @@ For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))
 
 ## Reproducing the checks
 
-Clone the full repository. The [unitary proof](measurement-free/lean/#reproducing-the-checks) imports the [adaptive library](adaptive/#verification). With Elan installed, run each check from the repository root. The [compilation project](adaptive/prove2me/#reproduce-the-check) also requires Python 3 and Git.
+### Adaptive QFT
+
+From the root of a full clone, run
 
 ```sh
-(cd adaptive && lake exe cache get && ./scripts/check.sh)
-(cd adaptive/prove2me && python3 prepare.py && lake exe cache get && lake build)
+./check-adaptive.sh
+```
+
+You need [Elan](https://github.com/leanprover/elan#installation), Bash, Git, Python 3, curl and tar. On Windows, use WSL. The first run needs internet access to install the pinned Lean versions and fetch the dependencies.
+
+The [script](check-adaptive.sh) runs two checks in order.
+
+1. **Theorem I.1** · Lean 4.24.0 builds the [adaptive proof](adaptive/#verification), audits the axioms of every project declaration and replays the proofs in the kernel.
+2. **Section V** · Lean 4.33.1 checks the [Clifford+T compilation proof](adaptive/prove2me/#reproduce-the-check), including the gate count, diamond-norm error and axiom dependencies.
+
+The script stops at the first failure. A successful run ends with `All adaptive QFT checks passed.` You can run the same command again to reuse the local caches.
+
+### Unitary QFT
+
+The [unitary proof](measurement-free/lean/#reproducing-the-checks) imports the [adaptive library](adaptive/#verification). Run its separate check from the repository root.
+
+```sh
 (cd measurement-free/lean && lake exe cache get && ./scripts/check.sh)
 ```
 

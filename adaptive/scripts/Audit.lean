@@ -71,3 +71,29 @@ example (p : ℝ[X]) (hd : 0 < p.degree) (hl : 0 ≤ p.leadingCoeff) :
         F.DiamondLE (fourierChannel n) (ε/2) ∧
         ∀ H, CloseOnStates H F δ → CloseOnStates H (fourierChannel n) ε :=
   compilation_budget p hd hl
+
+-- Check the joint statement directly, independently of AdaptiveUpper and
+-- AdaptiveLower. Spell out the bit length, target channel and cost per step.
+open LinearQFT LinearQFT.Control LinearQFT.Assembly Filter Polynomial in
+example (p : ℝ[X]) (hd : 0 < p.degree) (hl : 0 ≤ p.leadingCoeff) :
+    ∃ (C : Controller) (G A T B : ℕ), ∀ᶠ n : ℕ in atTop,
+      let L := Nat.log 2 n + 1
+      let ε := (p.eval (n : ℝ))⁻¹
+      let target := Process.single (qft n)
+      C.header.work n + C.steps n * (64 * C.wordBits n) ≤ T*n*L ∧
+      C.WorksIn n (B*L^2) ∧
+      (∃ (F : Process (Word n) (Word n)) (S : Set Wire) (t : F.Outcome → Tape),
+        F.Channel ∧ F.diamond target ≤ ε/2 ∧
+        S.Finite ∧ S.ncard ≤ A*L^2 ∧ Good S (word data n) ∧
+        Exec S S (word data n) (word data n) F t ∧
+        C.traces n = Set.range t ∧ Causal (C.traces n) ∧
+        (∀ w, ∃! i, Follows w (t i)) ∧
+        (∀ i, Fits (S ∪ Set.range (word data n)) (t i)) ∧
+        (∀ i, Physical.count (t i) ≤ G*n) ∧
+        (∃ i, 0 < F.probability (pureState (basis 0)) i ∧ n ≤ 2*Physical.count (t i))) ∧
+      ∀ (F : Process (Word n) (Word n)) (q : ℕ),
+        F.Channel → F.diamond target ≤ ε →
+        (∀ (S R : Set Wire) (t : F.Outcome → Tape),
+          Exec S R (word data n) (word data n) F t → (∀ i, Physical.count (t i) ≤ q) →
+          n ≤ 2*q) ∧ (Locality.RunsIn F q → n ≤ 2*q) :=
+  paper_statement p hd hl

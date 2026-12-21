@@ -4,6 +4,8 @@ A Lean 4 and Mathlib formalization of *Approximate quantum Fourier transform wit
 
 This folder contains the Lean proofs for the **adaptive arXiv paper**. The [Hexagon paper](../measurement-free/) concerns a different circuit that attains exponential accuracy without measurements.
 
+**[Check the entire adaptive proof](#verification)** · [Proof map](docs/ProofMap.md) · [Clifford+T compilation](prove2me/)
+
 ## Main result
 
 [Theorem I.1 in Lean](LinearQFT/Paper/Main.lean) is named `LinearQFT.optimal_approximate_qft`. It combines the three resource bounds below for **one circuit with one classical controller**. The statement takes only the accuracy polynomial and the conditions on its degree and leading coefficient. The proof includes the [lower bound](LinearQFT/Bounds/Physical.lean), the [decoder and resource preparation](LinearQFT/Paper/Factory.lean) and the [two programs that compute the graph](LinearQFT/BitCode/Explicit.lean).
@@ -34,24 +36,34 @@ We [translate the scheduled circuit](prove2me/Bridge/Physical.lean) into the mod
 
 ## Verification
 
-The [proof map](docs/ProofMap.md) lists the Lean results for Theorem I.1 and all seven lemmas. To check the adaptive QFT proof with Lean and Mathlib v4.24.0, run the following in this directory with Elan installed.
+To check **Theorem I.1, all seven lemmas and the Section V Clifford+T proof**, run the following from the **repository root**. See the [prerequisites](../README.md#adaptive-qft).
 
 ```sh
-lake exe cache get
-./scripts/check.sh
+./check-adaptive.sh
 ```
 
-The [Clifford+T proof](prove2me/) checks the translation, compiler and final error together in Lean v4.33.1. The adaptive manuscript is maintained separately.
+The [script](../check-adaptive.sh) selects Lean 4.24.0 for the main proof and Lean 4.33.1 for the [Clifford+T proof](prove2me/). It prints `All adaptive QFT checks passed.` only after both checks succeed.
+
+To check just the main proof, run `lake exe cache get && ./scripts/check.sh` inside `adaptive/`. The [proof map](docs/ProofMap.md) links each result to its Lean statement. The adaptive manuscript is maintained separately.
 
 ### How to check this without knowing Lean
 
 Open [the proof map](docs/ProofMap.md) and follow a link to a named theorem.
 The part of the declaration before `:= by` is the statement. The parameters before
 the conclusion list the inputs and the conditions they must satisfy. Everything following
-`:= by` is the proof. To check the files locally after getting the Mathlib
-cache, run `./scripts/check.sh`. It builds the project and checks the axioms
+`:= by` is the proof. The [main check](scripts/check.sh) builds the project and checks the axioms
 used by the project declarations. Only Lean's standard `propext`,
 `Quot.sound` and `Classical.choice` are allowed. The audit checks every source module and rejects incomplete proofs.
-It also tests the types of the main result and the compilation budget, so adding a new hypothesis to either statement fails the check.
+It also tests the types of the main result and the compilation budget. The
+[last test](scripts/Audit.lean#L75-L99) checks that `paper_statement` supplies all
+the bounds at once, with one controller chosen before the input width.
+
+To compare the formal statement with Theorem I.1, read the
+[QFT matrix](LinearQFT/Fourier/QFT.lean#L30-L39), the
+[diamond norm](LinearQFT/Quantum/Diamond.lean#L12-L16), the
+[operation count](LinearQFT/Bounds/Touches.lean#L13-L23) and the
+[controller cost](LinearQFT/Control/Controller.lean#L13-L28).
+Lean checks the theorem under these definitions. Deciding whether the
+definitions capture the model in the paper still requires reading them.
 
 Finally, [the replay script](scripts/Replay.lean) asks Lean's kernel to check the compiled declarations again, starting with just the external imports. Its count is smaller than the audit's because the same equation lemma can occur in several modules and the compiler generates extra executable code for recursive definitions. The script checks that repeated proofs are identical. It rechecks the logical definitions and all proofs.

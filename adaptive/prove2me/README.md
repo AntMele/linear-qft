@@ -19,8 +19,11 @@ reference and on the full trace-norm unit ball. See the
 
 ## Reproduce the check
 
-From a checkout of this repository, run these commands in this directory with Python 3, Git and Lean 4.33.1
-(or elan, which reads `lean-toolchain`).
+To verify **both the main adaptive proof and this compilation proof**, run
+`./check-adaptive.sh` from the [repository root](../../README.md#adaptive-qft).
+
+To check only the compilation proof, run these commands in `adaptive/prove2me/`
+with Python 3, Git and Lean 4.33.1 (or Elan, which reads `lean-toolchain`).
 
 ```sh
 python3 prepare.py
@@ -35,7 +38,8 @@ The original Lean 4.24 project is unchanged.
 
 It also downloads 49 definitions and 16 accepted proofs from a
 [pinned Formalpedia snapshot](https://github.com/prove2me/formalpedia/tree/919d330fa98a790175cff0dde487f3b2602b875f).
-It verifies each SHA-256 digest in [sources.json](sources.json) and gives
+It caches the original files in `.lake/formalpedia/`, verifies each SHA-256
+digest against [sources.json](sources.json) on every run and gives
 each `solution` its original theorem name so that imports resolve to proofs.
 To use a local checkout, run `python3 prepare.py /path/to/formalpedia` instead.
 Git ignores the generated `Definitions/`, `Theorems/`, `LinearQFT/` and `.lake/` directories.

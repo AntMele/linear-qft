@@ -1,0 +1,6 @@
+# The runner uses Bash and the compiler port checks a byte-for-byte source digest.
+/check-adaptive.sh text eol=lf
+/adaptive/**/*.sh text eol=lf
+/adaptive/**/lean-toolchain text eol=lf
+/adaptive/**/*.lean text eol=lf
+/adaptive/**/*.patch text eol=lf
