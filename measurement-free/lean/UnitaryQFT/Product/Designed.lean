@@ -9,7 +9,7 @@ open scoped Classical
 variable {M p a j t g k : ℕ} [NeZero M] [NeZero p] {C : Type} [Fintype C] [DecidableEq C]
 
 def mixing (a g : ℕ) (G : ∀ n : ℕ, Net p (2^k) (Fin n) C) : Prop :=
-  ∀ n, 2*a ≤ n → Even n → (G n).Mix g
+  ∀ i, (G (half a i)).Mix g
 
 omit [DecidableEq C] in
 theorem design (M : ℕ) [NeZero M] (hk : 1048576 ≤ k) (hb : k^12 ≤ 2^k)
@@ -19,8 +19,9 @@ theorem design (M : ℕ) [NeZero M] (hk : 1048576 ≤ k) (hb : k^12 ≤ 2^k)
   have hk' : 0 < k := by omega
   haveI : Nonempty C := Fintype.card_pos_iff.mp (by rw [hc]; positivity)
   obtain ⟨A,h₁,h₂⟩ := exists_table M (by positivity) (small hk hb hc)
-  refine ⟨A,fun n hn he => ?_⟩
-  exact ⟨hm n hn he,sends (G n) A h₁,detects (G n) A h₂,
+  refine ⟨A,fun i => ?_⟩
+  let n := half a i
+  exact ⟨hm i,sends (G n) A h₁,detects (G n) A h₂,
     sends (G n).rev A h₁,detects (G n).rev A h₂⟩
 
 theorem checked_tree (hp : M+1 = 2^p) (hk : 1048576 ≤ k) (hb : k^12 ≤ 2^k)

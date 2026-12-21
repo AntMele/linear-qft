@@ -113,7 +113,23 @@ def main : IO Unit := do
             `UnitaryQFT.Product.Residual.physical_mask,
             `UnitaryQFT.Encoding.population,
             `UnitaryQFT.Seed.reject_eq,
-            `UnitaryQFT.Seed.reject_gates] do
+            `UnitaryQFT.Seed.reject_gates,
+            `Cslib.Ramanujan.exists_bipartite_ramanujan_family,
+            `UnitaryQFT.Product.Cyclic.Base.graph_family,
+            `UnitaryQFT.Product.Cyclic.Base.GraphFamily.matchings,
+            `UnitaryQFT.Product.Cyclic.Converse.energy,
+            `UnitaryQFT.Product.Cyclic.Converse.complex_energy,
+            `UnitaryQFT.Product.Cyclic.FixedLift.graph_exists,
+            `UnitaryQFT.Product.Cyclic.FixedLift.dyadic_tests,
+            `UnitaryQFT.Product.Cyclic.Fixed.wired_trial,
+            `UnitaryQFT.Product.Cyclic.Fixed.eventual_dyadic_sizes,
+            `UnitaryQFT.Product.Cyclic.Fixed.chunk_wiring,
+            `UnitaryQFT.Product.Cyclic.Fixed.screen_bits,
+            `UnitaryQFT.Product.Cyclic.Fixed.fixed_rate,
+            `UnitaryQFT.Product.Cyclic.Fixed.assemble,
+            `UnitaryQFT.Product.Cyclic.Fixed.linear_trials,
+            `UnitaryQFT.Product.Cyclic.Fixed.product_of_local,
+            `UnitaryQFT.Product.Cyclic.Fixed.bounds_of_local] do
     unless (checked.toKernelEnv.find? n).isSome do
       throw <| IO.userError s!"Missing theorem: {n}"
   IO.println s!"Kernel replay passed for {total} distinct declarations in {modules} modules."

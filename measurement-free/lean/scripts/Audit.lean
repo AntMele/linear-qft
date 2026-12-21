@@ -109,7 +109,7 @@ example (k : ℕ) (hk : 2 ≤ k) (ht : 20 ≤ Nat.clog 2 (Nat.clog 2 k)) :
       Fintype.card I ≤ 4*k ∧
       Alphabet (move (Encoding.write enc)) (14616*k) (1624*k) ∧
       (∀ x i, enc x (a i) = x i) ∧
-      (∀ x y j, enc (fun i => x i ^^ y i) j = (enc x j ^^ enc y j)) ∧
+      (∀ (x y : Bits k) j, enc (fun i => Bool.xor (x i) (y i)) j = Bool.xor (enc x j) (enc y j)) ∧
       ∀ P : I → Law Bool, (∀ i, (P i).mass true ≤ 1/2^48) →
         (independent P).prob (commonFailure enc dec) ≤ 1/(k:ℝ)^5 :=
   Voting.physical_encoder hk ht
@@ -237,3 +237,24 @@ example : ∃ C : ℕ, ∀ n : ℕ, 0 < n →
 #print axioms UnitaryQFT.Encoding.population
 #print axioms UnitaryQFT.Seed.reject_eq
 #print axioms UnitaryQFT.Seed.reject_gates
+
+#print axioms Cslib.Ramanujan.exists_bipartite_ramanujan_family
+#print axioms UnitaryQFT.Product.Cyclic.Base.graph_family
+#print axioms UnitaryQFT.Product.Cyclic.Base.GraphFamily.matchings
+#print axioms UnitaryQFT.Product.Cyclic.Converse.energy
+#print axioms UnitaryQFT.Product.Cyclic.Converse.complex_energy
+#print axioms UnitaryQFT.Product.Cyclic.FixedLift.graph_exists
+#print axioms UnitaryQFT.Product.Cyclic.FixedLift.dyadic_tests
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.wired_trial
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.eventual_dyadic_sizes
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.chunk_wiring
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.screen_bits
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.fixed_rate
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.assemble
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.linear_trials
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.product_of_local
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.bounds_of_local
+
+-- Both transforms must follow from the two local phase estimates alone.
+open UnitaryQFT Product.Cyclic.Fixed in
+example (h : LocalPhases) : CircuitBounds := bounds_of_local h
