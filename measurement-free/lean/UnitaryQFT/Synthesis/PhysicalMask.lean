@@ -1,8 +1,7 @@
-import UnitaryQFT.Product.ResidualFirst
-import UnitaryQFT.Synthesis.SeedVoting
+import UnitaryQFT.Synthesis.TranscriptCutoff
 
 /-! One family gives both the spectral estimates for the first mask
-and the gate bounds for the mask translation and transcript decoder. -/
+and the gate bounds for the mask translation, transcript decoder and acceptance test. -/
 noncomputable section
 namespace UnitaryQFT.Product.Residual
 open LinearQFT LinearQFT.Circuit Finset Seed Mask
@@ -34,6 +33,7 @@ theorem physical_mask {t ρ : ℝ} (ht : 0 < t) (hρ : 0 < ρ) :
         Alphabet (move (shear B)) (g*k*m) (g*k*m) ∧
         Alphabet (move (unshear B)) (g*k*m) (g*k*m) ∧
         Alphabet (move (write (F.guess (m:=m)))) (g*k*m) (g*k*m) ∧
+        (∀ L : ℝ, 0 ≤ L → Alphabet (move (write (Seed.reject F (m:=m) L))) (g*k*m) (g*k*m)) ∧
         ∀ {w N : ℕ}, w₀ ≤ w → k*m = 2*N →
         ∀ a : Fin m → (Fin k ⊕ R) → ℝ, (∀ j i, |a j i| ≤ π/2^w) →
         let b := inner (Mask.translate F) F a (α*N)
@@ -55,9 +55,11 @@ theorem physical_mask {t ρ : ℝ} (ht : 0 < t) (hρ : 0 < ρ) :
     exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
   have hs' : 200*(336+1)*k*m ≤ 9*(67400+g)*k*m := by omega
   refine ⟨(Alphabet.of_gates hu).mono hs hs', (Alphabet.of_gates hv).mono hs hs',
-    hx.mono ?_ ?_,fun h₁ h₂ a h₃ => hw h₁ F a h₂ h₃⟩
+    hx.mono ?_ ?_,?_,fun h₁ h₂ a h₃ => hw h₁ F a h₂ h₃⟩
   · rw [← mul_assoc,← mul_assoc]
     exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
   · exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
+  · intro L hl
+    simpa only [mul_assoc] using reject_gates F hr hd hm L hl
 
 end UnitaryQFT.Product.Residual

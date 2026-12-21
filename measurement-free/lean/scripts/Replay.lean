@@ -110,7 +110,10 @@ def main : IO Unit := do
             `UnitaryQFT.Product.Cyclic.Sample.rectangular_shifts,
             `UnitaryQFT.Seed.padded_common,
             `UnitaryQFT.Seed.voting_family,
-            `UnitaryQFT.Product.Residual.physical_mask] do
+            `UnitaryQFT.Product.Residual.physical_mask,
+            `UnitaryQFT.Encoding.population,
+            `UnitaryQFT.Seed.reject_eq,
+            `UnitaryQFT.Seed.reject_gates] do
     unless (checked.toKernelEnv.find? n).isSome do
       throw <| IO.userError s!"Missing theorem: {n}"
   IO.println s!"Kernel replay passed for {total} distinct declarations in {modules} modules."

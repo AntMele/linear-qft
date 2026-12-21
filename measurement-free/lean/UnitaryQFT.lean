@@ -135,6 +135,7 @@ import UnitaryQFT.Encoding.Occupied
 import UnitaryQFT.Encoding.Panel
 import UnitaryQFT.Encoding.Physical
 import UnitaryQFT.Encoding.PivotSample
+import UnitaryQFT.Encoding.Population
 import UnitaryQFT.Encoding.Random
 import UnitaryQFT.Encoding.Rare
 import UnitaryQFT.Encoding.Readback
@@ -400,6 +401,7 @@ import UnitaryQFT.Synthesis.ShortBounds
 import UnitaryQFT.Synthesis.Space
 import UnitaryQFT.Synthesis.Subquadratic
 import UnitaryQFT.Synthesis.Systems
+import UnitaryQFT.Synthesis.TranscriptCutoff
 import UnitaryQFT.Synthesis.TruncatedCircuit
 import UnitaryQFT.Synthesis.TruncatedCost
 import UnitaryQFT.Synthesis.WordCost

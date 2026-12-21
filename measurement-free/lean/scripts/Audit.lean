@@ -233,3 +233,7 @@ example : ∃ C : ℕ, ∀ n : ℕ, 0 < n →
 #print axioms UnitaryQFT.Seed.padded_common
 #print axioms UnitaryQFT.Seed.voting_family
 #print axioms UnitaryQFT.Product.Residual.physical_mask
+
+#print axioms UnitaryQFT.Encoding.population
+#print axioms UnitaryQFT.Seed.reject_eq
+#print axioms UnitaryQFT.Seed.reject_gates
