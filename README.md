@@ -7,20 +7,15 @@ We study how many elementary gates are needed to approximate the quantum Fourier
 | Paper | Circuit | Diamond-norm error | Materials |
 | --- | --- | --- | --- |
 | **arXiv** · [*Approximate quantum Fourier transform with linear gate complexity*](adaptive/) | Adaptive, with measurements and classical feedforward | Inverse polynomial in $n$ | [Lean proofs](adaptive/) · [Compilation theorem on Prove2Me](https://prove2.me/theorems/94621996-4c34-4d52-873a-955d017a8c30) |
-| **Hexagon** · [*A linear-size quantum Fourier transform at exponential accuracy*](measurement-free/) | Unitary, without intermediate measurements | $2^{-n}$ | [Paper](measurement-free/paper/measurement-free-qft.pdf) · [LaTeX source](measurement-free/paper/main.tex) · [Lean proofs (partial)](measurement-free/lean/) · [Numerical checks](measurement-free/checks/) |
+| **Hexagon** · [*A linear-size quantum Fourier transform at exponential accuracy*](measurement-free/) | Unitary, without intermediate measurements | $2^{-n}$ | [Paper](measurement-free/paper/measurement-free-qft.pdf) · [LaTeX source](measurement-free/paper/main.tex) · [Lean circuit proofs](measurement-free/lean/) · [Numerical checks](measurement-free/checks/) |
 
 ## Lean verification
 
 **Adaptive QFT.** Lean verifies [Theorem I.1](adaptive/) and [the compilation of the scheduled QFT into a linear number of Clifford+T gates](adaptive/prove2me/).
 
-**Unitary QFT.** At diamond error $2^{-n}$, Lean proves a lower bound of $n$ gates for both transforms. The following two upper bounds are unconditional.
+**Unitary QFT.** Lean proves the [gate, workspace and error bounds](measurement-free/lean/UnitaryQFT/Paper/Linear.lean) for the QFT and controlled QFT without additional hypotheses. At diamond error $2^{-n}$ each transform needs at least $n$ gates over Hadamard, $T$ and CNOT, and $O(n)$ gates and auxiliary qubits suffice.
 
-| Verified construction | Gates | Auxiliary qubits |
-| --- | --- | --- |
-| [Subquadratic gate count](measurement-free/lean/UnitaryQFT/Synthesis/Subquadratic.lean) | $O(n^{\log_2 3})$ | $O(n^{\log_2 3})$ |
-| [Linear workspace](measurement-free/lean/UnitaryQFT/Synthesis/Space.lean) | $O(n^2)$ | $O(n)$ |
-
-Lean verifies the [linear-size binary decoder](measurement-free/lean/UnitaryQFT/Synthesis/LinearReadout.lean) and [cyclic checks](measurement-free/lean/UnitaryQFT/Product/FixedChecks.lean). The [linear gate bound](measurement-free/lean/UnitaryQFT/Product/FixedUpper.lean) still assumes the masking and Taylor sampling bounds in Appendices G and K. The [proof map](measurement-free/lean/ProofMap.md) explains both estimates and the separate question of how fast we can generate the gate list.
+For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. The separate claim about deterministic classical time to generate the gate list remains open in Lean. See the [proof map](measurement-free/lean/ProofMap.md) and [build instructions](measurement-free/lean/#reproducing-the-checks).
 
 ## Reproducing the checks
 

@@ -2,7 +2,7 @@
 
 **Antonio Anna Mele, Jens Eisert and Lennart Bittel**
 
-This folder contains the **measurement-free Hexagon paper**, a partial Lean 4 formalization and numerical checks.
+This folder contains the **measurement-free Hexagon paper**, Lean 4 proofs of the circuit bounds and numerical checks.
 
 [Paper (PDF)](paper/measurement-free-qft.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](lean/) · [Proof map](lean/ProofMap.md) · [Numerical checks](checks/)
 
@@ -28,14 +28,9 @@ Section I.A gives an overview of the proof, and Section I.B compares the two con
 
 ## Lean verification
 
-At diamond error $2^{-n}$, Lean proves a lower bound of $n$ gates for both transforms. The following two upper bounds are unconditional.
+Lean proves the [gate, workspace and error bounds](lean/UnitaryQFT/Paper/Linear.lean) for the QFT and controlled QFT without additional hypotheses. At diamond error $2^{-n}$ each transform needs at least $n$ gates over the stated alphabet, and $O(n)$ gates and auxiliary qubits suffice.
 
-| Verified construction | Gates | Auxiliary qubits |
-| --- | --- | --- |
-| [Subquadratic gate count](lean/UnitaryQFT/Synthesis/Subquadratic.lean) | $O(n^{\log_2 3})$ | $O(n^{\log_2 3})$ |
-| [Linear workspace](lean/UnitaryQFT/Synthesis/Space.lean) | $O(n^2)$ | $O(n)$ |
-
-Lean verifies the [linear-size binary decoder](lean/UnitaryQFT/Synthesis/LinearReadout.lean) and [cyclic checks](lean/UnitaryQFT/Product/FixedChecks.lean). The [linear gate bound](lean/UnitaryQFT/Product/FixedUpper.lean) still assumes the masking and Taylor sampling bounds in Appendices G and K. The [proof map](lean/ProofMap.md) explains both estimates and the separate question of how fast we can generate the gate list. See the [build instructions](lean/#reproducing-the-checks).
+For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. The separate claim about deterministic classical time to generate the gate list remains open in Lean. See the [proof map](lean/ProofMap.md) and [build instructions](lean/#reproducing-the-checks).
 
 ## Reproducing the paper and checks
 

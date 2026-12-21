@@ -2,11 +2,11 @@
 
 [Paper](../paper/measurement-free-qft.pdf) · [LaTeX source](../paper/main.tex) · [Proof map](ProofMap.md) · [Source folders](#source-folders) · [Build instructions](#reproducing-the-checks)
 
-**Theorem I.1 is partially formalized.** For the QFT and controlled QFT at diamond error $2^{-n}$, Lean verifies two different circuits. One has a [subquadratic gate count](UnitaryQFT/Synthesis/Subquadratic.lean) and uses $O(n^{\log_2 3})$ gates and auxiliary qubits. The other uses [linear workspace](UnitaryQFT/Synthesis/Space.lean) and $O(n^2)$ gates. The linear gate upper bound remains conditional on the masking and Taylor sampling bounds in Appendices G and K.
+**Lean proves the linear gate bound for both the QFT and the controlled QFT.** At diamond error $2^{-n}$, [`optimal_exponential`](UnitaryQFT/Paper/Linear.lean) gives a single constant $C$ such that at most $Cn$ gates and $Cn$ auxiliary qubits suffice for all $n\ge1$. Each transform requires at least $n$ gates over the stated alphabet. [`optimal_rate`](UnitaryQFT/Paper/Linear.lean) extends this to $2^{-cn}$ for any fixed $c>0$. The proofs use only Lean’s standard axioms.
 
 ## What Lean proves
 
-* **Finite circuits.** Let $m=\lceil\log_2(1/\varepsilon)\rceil$ and $b=m+\lceil\log_2(2n)\rceil$. For every $n\ge1$ and $0<\varepsilon<1$, [`FiniteWidth.space_upper`](UnitaryQFT/Synthesis/Space.lean) gives measurement-free circuits over Hadamard, $T$ and CNOT with $O((n+m)b)$ gates and $O(b)$ auxiliary qubits. For each transform, the same circuit has joint operator error at most $\varepsilon/2$ and diamond error at most $\varepsilon$ after the auxiliary qubits are discarded.
+* **Arbitrary accuracy.** Let $m=\lceil\log_2(1/\varepsilon)\rceil$ and $b=m+\lceil\log_2(2n)\rceil$. For every $n\ge1$ and $0<\varepsilon<1$, [`linear_gate_bound`](UnitaryQFT/Paper/Linear.lean) gives measurement-free circuits over Hadamard, $T$ and CNOT with $O(n+m)$ gates and $O(b)$ auxiliary qubits. For each transform, the [same circuit](UnitaryQFT/Paper/Statement.lean) has joint operator error at most $\varepsilon/2$ and diamond error at most $\varepsilon$ after the auxiliary qubits are discarded.
 * **Lower bounds.** Any such circuit with diamond error below one uses at least $n$ gates for the [QFT](UnitaryQFT/Bounds/Lower.lean) or the [controlled QFT](UnitaryQFT/Bounds/ControlledLower.lean). Each gate in this alphabet can change at most one computational-basis bit. The paper's $n/2$ argument applies to a larger gate set.
 * **Ideal construction.** [`Dyadic.ideal_arbitrary`](UnitaryQFT/Paper/Accuracy.lean) proves the diamond-norm guarantee for the ideal channel at arbitrary input widths. It uses ideal word operations, state preparations and the exact comparison overlap.
 * **Binary decoding.** For sufficiently large $k$, [`Voting.physical_linear`](UnitaryQFT/Synthesis/LinearReadout.lean) gives a systematic encoder of length at most $4k$. Both encoding and decoding use $O(k)$ gates. With independent flip probabilities at most $2^{-48}$, the probability that decoding fails for any message is at most $k^{-5}$.
@@ -14,16 +14,18 @@
 * **Cyclic checks.** [`Fixed.fixed_rate`](UnitaryQFT/Product/FixedChecks.lean) gives checks for pairs of Fourier labels whose combined weight is at most a fixed fraction of the array size. Both checks have linear arithmetic cost. The proof uses [bipartite Ramanujan graphs](UnitaryQFT/Frontier/).
 * **Classical costs.** Lean checks the [table updates](UnitaryQFT/Classical/TableError.lean), the [choice of subword width](UnitaryQFT/Classical/Simulation.lean) and the [cost of writing the gate list](UnitaryQFT/Classical/Listing.lean) given explicit bounds on the component algorithms.
 
+## How the linear bound follows
+
+[The final proof](UnitaryQFT/Paper/Linear.lean) combines two estimates. Both are proved in Lean.
+
+1. For the mask in Appendix G, [`Fixed.transcript`](UnitaryQFT/Product/BandMask.lean) proves the circuit cost, uniform error and both Fourier tail bounds for the same construction.
+2. For the Taylor correction in Appendix K, [`Fixed.linear_selection`](UnitaryQFT/Product/DigitLinear.lean) samples the terms with [probability error at most $2^{-29s}$ per term](UnitaryQFT/Product/DigitTrial.lean). The [batched lookups](UnitaryQFT/Product/LabelLinear.lean) allow repeated addresses and use $O(s)$ gates in total.
+
+Together these estimates give a [linear circuit for the product phase](UnitaryQFT/Product/FixedUpper.lean) and hence [both Fourier transforms](UnitaryQFT/Synthesis/LinearReadout.lean). The proof establishes existence. The constants can be very large.
+
 ## What remains open
 
-[`Fixed.bounds_of_local`](UnitaryQFT/Product/FixedUpper.lean) gives both transforms with $O(n+m)$ gates and $O(b)$ auxiliary qubits under the hypothesis `LocalPhases`. It has two parts.
-
-1. [`TranscriptMask`](UnitaryQFT/Product/MaskInput.lean) requires a linear-size circuit for the accepted amplitudes in Appendix G.3, together with the uniform error and Fourier tail bounds for those amplitudes. Lean then checks both correlations and the change of modulus.
-2. [`LinearSelection`](UnitaryQFT/Product/FixedUpper.lean) requires a linear-size reversible circuit for the three flags of a sampled Taylor term in Appendix K. Lean [constructs a sampler](UnitaryQFT/Product/TinyWeights.lean) with the required probabilities using an exponential table. The linear cost is open.
-
-[`Fixed.product_of_local`](UnitaryQFT/Product/FixedUpper.lean) proves that these two estimates suffice to implement $\exp(2\pi ixy/2^s)$ on two $s$-bit registers with $O(s)$ gates and work qubits and joint error at most $2^{-s}$. The [unconditional construction](UnitaryQFT/Arithmetic/Phase.lean) uses $O(s^{\log_2 3})$ gates and work qubits.
-
-The deterministic quasilinear time bound for generating the gate list is a separate open claim in Lean. The reduction above allows product phases on the full short register, where Appendix G allows exponential classical time. See the [proof map](ProofMap.md) for the construction with smaller registers.
+Theorem I.1 also asserts a deterministic quasilinear time bound for generating the gate list. That claim remains open in Lean. The circuit proof uses product phases on the full short register and chooses the calibration separately for each size. The [proof map](ProofMap.md) distinguishes this proof from the paper's construction with smaller registers.
 
 ## Source folders
 
@@ -51,4 +53,4 @@ lake exe cache get
 
 The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.24.0 and the Mathlib revision. The script compares the source inventory with [the list of imports](UnitaryQFT.lean), builds the library, [checks the theorem statements and axiom dependencies](scripts/Audit.lean), and [replays the proofs](scripts/Replay.lean) in Lean's kernel starting from external dependencies. It includes the imported modules of the adaptive library. The only permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
 
-The audit rejects incomplete proofs. It checks the conditional theorems with their hypotheses visible. Removing a hypothesis requires a proof of the corresponding claim.
+The audit checks the final circuit bounds with no masking, sampling or synthesis premises. It also checks the auxiliary conditional results with their hypotheses visible.

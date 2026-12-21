@@ -278,6 +278,20 @@ example : ∃ C : ℕ, ∀ n : ℕ, 0 < n →
 #print axioms UnitaryQFT.Product.Cyclic.Fixed.MaskInput.correlate
 #print axioms UnitaryQFT.Product.Cyclic.Fixed.TranscriptMask.dyadic
 #print axioms UnitaryQFT.Product.Cyclic.Fixed.from_correlation
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.transcript
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.Tiny.readAt_linear
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.Tiny.digit_bound
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.Tiny.trial_error
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.Tiny.send_encodes
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.Tiny.send_cost
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.linear_selection
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.local_phases
+#print axioms UnitaryQFT.Product.Cyclic.Fixed.product_linear
+#print axioms UnitaryQFT.circuit_bounds
+#print axioms UnitaryQFT.linear_gate_bound
+#print axioms UnitaryQFT.either_lower
+#print axioms UnitaryQFT.optimal_exponential
+#print axioms UnitaryQFT.optimal_rate
 #print axioms UnitaryQFT.Product.Cyclic.Fixed.linear_trials
 #print axioms UnitaryQFT.Product.Cyclic.Fixed.product_of_local
 #print axioms UnitaryQFT.Product.Cyclic.Fixed.bounds_of_local
@@ -285,3 +299,17 @@ example : ∃ C : ℕ, ∀ n : ℕ, 0 < n →
 -- Both transforms must follow from the two local phase estimates alone.
 open UnitaryQFT Product.Cyclic.Fixed in
 example (h : LocalPhases) : CircuitBounds := bounds_of_local h
+
+-- Require the closed statements as well as the intermediate reductions.
+open UnitaryQFT in
+example : CircuitBounds := circuit_bounds
+
+open UnitaryQFT in
+example : ∃ C : ℕ, ∀ n : ℕ, 0 < n → ∀ ε : ℝ, 0 < ε →
+    Both n ε (C * (n + ⌈Real.logb 2 (1/ε)⌉₊))
+      (C * (⌈Real.logb 2 (1/ε)⌉₊ + Nat.clog 2 (2*n))) := linear_gate_bound
+
+open UnitaryQFT in
+example : ∃ C : ℕ, ∀ n : ℕ, 0 < n → Both n (1/(2:ℝ)^n) (C*n) (C*n) := by
+  obtain ⟨C,h⟩ := optimal_exponential
+  exact ⟨C,fun n hn => (h n hn).1⟩
