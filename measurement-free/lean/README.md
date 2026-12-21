@@ -29,7 +29,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 **The deterministic quasilinear generation time in Theorem I.1 remains unverified.** The [exhaustive search](UnitaryQFT/Classical/SearchSize.lean) for the full circuit exceeds the paper's time budget. We instead split the construction into three steps.
 
 1. For a sufficiently large short transform of width $P=2^p$, [the seed generator](UnitaryQFT/SeedMaker/Tables.lean) takes $p$ and fixed parameters. It produces both gate lists and all three [inverse-power tables](UnitaryQFT/Recenter/Generate.lean). Lean bounds the charged search, simulation and arithmetic by $O(P(1+\log P)^{18})$.
-2. We still need to assemble a circuit whose zero block approximates $(7/8)(63/64)^3 F_{2^P}$. This includes using the tables coherently and accounting for the internal wiring. Given such a linear-size list, [the final calibration](UnitaryQFT/Amplifier/Generate.lean) produces the short transform with $O(P\log(2P))$ additional bit operations.
+2. We still need to assemble a circuit whose zero block approximates $(7/8)(63/64)^3 F_{2^P}$. [The inverse circuit](UnitaryQFT/Slot/Build.lean) now uses the tables coherently. [The subword product generator](UnitaryQFT/Correction/Generate.lean) cancels the mean factor in Appendix D with linear gate count and exponentially small error. Extending the products to the full word width, combining all layers and bounding the time to generate the wiring remain open. Given such a linear-size list, [the final calibration](UnitaryQFT/Amplifier/Generate.lean) produces the short transform with $O(P\log(2P))$ additional bit operations.
 3. Given the short transform, [the outer construction](UnitaryQFT/Listing/Uniform.lean) emits both output lists. Lean bounds the remaining work, including overlapping calls, control and serialization, by $O(n\log(2n)+m\log(2m))$.
 
 ## Source folders
@@ -48,6 +48,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 | Reversible computations and the circuits for phase batches | [Logic](UnitaryQFT/Logic/) · [Wired](UnitaryQFT/Wired/) · [Arguments](UnitaryQFT/Arguments/) · [BitPlans](UnitaryQFT/BitPlans/) · [Pivots](UnitaryQFT/Pivots/) · [Payloads](UnitaryQFT/Payloads/) |
 | Signed product batches and sparse record routing | [Outer](UnitaryQFT/Outer/) · [Compact](UnitaryQFT/Compact/) |
 | Sorting and reading the inverse-power tables | [Order](UnitaryQFT/Order/) · [Select](UnitaryQFT/Select/) · [Digits](UnitaryQFT/Digits/) |
+| Coherent inverse powers and the corrected product batch | [Sampling](UnitaryQFT/Sampling/) · [Unary](UnitaryQFT/Unary/) · [Slot](UnitaryQFT/Slot/) · [Correction](UnitaryQFT/Correction/) |
 | Short products and coherent Taylor approximation | [Inner](UnitaryQFT/Inner/) · [Series](UnitaryQFT/Series/) · [Small](UnitaryQFT/Small/) |
 | Product and Fourier seed generation and calibration | [SeedMaker](UnitaryQFT/SeedMaker/) · [Bootstrap](UnitaryQFT/Bootstrap/) · [Calibration](UnitaryQFT/Calibration/) |
 | Final calibration, overlapping blocks and controlled output lists | [Amplifier](UnitaryQFT/Amplifier/) · [Listing](UnitaryQFT/Listing/) |

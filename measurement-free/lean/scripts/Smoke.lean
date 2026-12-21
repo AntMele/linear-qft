@@ -1,3 +1,4 @@
+import UnitaryQFT.Correction.Generate
 import UnitaryQFT.Digits.Verified
 import UnitaryQFT.Select.Parameters
 import UnitaryQFT.Order.Hits
@@ -81,6 +82,23 @@ private def amplitude {n : ℕ} (gs : List (Gate n)) (x y : ℕ) : Exact.Coeff :
 private def addressAnswers (n m q u : ℕ) (h : n+m ≤ 2^u)
     (z : Wired.Order.Table n m q Bool) : Fin m → Bool :=
   Wired.Order.query Wired.boolOrder q h z
+
+private def inverseChecks : IO Unit := do
+  check "the calibration threshold is the lower neighbor of the fixed rational"
+    ((List.range 42).all fun p =>
+      let k := Wired.Correction.cut p
+      decide (378*k ≤ 317*2^p ∧ 317*2^p < 378*(k+1)))
+  let testPrefix := Wired.Slot.sorted (p:=3) (K:=4) 5
+  check "the inverse sampler allows equal indices and ignores the inactive suffix"
+    (testPrefix (2,![0,0,4,0]) && !testPrefix (3,![0,0,4,0]) && !testPrefix (2,![0,1,5,0]))
+  let debit := Wired.Unary.length (b:=10) 3 (2,3,7)
+  check "the sampler deducts all previously sampled bits from the zero prefix"
+    (debit.val == 259)
+  let phaseFlag := Wired.Slot.report
+  check "an accepted three-quarter turn and a rejected sample have distinct flags"
+    (phaseFlag ((true,true),true,3) == ((false,true),true) &&
+     (phaseFlag ((true,false),true,3)).1.1 &&
+     phaseFlag ((false,false),false,3) == ((false,false),false))
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -371,3 +389,4 @@ def main : IO Unit := do
   check "the argument and the coefficient use distinct rows"
     (tab (Wired.Digits.address 1 2 a3) &&
       !tab (Wired.Digits.address 1 2 (p:=3) (true,0,(true,true),2)))
+  inverseChecks
