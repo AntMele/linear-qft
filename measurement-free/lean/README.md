@@ -2,7 +2,7 @@
 
 [Paper](../paper/measurement-free-qft.pdf) · [LaTeX source](../paper/main.tex) · [Proof map](ProofMap.md) · [Source folders](#source-folders) · [Build instructions](#reproducing-the-checks)
 
-**Theorem I.1 is partially formalized.** For the QFT and controlled QFT at diamond error $2^{-n}$, Lean verifies two different circuits. One has a [subquadratic gate count](UnitaryQFT/Synthesis/Subquadratic.lean) and uses $O(n^{\log_2 3})$ gates and auxiliary qubits. The other uses [linear workspace](UnitaryQFT/Synthesis/Space.lean) and $O(n^2)$ gates. The linear gate upper bound remains conditional on two circuit estimates in Appendix G.
+**Theorem I.1 is partially formalized.** For the QFT and controlled QFT at diamond error $2^{-n}$, Lean verifies two different circuits. One has a [subquadratic gate count](UnitaryQFT/Synthesis/Subquadratic.lean) and uses $O(n^{\log_2 3})$ gates and auxiliary qubits. The other uses [linear workspace](UnitaryQFT/Synthesis/Space.lean) and $O(n^2)$ gates. The linear gate upper bound remains conditional on the masking and Taylor sampling bounds in Appendices G and K.
 
 ## What Lean proves
 
@@ -12,13 +12,14 @@
 * **Binary decoding.** For sufficiently large $k$, [`Voting.physical_linear`](UnitaryQFT/Synthesis/LinearReadout.lean) gives a systematic encoder of length at most $4k$. Both encoding and decoding use $O(k)$ gates. With independent flip probabilities at most $2^{-48}$, the probability that decoding fails for any message is at most $k^{-5}$.
 * **Coherent erasure.** [`Readout.linear_physical`](UnitaryQFT/Synthesis/LinearReadout.lean) erases the labels of $k$ Fourier states of $q$ qubits each with joint error at most $1/12$ on the labeled subspace. At the dyadic sizes used in the proof, it takes $O(kq)$ gates.
 * **Cyclic checks.** [`Fixed.fixed_rate`](UnitaryQFT/Product/FixedChecks.lean) gives checks for pairs of Fourier labels whose combined weight is at most a fixed fraction of the array size. Both checks have linear arithmetic cost. The proof uses [bipartite Ramanujan graphs](UnitaryQFT/Frontier/).
+* **Classical costs.** Lean checks the [table updates](UnitaryQFT/Classical/TableError.lean), the [choice of subword width](UnitaryQFT/Classical/Simulation.lean) and the [cost of writing the gate list](UnitaryQFT/Classical/Listing.lean) given explicit bounds on the component algorithms.
 
 ## What remains open
 
-[`Fixed.bounds_of_local`](UnitaryQFT/Product/FixedUpper.lean) gives both transforms with $O(n+m)$ gates and $O(b)$ auxiliary qubits under the single hypothesis `LocalPhases`. It asks for two [linear-size circuits](UnitaryQFT/Product/FixedTrial.lean) at exponential accuracy.
+[`Fixed.bounds_of_local`](UnitaryQFT/Product/FixedUpper.lean) gives both transforms with $O(n+m)$ gates and $O(b)$ auxiliary qubits under the hypothesis `LocalPhases`. It has two parts.
 
-1. `Masked` implements the array of product phases after the change of modulus, with prescribed bounds on the residual and its Fourier coefficients in both arguments.
-2. `Correction` implements the small phase left over when we split the original inputs into chunks.
+1. [`TranscriptMask`](UnitaryQFT/Product/MaskInput.lean) requires a linear-size circuit for the accepted amplitudes in Appendix G.3, together with the uniform error and Fourier tail bounds for those amplitudes. Lean then checks both correlations and the change of modulus.
+2. [`LinearSelection`](UnitaryQFT/Product/FixedUpper.lean) requires a linear-size reversible circuit for the three flags of a sampled Taylor term in Appendix K. Lean [constructs a sampler](UnitaryQFT/Product/TinyWeights.lean) with the required probabilities using an exponential table. The linear cost is open.
 
 [`Fixed.product_of_local`](UnitaryQFT/Product/FixedUpper.lean) proves that these two estimates suffice to implement $\exp(2\pi ixy/2^s)$ on two $s$-bit registers with $O(s)$ gates and work qubits and joint error at most $2^{-s}$. The [unconditional construction](UnitaryQFT/Arithmetic/Phase.lean) uses $O(s^{\log_2 3})$ gates and work qubits.
 
@@ -35,6 +36,7 @@ The deterministic quasilinear time bound for generating the gate list is a separ
 | Reversible multiplication and phase gradients | [Arithmetic](UnitaryQFT/Arithmetic/) |
 | Individual and batched product phases | [Product](UnitaryQFT/Product/) · [Phases](UnitaryQFT/Phases/) · [Shifts](UnitaryQFT/Shifts/) |
 | Cyclic checks and their graph construction | [FixedChecks](UnitaryQFT/Product/FixedChecks.lean) · [Ramanujan](UnitaryQFT/Product/Ramanujan.lean) · [CSLib Frontier](UnitaryQFT/Frontier/) |
+| Classical preprocessing and gate-list costs | [Classical](UnitaryQFT/Classical/) |
 | Assembly and cost of the finite circuits | [Main.lean](UnitaryQFT/Main.lean) · [Synthesis](UnitaryQFT/Synthesis/) |
 
 ## Reproducing the checks

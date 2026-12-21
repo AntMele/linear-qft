@@ -10,7 +10,7 @@ All names below are in the `UnitaryQFT` namespace.
 | Subquadratic gate count | [`FiniteWidth.subquadratic` and `subquadratic_exponential`](UnitaryQFT/Synthesis/Subquadratic.lean) |
 | Linear binary decoder and coherent erasure | [`Voting.physical_linear` and `Readout.linear_physical`](UnitaryQFT/Synthesis/LinearReadout.lean) |
 | Fixed-degree cyclic checks with linear arithmetic cost | [`Product.Cyclic.Fixed.fixed_rate`](UnitaryQFT/Product/FixedChecks.lean) |
-| Linear gate bound assuming the two local phase estimates | [`Product.Cyclic.Fixed.bounds_of_local`](UnitaryQFT/Product/FixedUpper.lean) |
+| Linear gate bound assuming the mask and sampler estimates | [`Product.Cyclic.Fixed.bounds_of_local`](UnitaryQFT/Product/FixedUpper.lean) |
 | Diamond-norm error for the ideal channel | [`Dyadic.ideal_arbitrary`](UnitaryQFT/Paper/Accuracy.lean) |
 
 ## 1. Accuracy with ideal operations
@@ -49,12 +49,17 @@ A separate construction gives [`FiniteWidth.subquadratic_exponential`](UnitaryQF
 
 ### Where the linear gate bound is conditional
 
-[`Product.Cyclic.Fixed.bounds_of_local`](UnitaryQFT/Product/FixedUpper.lean) proves [`CircuitBounds`](UnitaryQFT/Synthesis/ShortBounds.lean) under one explicit hypothesis, `LocalPhases`. The conclusion is $O(n+m)$ gates and $O(b)$ auxiliary qubits for both transforms, hence $O(n)$ gates and space at error $2^{-n}$. The hypothesis consists of two [circuit estimates](UnitaryQFT/Product/FixedTrial.lean) in Appendix G. Both require linear cost and exponentially small error for all sufficiently large widths.
+[`Product.Cyclic.Fixed.bounds_of_local`](UnitaryQFT/Product/FixedUpper.lean) proves [`CircuitBounds`](UnitaryQFT/Synthesis/ShortBounds.lean) under one explicit hypothesis, `LocalPhases`. The conclusion is $O(n+m)$ gates and $O(b)$ auxiliary qubits for both transforms, hence $O(n)$ gates and space at error $2^{-n}$. The hypothesis has two parts. Both concern sufficiently large input widths.
 
-* **Masked array.** `Masked` requires the diagonal amplitudes of the circuit after the change of modulus to agree with the desired phase times a residual close to one, up to the allowed error. We need bounds on the Fourier tails of that same residual in each argument.
-* **Phase correction.** `Correction` requires a circuit for the remaining small phase in Section G.6. [`chunk_wiring`](UnitaryQFT/Product/ChunkWiring.lean) already proves the decomposition into the selected chunk pairs and that remainder.
+* **Appendix G.3.** [`TranscriptMask`](UnitaryQFT/Product/MaskInput.lean) requires a linear-size circuit for a column of accepted amplitudes. The transcript is a register in a unitary circuit. The ideal amplitudes must satisfy the norm, uniform error and two Fourier tail estimates in `MaskInput`. We choose the budget in $y$ first so that decreasing the budget in $x$ preserves the error exponent in $y$.
+* **Appendix K.** [`LinearSelection`](UnitaryQFT/Product/FixedUpper.lean) requires a reversible circuit of linear cost for [`Tiny.Sampler`](UnitaryQFT/Product/TinyWeights.lean). It uses a word of fair bits to select a monomial and reports whether to reject it, its sign and whether to multiply by $i$. The error in the probability of each monomial must be at most $2^{-29s}$. Since there are [at most $2^{28s}$ terms](UnitaryQFT/Product/TinyTaylor.lean), the total error is at most $2^{-s}$. A truth table meets the accuracy requirement at exponential cost.
 
-Given these estimates, [`assemble`](UnitaryQFT/Product/FixedTrial.lean) combines the two circuits with the cyclic checks. [`linear_trials` and `product_of_local`](UnitaryQFT/Product/FixedUpper.lean) account for the [array dimensions](UnitaryQFT/Product/DyadicSizes.lean), [arithmetic](UnitaryQFT/Product/FixedCostRate.lean) and [calibration](UnitaryQFT/Product/Calibrate.lean). This gives $\exp(2\pi ixy/2^s)$ on $s$-bit inputs with joint error at most $2^{-s}$ and linear cost at every width. [`circuit_bounds_of_product`](UnitaryQFT/Synthesis/LinearReadout.lean) then gives the QFT and controlled QFT.
+From these hypotheses Lean proves the two estimates used by [`assemble`](UnitaryQFT/Product/FixedTrial.lean).
+
+1. For `Masked`, Lean bounds the error after [both correlations](UnitaryQFT/Product/MaskStability.lean) by four times the column error, [implements the correlations](UnitaryQFT/Product/RepresentCorrelation.lean) and [changes the modulus](UnitaryQFT/Product/RepresentMasked.lean). [`Transfer.masked_second`](UnitaryQFT/Product/TransferMasked.lean) carries the two Fourier tails over to the cyclic arrays. [`from_correlation`](UnitaryQFT/Product/MaskRates.lean) accounts for the two support budgets.
+2. For `Correction`, the [chunk decomposition](UnitaryQFT/Product/ChunkWiring.lean) leaves a small phase. [`listed_accurate`](UnitaryQFT/Product/RemainderList.lean) approximates it by a list of signed bit products with error at most $2^{-s}$. [`Tiny.of_selection`](UnitaryQFT/Product/TinyCircuit.lean) averages the flags and removes the factor $1/2$ with one amplification step.
+
+Finally, `assemble` combines the two circuits with the cyclic checks. [`linear_trials` and `product_of_local`](UnitaryQFT/Product/FixedUpper.lean) account for the [array dimensions](UnitaryQFT/Product/PaperSizes.lean) for chunks of $\Theta(\log^4 s)$ bits, [arithmetic](UnitaryQFT/Product/FixedCostRate.lean) and [calibration](UnitaryQFT/Product/Calibrate.lean). This gives $\exp(2\pi ixy/2^s)$ on $s$-bit inputs with joint error at most $2^{-s}$ and linear cost at every width. [`circuit_bounds_of_product`](UnitaryQFT/Synthesis/LinearReadout.lean) then gives the QFT and controlled QFT.
 
 ### What is already proved for the checks and masks
 
@@ -89,6 +94,16 @@ The premise on this route is [`Dyadic.FiniteImplementation K G`](UnitaryQFT/Pape
 | Appendices D and J | [Signed cancellation and product-phase error](UnitaryQFT/Phases/Product.lean), [linear-size encoders](UnitaryQFT/Phases/Encoder.lean), [distance and cutoff bounds](UnitaryQFT/Phases/Construction.lean), and [pivot identities](UnitaryQFT/Phases/Pivots.lean) | The [implementation](UnitaryQFT/Synthesis/Finite.lean) still requires the local product phases and a linear cost bound for sampling. [Selector generation](UnitaryQFT/Encoding/SelectorBound.lean) reduces the latter to the cost of processing the requests. |
 | Appendices F–I | [Transition law](UnitaryQFT/Subword/Estimate.lean), [recovery given the binary decoder guarantee](UnitaryQFT/Subword/Recovery.lean), and [subword overlap estimates](UnitaryQFT/Subword/Overlap.lean) | Implement both local phases and combine the resulting short product-phase circuits with the subword construction. |
 | Appendices E and K–M | [Ideal Taylor correction](UnitaryQFT/Quantum/Ideal.lean), [inverse series](UnitaryQFT/Inverse/Power.lean), [rounding and cutoff bounds](UnitaryQFT/Inverse/Cutoff.lean), and [inverse overlap](UnitaryQFT/Inverse/Normalize.lean) | Implement the coefficient choices, routing, small phases and all three normalization factors at linear total cost. |
-| Theorem I.1 | The linear quantum upper bound follows from the two local phase estimates | Construct a deterministic generator for the full gate list and verify the claimed classical bit complexity. |
+| Theorem I.1 | The linear quantum upper bound follows from the mask and sampler estimates | Construct a deterministic generator for the full gate list and verify the claimed classical bit complexity. |
 
 The encoder for Appendix J uses the [shared graph construction](../../adaptive/LinearQFT/Expanders/) in place of the particular construction in Appendix J. Its existence and linear addition counts do not give the running time of a program that lists all the gates.
+
+## 4. Classical preprocessing
+
+Let $P=2^p$ be the short transform width and $s_0$ the subword width.
+
+* [`simulation_cost`](UnitaryQFT/Classical/Simulation.lean) chooses $s_0$ so that two simulations costing $O(2^{Cs_0})$ each and the stated cubic table work together cost $O(P)$. Here $C$ is a fixed constant in the simulation bound.
+* [`Table.short_tables`](UnitaryQFT/Classical/TableError.lean) verifies the [updates and arithmetic counts](UnitaryQFT/Classical/Table.lean). Starting from a table with residual error at most $2^{-s_0}$, a constant number of rounds suffices for error $2^{-16B}$ when $B=O(p+1)$.
+* [`listing_cost`](UnitaryQFT/Classical/Listing.lean) counts one generation of the short circuit and the cost of writing its repeated calls. Given the stated component costs and $m=\lceil\log_2(1/\varepsilon)\rceil$, this gives $O(n\log(2n)+m\log^d(2m))$ for a fixed $d\ge1$.
+
+The table calculation counts arithmetic operations. A proof of the full classical bit bound still needs the seed simulator, the bit cost of its arithmetic, a uniform short-circuit generator and the cost of emitting each instruction.

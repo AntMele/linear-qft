@@ -20,7 +20,7 @@ We study how many elementary gates are needed to approximate the quantum Fourier
 | [Subquadratic gate count](measurement-free/lean/UnitaryQFT/Synthesis/Subquadratic.lean) | $O(n^{\log_2 3})$ | $O(n^{\log_2 3})$ |
 | [Linear workspace](measurement-free/lean/UnitaryQFT/Synthesis/Space.lean) | $O(n^2)$ | $O(n)$ |
 
-Lean verifies the [linear-size binary decoder](measurement-free/lean/UnitaryQFT/Synthesis/LinearReadout.lean) and [cyclic checks](measurement-free/lean/UnitaryQFT/Product/FixedChecks.lean). The [linear gate bound](measurement-free/lean/UnitaryQFT/Product/FixedUpper.lean) still assumes two circuit estimates in Appendix G. The [proof map](measurement-free/lean/ProofMap.md) explains both estimates and the separate question of how fast we can generate the gate list.
+Lean verifies the [linear-size binary decoder](measurement-free/lean/UnitaryQFT/Synthesis/LinearReadout.lean) and [cyclic checks](measurement-free/lean/UnitaryQFT/Product/FixedChecks.lean). The [linear gate bound](measurement-free/lean/UnitaryQFT/Product/FixedUpper.lean) still assumes the masking and Taylor sampling bounds in Appendices G and K. The [proof map](measurement-free/lean/ProofMap.md) explains both estimates and the separate question of how fast we can generate the gate list.
 
 ## Reproducing the checks
 

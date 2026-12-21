@@ -35,7 +35,7 @@ At diamond error $2^{-n}$, Lean proves a lower bound of $n$ gates for both trans
 | [Subquadratic gate count](lean/UnitaryQFT/Synthesis/Subquadratic.lean) | $O(n^{\log_2 3})$ | $O(n^{\log_2 3})$ |
 | [Linear workspace](lean/UnitaryQFT/Synthesis/Space.lean) | $O(n^2)$ | $O(n)$ |
 
-Lean verifies the [linear-size binary decoder](lean/UnitaryQFT/Synthesis/LinearReadout.lean) and [cyclic checks](lean/UnitaryQFT/Product/FixedChecks.lean). The [linear gate bound](lean/UnitaryQFT/Product/FixedUpper.lean) still assumes two circuit estimates in Appendix G. The [proof map](lean/ProofMap.md) explains both estimates and the separate question of how fast we can generate the gate list. See the [build instructions](lean/#reproducing-the-checks).
+Lean verifies the [linear-size binary decoder](lean/UnitaryQFT/Synthesis/LinearReadout.lean) and [cyclic checks](lean/UnitaryQFT/Product/FixedChecks.lean). The [linear gate bound](lean/UnitaryQFT/Product/FixedUpper.lean) still assumes the masking and Taylor sampling bounds in Appendices G and K. The [proof map](lean/ProofMap.md) explains both estimates and the separate question of how fast we can generate the gate list. See the [build instructions](lean/#reproducing-the-checks).
 
 ## Reproducing the paper and checks
 
