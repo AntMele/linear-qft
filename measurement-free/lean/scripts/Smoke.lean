@@ -1,3 +1,4 @@
+import UnitaryQFT.Arguments.Certified
 import UnitaryQFT.Encoder.Traffic
 import UnitaryQFT.Logic.Edges
 import UnitaryQFT.Wired.Batch
@@ -230,3 +231,17 @@ def main : IO Unit := do
   check "one stored destination per incident edge on a test machine"
     ((Wired.Encoder.neighbor reader 0 ⟨0,Wired.Encoder.width_pos ..⟩ 0).val == 0 &&
       Wired.Encoder.visits reader 2 == (8+32)*1024)
+
+  let m := Wired.Arguments.retain oneIndex 2
+  let pairOrder := Wired.joinOrder (Wired.Arguments.switches oneIndex) (oneIndex.bits 2)
+  let maskOrder := Wired.joinOrder (Wired.joinOrder pairOrder (oneIndex.bits 2))
+    (Wired.wordOrder m.extra)
+  let masked := Wired.compile m.code maskOrder
+  check "one mask bit controls both bits of a word"
+    (masked.length == 74 && (List.range 8).all fun i =>
+      amplitude masked (i+8*(if i%2 == 1 then i/2 else 0)) i == Exact.Coeff.one.scale masked.length)
+  let pad := Wired.copy (Wired.wordOrder 3) (A := LinearQFT.Word 2)
+    (B := LinearQFT.Word 3) (Wired.Arguments.padWire 2 3)
+  let padded := Wired.compile pad (Wired.joinOrder (Wired.wordOrder 2) (Wired.wordOrder 3))
+  check "an aligned two-bit word leaves the low bit zero"
+    ((List.range 4).all fun i => amplitude padded (i+4*(2*i)) i == Exact.Coeff.one.scale padded.length)
