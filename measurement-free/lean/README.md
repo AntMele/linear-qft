@@ -46,6 +46,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 | Classical preprocessing and gate-list costs | [Classical](UnitaryQFT/Classical/) |
 | Uniform encoders and their wiring | [Encoder](UnitaryQFT/Encoder/) |
 | Reversible computations and the circuits for phase batches | [Logic](UnitaryQFT/Logic/) · [Wired](UnitaryQFT/Wired/) · [Arguments](UnitaryQFT/Arguments/) · [BitPlans](UnitaryQFT/BitPlans/) · [Pivots](UnitaryQFT/Pivots/) · [Payloads](UnitaryQFT/Payloads/) |
+| Signed product batches and sparse record routing | [Outer](UnitaryQFT/Outer/) · [Compact](UnitaryQFT/Compact/) |
 | Short products and coherent Taylor approximation | [Inner](UnitaryQFT/Inner/) · [Series](UnitaryQFT/Series/) · [Small](UnitaryQFT/Small/) |
 | Product and Fourier seed generation and calibration | [SeedMaker](UnitaryQFT/SeedMaker/) · [Bootstrap](UnitaryQFT/Bootstrap/) · [Calibration](UnitaryQFT/Calibration/) |
 | Final calibration, overlapping blocks and controlled output lists | [Amplifier](UnitaryQFT/Amplifier/) · [Listing](UnitaryQFT/Listing/) |

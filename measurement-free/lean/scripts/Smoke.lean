@@ -1,3 +1,4 @@
+import UnitaryQFT.Compact.Bound
 import UnitaryQFT.SeedMaker.Tables
 import UnitaryQFT.Small.Trial
 import UnitaryQFT.Inner.Stage
@@ -317,3 +318,20 @@ def main : IO Unit := do
   check "the first valid circuit is selected after a failed trial"
     ((([⟨7,high⟩,⟨7,exactProduct⟩] : List Bootstrap.ProductList).find?
       (Wired.SeedMaker.check 3)).map (fun X => X.gates.length) == some exactProduct.length)
+
+  let edges : Wired.Compact.Ports 4 3 2 :=
+    fun i j => if i = 0 then (if j = 0 then 2 else 1)
+      else if i = 1 then (if j = 0 then 1 else 0) else 0
+  let flags : Wired.Compact.Marks 4 := fun i => i != 3
+  let data : Wired.Compact.Words 4 4 := fun i => i.val + 5
+  let route := Wired.Compact.paths edges 3 flags
+  let result := Wired.Compact.move edges 3 (flags,data)
+  check "the last sender must wait for the other two to move"
+    (!Wired.Compact.paths edges 2 flags (2,0) && route (2,0))
+  check "only the three marked records reach the outputs in reverse order"
+    ((List.finRange 3).all result.1 &&
+      result.2 0 == 7 && result.2 1 == 6 && result.2 2 == 5)
+  let replies : Wired.Compact.Words 3 4 := fun i => i.val + 1
+  let received := Wired.Compact.back edges route replies
+  check "each marked record retrieves its reply through the same route"
+    (received 0 == 3 && received 1 == 2 && received 2 == 1 && received 3 == 0)

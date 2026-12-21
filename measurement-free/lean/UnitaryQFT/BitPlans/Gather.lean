@@ -19,7 +19,7 @@ variable {A B D I : Type} [Reg A] [Reg B] [Reg D]
 namespace Code
 
 @[inline] def write (c : Code f n) (e : Pos B ≃ Fin b) : Circuit (A × B) :=
-  c.plan.act e (copy e (readsId B))
+  c.plan.act e (copy e Sum.inr)
 
 omit [Fintype A] [Fintype B] in
 theorem write_size (c : Code f n) (e : Pos B ≃ Fin b) :
