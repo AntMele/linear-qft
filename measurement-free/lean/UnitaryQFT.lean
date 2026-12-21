@@ -719,3 +719,11 @@ import UnitaryQFT.Synthesis.TruncatedCircuit
 import UnitaryQFT.Synthesis.TruncatedCost
 import UnitaryQFT.Synthesis.WordCost
 import UnitaryQFT.Synthesis.WordLayers
+import UnitaryQFT.Wired.Adjoint
+import UnitaryQFT.Wired.Basic
+import UnitaryQFT.Wired.Conditional
+import UnitaryQFT.Wired.Cubic
+import UnitaryQFT.Wired.Hide
+import UnitaryQFT.Wired.Place
+import UnitaryQFT.Wired.Sequential
+import UnitaryQFT.Wired.View

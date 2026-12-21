@@ -1,3 +1,4 @@
+import UnitaryQFT.Wired.Conditional
 import UnitaryQFT.Bootstrap.Tables
 import UnitaryQFT.GraphProgram.Verified
 import UnitaryQFT.Amplifier.Generate
@@ -136,3 +137,18 @@ def main : IO Unit := do
     (!(Bootstrap.probe 4 1 fourBit).out && !(Bootstrap.passes 4 1 fourBit))
   check "search over three wires includes all one-gate lists"
     ((Search.enumerate 3 1).length == 13 && (Search.enumerate 3 2).length == 157)
+
+  let w := Wired.literal (A:=LinearQFT.Word 2) (n:=2) (a:=0) (Equiv.refl _) pairQft
+  let xy := Wired.seq w (Wired.adj w)
+  check "numbered gates on the same pair of wires"
+    (Wired.compile xy (Equiv.refl _) == pairQft ++ Binary.backwards pairQft)
+  let ctrl := Wired.conditional (n:=2) (Equiv.refl _) w
+  check "control includes the entire physical list"
+    (Wired.compile ctrl (Wired.flagOrder (A:=LinearQFT.Word 2) (n:=2) (Equiv.refl _)) ==
+     Listing.Control.withControl (n:=2) (w:=0) pairQft)
+  let half := Wired.literal (A:=LinearQFT.Word 0) (n:=0) (a:=2)
+    (Equiv.refl _) [.H 0,.H 1]
+  let wave := Wired.amplifyList (n:=0) (Equiv.refl _) half
+  let allGates := Wired.compile wave (n:=0) (Equiv.refl _)
+  check "amplification includes the full workspace"
+    (allGates == Amplifier.regroup 0 2 3 (Amplifier.triple 0 2 [.H 0,.H 1]))
