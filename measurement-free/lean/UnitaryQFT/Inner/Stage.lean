@@ -33,7 +33,7 @@ theorem candidate_guarantee (q : Split w h n t m) (u : z.Fits n (2*h))
       Y.gates.length ≤ (ratio z C j g+100)*w ∧
       ∀ x y, ‖Seed.diagonal s Y.gates x y - χ (x*y)‖ ≤ 1/(2:ℝ)^a := by
   obtain ⟨k,hk,hv⟩ := combined_has q u hx hj hd hc
-  obtain ⟨hl,hu,he⟩ := export_size hs (combined_size q u hx hg j k)
+  obtain ⟨hl,hu,he⟩ := export_size hs (combined_size (X:=X) (C:=C) q u ⟨hx.2.1,hx.2.2.1⟩ hg j k)
   exact ⟨k,hk,hl,hu,he,export_error hs (hv.weaken (spend z q hb))⟩
 
 theorem smaller_seed :

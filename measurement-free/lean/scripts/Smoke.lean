@@ -1,3 +1,4 @@
+import UnitaryQFT.SeedMaker.Tables
 import UnitaryQFT.Small.Trial
 import UnitaryQFT.Inner.Stage
 import UnitaryQFT.Payloads.Certified
@@ -300,3 +301,19 @@ def main : IO Unit := do
       Wired.Small.turnFlags ((true,true),k.testBit 0,k.testBit 1) == Wired.Series.flag true (k+1))
   check "a rejected term is ignored in the constant half of the sample"
     (Wired.Small.turnFlags ((false,false),true,true) == Wired.Series.flag true 0)
+
+  let phasePair (a b : Fin 7) (h : a ≠ b) : List (Gate 7) :=
+    [.T a,.T b] ++ Listing.Control.xorT a b h
+  let signPair (a b : Fin 7) (h : a ≠ b) := phasePair a b h ++ phasePair a b h
+  let carry : List (Gate 7) := [.H 6] ++
+    Listing.Control.ccz 0 3 6 (by decide) (by decide) (by decide) ++ [.H 6]
+  let high := phasePair 0 4 (by decide) ++ phasePair 1 3 (by decide) ++
+    signPair 2 3 (by decide) ++ signPair 1 4 (by decide) ++ signPair 0 5 (by decide)
+  let exactProduct := carry ++ [.T 6] ++ carry ++ high
+  check "the trace test accepts an exact three-bit product phase"
+    (Wired.SeedMaker.probe 3 exactProduct).out
+  check "the trace test rejects omission of the lowest product bit"
+    (!(Wired.SeedMaker.probe 3 high).out)
+  check "the first valid circuit is selected after a failed trial"
+    ((([⟨7,high⟩,⟨7,exactProduct⟩] : List Bootstrap.ProductList).find?
+      (Wired.SeedMaker.check 3)).map (fun X => X.gates.length) == some exactProduct.length)

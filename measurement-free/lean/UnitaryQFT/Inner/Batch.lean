@@ -44,7 +44,7 @@ theorem precision_bounds (z : Setup) (n s : ℕ) :
 
 def shortFactor (z : Setup) (C j : ℕ) := 500000*(z.charge C j+5)
 
-theorem short_size (h : z.Fits i.count s) (hx : X.Fits s C) (j k : ℕ) :
+theorem short_size (h : z.Fits i.count s) (hx : Inner.Sized X s C) (j k : ℕ) :
     Size (z.short i h.toRoom j X k) (z.shortFactor C j*i.count*(s+1)) := by
   have hw := (z.precision_bounds i.count s).2
   rw [add_mul,one_mul] at hw

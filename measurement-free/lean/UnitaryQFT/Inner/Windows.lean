@@ -71,7 +71,7 @@ variable {z : Setup} {C j : ℕ} {X : Bootstrap.ProductList}
   pullList (A:=Shift w) (B:=Input (Fin n) (2*h)) (Arguments.pairOrder (Index.fin n) (2*h)) (wires w h n)
     (z.short (s:=2*h) (Index.fin n) u j X k)
 
-theorem major_size (w : ℕ) (u : z.Fits n (2*h)) (hx : X.Fits (2*h) C) (j k : ℕ) :
+theorem major_size (w : ℕ) (u : z.Fits n (2*h)) (hx : Inner.Sized X (2*h) C) (j k : ℕ) :
     Size (major w u.toRoom j X k) ((z.shortFactor C j+98)*n*(2*h+1)) := by
   apply (pullList_size (Setup.short_size (i:=Index.fin n) u hx j k)
     (Arguments.pairOrder (Index.fin n) _) (wires w h n)).mono

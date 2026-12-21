@@ -20,6 +20,10 @@ variable {I : Type} [Fintype I] [DecidableEq I] {i : Index I} {r : Reader}
 open Calibration Payloads
 
 
+/-- Incorrect trials must fit the gate budget as well. -/
+def Sized (X : Bootstrap.ProductList) (s C : ℕ) :=
+  X.width ≤ C*s ∧ X.gates.length ≤ C*s
+
 namespace Setup
 
 variable {z : Setup} {C j : ℕ} {X : Bootstrap.ProductList}
@@ -30,10 +34,10 @@ def cells (z : Setup) (i : Index I) (h : z.Room i.count s) (j : ℕ)
     (X : Bootstrap.ProductList) :=
   z.generate i h (localList s j X.gates)
 
-theorem cells_size (h : z.Fits i.count s) (hx : X.Fits s C) (j : ℕ) :
+theorem cells_size (h : z.Fits i.count s) (hx : Inner.Sized X s C) (j : ℕ) :
     Size (z.cells i h.toRoom j X) (z.charge C j*i.count*(s+1)) := by
   let M := Classical.choice (z.matrices i h.nonempty)
-  have hc := local_size j X.gates h.word hx.2.1 hx.2.2.1
+  have hc := local_size j X.gates h.word hx.1 hx.2
   have he : z.group ≤ i.count :=
     (Nat.le_mul_of_pos_right _ (by omega : 0 < 3*(Nat.clog 2 s+1))).trans h.large
   have ht : Nat.clog 2 s ≤ i.count := le_trans

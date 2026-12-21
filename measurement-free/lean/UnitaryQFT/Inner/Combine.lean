@@ -27,7 +27,7 @@ def ratio (z : Setup) (C j g : ℕ) :=
   (z.shortFactor C j+98)*3 + 891*(9*g+515+3+9*64)+129
 
 theorem combined_size (q : Split w h n t m) (u : z.Fits n (2*h))
-    (hx : X.Fits (2*h) C) (hc : v.Cost (g*w)) (j k : ℕ) :
+    (hx : Inner.Sized X (2*h) C) (hc : v.Cost (g*w)) (j k : ℕ) :
     Size (combine u.toRoom j X v k) (ratio z C j g*w) := by
   apply ((major_size w u hx j k).seq (Series.build_size (bothOrder w) hc)).mono
   unfold ratio Series.gates
