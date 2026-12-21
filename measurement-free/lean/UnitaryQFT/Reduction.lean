@@ -13,22 +13,24 @@ open scoped Matrix.Norms.L2Operator
 /-- The gate and joint-error part of Lemma III.2. K absorbs the threshold
 and the inverse exponential rate. The same constant G bounds the width of
 the work register, clean scratch space and gate count per input qubit. -/
+def ShortAt (P k G : ℕ) : Prop :=
+  ∃ w ≤ G * P, Realized (qft P) (0 : Word w) (G * P) (G * P) (1 / 2^k)
+
 def Short (K G : ℕ) : Prop :=
-  ∀ P k : ℕ, (∃ r : ℕ, P = 2^r) → K * (k+1) ≤ P →
-    ∃ w ≤ G * P, Realized (qft P) (0 : Word w) (G * P) (G * P) (1 / 2^k)
+  ∀ P k : ℕ, (∃ r : ℕ, P = 2^r) → K * (k+1) ≤ P → ShortAt P k G
 
 variable {n m b L K G w : ℕ} {ε d : ℝ}
 
 /-- Assemble a circuit with a fixed set of work qubits. Every leaf
 uses the same short transform, padded to the requested width. -/
-theorem assemble (s : Layout b n L) (hd : 0 ≤ d)
-    (h : Realized (qft (2*b)) (0 : Word w) (G * (2*b)) (G * (2*b)) d) :
+theorem assemble {a : ℕ} (s : Layout b n L) (hd : 0 ≤ d)
+    (h : Realized (qft (2*b)) (0 : Word w) (G * (2*b)) a d) :
     Realized (qft n) ((0 : Word (2*b)),(0 : Word w))
-      (calls L * (2*b + G * (2*b))) (G * (2*b)) (calls L * d + truncError b L) := by
+      (calls L * (2*b + G * (2*b))) a (calls L * d + truncError b L) := by
   let E := Word (2*b) × Word w
   let z : E := (0,0)
   have he (i : ℕ) : ∃ U : Sq (Word i × E), i ≤ 2*b →
-      Routed U (2*b + G*(2*b)) (G * (2*b)) ∧ Near (U * init (Word i) z) (init (Word i) z * qft i) d := by
+      Routed U (2*b + G*(2*b)) a ∧ Near (U * init (Word i) z) (init (Word i) z * qft i) d := by
     by_cases hi : i ≤ 2*b
     · obtain ⟨U,hu⟩ := padded h hd hi
       exact ⟨U,fun _ => hu⟩
@@ -82,7 +84,9 @@ def Target (n m K G : ℕ) (ε : ℝ) : Prop :=
       init (Word n) ((0 : Word P),(0 : Word w)) * qft n‖ ≤ ε/2 ∧
     Process.diamond (reduced W (0,0)) (fourierChannel n) ≤ ε
 
-theorem reduction (hs : Short K G) (hk : 0 < K) (hn : 0 < n)
+/-- For a fixed size and precision we only need one short circuit. -/
+theorem reduction_at (hs : ∀ P k : ℕ, (∃ r : ℕ, P = 2^r) → K * (k+1) ≤ P →
+    P ≤ 20 * K * bits n m → ShortAt P k G) (hk : 0 < K) (hn : 0 < n)
     (hm : 1 / (2:ℝ)^m ≤ ε) : Target n m K G ε := by
   let b := blockSize (5*K) n m
   have ht := (bit_range hn m).1
@@ -97,7 +101,7 @@ theorem reduction (hs : Short K G) (hk : 0 < K) (hn : 0 < n)
   have hsize : K * (bits n m + 4 + 1) ≤ 2*b := by
     have := Nat.mul_le_mul_left K (show bits n m + 4 + 1 ≤ 10*bits n m by omega)
     linarith
-  obtain ⟨w,hw,h⟩ := hs (2*b) (bits n m + 4) hp hsize
+  obtain ⟨w,hw,h⟩ := hs (2*b) (bits n m + 4) hp hsize (by linarith)
   obtain ⟨L,⟨s⟩⟩ := layout_exists (b := b) (by omega) hn
   obtain ⟨W,hW,he⟩ := assemble s (tolerance_pos n m).le h
   obtain ⟨ha,hg'⟩ := resources s hu hw
@@ -109,6 +113,10 @@ theorem reduction (hs : Short K G) (hk : 0 < K) (hn : 0 < n)
   have hj := he.mono (error_budget s hc hm)
   refine ⟨2*b,w,W,ha,cost,Compiler.of_gates cost,(operator_error_iff _ _ hd).mp hj,?_⟩
   exact (joint_diamond cost.iso (qft_iso n) hd hj).trans (by linarith)
+
+theorem reduction (hs : Short K G) (hk : 0 < K) (hn : 0 < n)
+    (hm : 1 / (2:ℝ)^m ≤ ε) : Target n m K G ε :=
+  reduction_at (fun P k hp hsize _ => hs P k hp hsize) hk hn hm
 
 def precision (ε : ℝ) := ⌈Real.logb 2 (1/ε)⌉₊
 

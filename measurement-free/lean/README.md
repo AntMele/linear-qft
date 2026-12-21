@@ -2,17 +2,24 @@
 
 [Paper](../paper/measurement-free-qft.pdf) · [LaTeX source](../paper/main.tex) · [Proof map](ProofMap.md) · [Main statements](UnitaryQFT/Paper/Accuracy.lean)
 
-**Partial formalization of *A linear-size quantum Fourier transform at exponential accuracy*.** Lean checks the approximation guarantee for the ideal construction and the gate lower bounds. The upper bounds for circuits over Hadamard, $T$ and CNOT are conditional. The full Theorem I.1 remains open in Lean.
+**Theorem I.1 is partially formalized.** Lean proves the error and workspace bounds for the QFT and its controlled version with a larger gate count. At diamond error $2^{-n}$, the verified upper bound is $O(n^2)$ gates and $O(n)$ auxiliary qubits. The linear gate count in the paper still depends on two circuit constructions.
 
 ## What Lean proves
 
-* **Accuracy.** For any $n$ and $\varepsilon>0$, [`Dyadic.ideal_arbitrary`](UnitaryQFT/Paper/Accuracy.lean) gives an explicit trace-preserving channel within diamond distance $\varepsilon$ of the $n$-qubit QFT. This construction uses ideal word operations, state preparations and the exact comparison overlap. The theorem places no bound on their implementation cost.
-* **Lower bounds.** Any circuit over Hadamard, $T$ and CNOT with diamond error below one uses at least $n$ gates for the [QFT](UnitaryQFT/Bounds/Lower.lean) or the [controlled QFT](UnitaryQFT/Bounds/ControlledLower.lean), even when work registers are discarded. Each gate in this alphabet can change at most one computational-basis bit. The paper's $n/2$ argument applies to a larger gate set.
-* **Conditional upper bounds.** Given [`Dyadic.FiniteImplementation`](UnitaryQFT/Paper/Accuracy.lean), Lean proves the gate, auxiliary-qubit and error bounds for both transforms. The same circuit satisfies the joint operator-norm and diamond-norm bounds. At $\varepsilon=2^{-n}$, [`Dyadic.finite_exponential`](UnitaryQFT/Paper/Accuracy.lean) bounds the gates and all auxiliary qubits by $Cn$ for a constant $C$ independent of $n$.
+* **Finite circuits.** Let $m=\lceil\log_2(1/\varepsilon)\rceil$ and $b=m+\lceil\log_2(2n)\rceil$. For every $n\ge1$ and $0<\varepsilon<1$, [`FiniteWidth.space_upper`](UnitaryQFT/Synthesis/Space.lean) gives measurement-free circuits over Hadamard, $T$ and CNOT with $O((n+m)b)$ gates and $O(b)$ auxiliary qubits. For each transform, the same circuit has joint operator error at most $\varepsilon/2$ and diamond error at most $\varepsilon$ after the auxiliary qubits are discarded.
+* **Lower bounds.** Any such circuit with diamond error below one uses at least $n$ gates for the [QFT](UnitaryQFT/Bounds/Lower.lean) or the [controlled QFT](UnitaryQFT/Bounds/ControlledLower.lean). Each gate in this alphabet can change at most one computational-basis bit. The paper's $n/2$ argument applies to a larger gate set.
+* **Ideal construction.** [`Dyadic.ideal_arbitrary`](UnitaryQFT/Paper/Accuracy.lean) proves the diamond-norm guarantee for the ideal channel at arbitrary input widths. It uses ideal word operations, state preparations and the exact comparison overlap.
+* **Binary decoding.** For sufficiently large $k$, [`Voting.physical_direct`](UnitaryQFT/Decoder/VoteCircuit.lean) gives a systematic encoder of length at most $4k$ using $O(k)$ gates and a decoder using $O(k\log\log k)$ gates. With independent flip probabilities at most $2^{-48}$, the failure probability is at most $k^{-5}$ uniformly over messages.
+* **Coherent erasure.** [`Readout.physical_erasure`](UnitaryQFT/Synthesis/PhysicalErase.lean) gives a circuit that erases the labels of $k$ Fourier states of $q$ qubits each with joint error at most $1/12$ on the labeled subspace. For the dyadic sizes used in the proof, it takes $O(kq\log\log k)$ gates.
 
 ## What remains open
 
-To prove the upper bound we must still construct the short circuit in [`Realization`](UnitaryQFT/Paper/Construction.lean) with linear cost. In particular, we need to implement the normalized comparison layers and their coherent average over the finite gate set. The proofs of the individual error estimates do not supply that circuit. We must also prove the deterministic classical running time for generating its gate list. The [proof map](ProofMap.md) identifies these gaps by section.
+[`circuit_bounds_of_passes`](UnitaryQFT/Synthesis/Compressed.lean) proves the quantum bounds of Theorem I.1 **conditional on two hypotheses**. They imply $O(n+m)$ gates and $O(b)$ auxiliary qubits for both transforms, with the two error guarantees above.
+
+1. **Appendix F.** Implement the two [sparse voting passes](UnitaryQFT/Decoder/VotePasses.lean) within their per-scale budgets, including the routing of records across colors and their reassignment in the backward pass. This would remove the extra factor $\log\log k$ in the decoder.
+2. **Appendices G and H.** Construct the [cyclic tests and their circuits](UnitaryQFT/Product/Cyclic.lean) that give the phase $\exp(2\pi ixy/2^s)$ on two $s$-bit registers with $O(s)$ gates and joint error at most $2^{-s}$. The [direct implementation](UnitaryQFT/Product/Schoolbook.lean) achieves this accuracy using $O(s^2)$ gates and $O(s)$ auxiliary qubits.
+
+The deterministic quasilinear time bound for generating the gate list is a separate open claim in Lean. The reduction above allows product phases on the full short register, where Appendix G allows exponential classical time. See the [proof map](ProofMap.md) for the construction with smaller registers.
 
 ## Reproducing the checks
 

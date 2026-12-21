@@ -85,3 +85,112 @@ example {K G : ℕ} (h : Dyadic.FiniteImplementation K G) :
       Implements (qft n) (1 / (2:ℝ)^n) (C*n) (C*n) ∧
       Implements (ctrl (qft n)) (1 / (2:ℝ)^n) (C*n) (C*n) :=
   Dyadic.finite_exponential h
+
+#print axioms UnitaryQFT.circuit_bounds_of_subwords
+#print axioms UnitaryQFT.Dyadic.conditional_circuit_bounds
+#print axioms UnitaryQFT.Dyadic.sampling_of_requests
+#print axioms UnitaryQFT.Voting.concrete
+#print axioms UnitaryQFT.Voting.independent_bits
+#print axioms UnitaryQFT.Voting.recursive_code
+#print axioms UnitaryQFT.Voting.physical_encoder
+#print axioms UnitaryQFT.Voting.estimates
+
+open UnitaryQFT in
+example {g N G : ℕ} (h : ProductPhaseBound g) (f : FourierOverlapBound N G) :
+    ∃ D : ℕ, (∀ n : ℕ, 0 < n → ∀ ε : ℝ, 0 < ε →
+      Both n ε (D * (n + precision ε)) (D * (precision ε + Nat.clog 2 (2*n)))) ∧
+      (∀ n : ℕ, 0 < n → Both n (1/(2:ℝ)^n) (D*n) (D*n)) :=
+  circuit_bounds_of_subwords h f
+
+open UnitaryQFT LinearQFT LinearQFT.Circuit Subword in
+example (k : ℕ) (hk : 2 ≤ k) (ht : 20 ≤ Nat.clog 2 (Nat.clog 2 k)) :
+    ∃ (I : Type) (_ : Fintype I) (_ : DecidableEq I) (a : Fin k ↪ I)
+      (enc : Bits k → I → Bool) (dec : (I → Bool) → Bits k),
+      Fintype.card I ≤ 4*k ∧
+      Alphabet (move (Encoding.write enc)) (14616*k) (1624*k) ∧
+      (∀ x i, enc x (a i) = x i) ∧
+      (∀ x y j, enc (fun i => x i ^^ y i) j = (enc x j ^^ enc y j)) ∧
+      ∀ P : I → Law Bool, (∀ i, (P i).mass true ≤ 1/2^48) →
+        (independent P).prob (commonFailure enc dec) ≤ 1/(k:ℝ)^5 :=
+  Voting.physical_encoder hk ht
+
+#print axioms UnitaryQFT.ProductPhaseBound.layer
+#print axioms UnitaryQFT.overlap_of_erasure
+#print axioms UnitaryQFT.circuit_bounds_of_erasure
+
+open UnitaryQFT LinearQFT in
+example {g N b : ℕ} (h : ProductPhaseBound g) (f : LabelErasureBound N b) :
+    ∃ C : ℕ, ∀ n : ℕ, 0 < n →
+      Implements (qft n) (1 / (2:ℝ)^n) (C*n) (C*n) ∧
+      Implements (ctrl (qft n)) (1 / (2:ℝ)^n) (C*n) (C*n) := by
+  obtain ⟨C,_,hc⟩ := circuit_bounds_of_erasure h f
+  exact ⟨C,hc⟩
+
+#print axioms UnitaryQFT.Twirl.staged_test
+#print axioms UnitaryQFT.Twirl.erase_label
+#print axioms UnitaryQFT.readout_code
+#print axioms UnitaryQFT.circuit_bounds_of_readout
+
+open UnitaryQFT in
+example {g N b : ℕ} (h : ProductPhaseBound g) (f : ReadoutBound N b) :
+    ∃ D : ℕ, (∀ n : ℕ, 0 < n → ∀ ε : ℝ, 0 < ε →
+      Both n ε (D * (n + precision ε)) (D * (precision ε + Nat.clog 2 (2*n)))) ∧
+      (∀ n : ℕ, 0 < n → Both n (1/(2:ℝ)^n) (D*n) (D*n)) :=
+  circuit_bounds_of_readout h f
+
+#print axioms UnitaryQFT.Voting.physical_direct
+#print axioms UnitaryQFT.Readout.scan_cost_tight
+#print axioms UnitaryQFT.Readout.error_identity
+#print axioms UnitaryQFT.Readout.inverse_layer
+#print axioms UnitaryQFT.Readout.direct_erasure
+#print axioms UnitaryQFT.Product.Trial.compile
+#print axioms UnitaryQFT.circuit_bounds_of_groups
+#print axioms UnitaryQFT.circuit_bounds_of_trials
+
+open UnitaryQFT UnitaryQFT.Dyadic in
+example {p : ℕ} (hp : UnitaryQFT.Readout.threshold ≤ p) :
+    Erases (wordWidth p) (pairIndex p+1)
+      ((131000000+(10810000+40000*Nat.clog 2 (Nat.clog 2 (pairIndex p+1))))*2^p) :=
+  UnitaryQFT.Readout.direct_erasure hp
+
+open UnitaryQFT in
+example {a b g : ℕ}
+    (h : ∀ n l : ℕ, a*(l+1) ≤ n → 1 ≤ n → Nonempty (Product.Trial n l (g*n)))
+    (f : Readout.LinearGroups b) :
+    ∃ D : ℕ, (∀ n : ℕ, 0 < n → ∀ ε : ℝ, 0 < ε →
+      Both n ε (D * (n + precision ε)) (D * (precision ε + Nat.clog 2 (2*n)))) ∧
+      (∀ n : ℕ, 0 < n → Both n (1/(2:ℝ)^n) (D*n) (D*n)) :=
+  circuit_bounds_of_trials h f
+
+#print axioms UnitaryQFT.Readout.physical_lift
+#print axioms UnitaryQFT.Readout.physical_erasure
+#print axioms UnitaryQFT.Voting.Partitions.Passes.total
+#print axioms UnitaryQFT.circuit_bounds_of_passes
+
+open UnitaryQFT in
+example {a b g : ℕ}
+    (cyclic : ∀ n l : ℕ, b*(l+1) ≤ n → 1 ≤ n → Nonempty (Product.Trial n l (g*n)))
+    (passes : CompressedPasses a) :
+    ∃ C : ℕ, ∀ n : ℕ, 0 < n → Both n (1/(2:ℝ)^n) (C*n) (C*n) := by
+  obtain ⟨C,_,h⟩ := circuit_bounds_of_passes cyclic passes
+  exact ⟨C,h⟩
+
+#print axioms UnitaryQFT.Product.schoolbook_space
+#print axioms UnitaryQFT.FiniteWidth.of_product
+#print axioms UnitaryQFT.FiniteWidth.finite_upper
+#print axioms UnitaryQFT.FiniteWidth.finite_exponential
+#print axioms UnitaryQFT.FiniteWidth.space_upper
+#print axioms UnitaryQFT.FiniteWidth.space_exponential
+
+open UnitaryQFT LinearQFT in
+example {n : ℕ} (hn : 0 < n) {ε : ℝ} (hε : 0 < ε) :
+    let b := precision ε + Nat.clog 2 (2*n)
+    Implements (qft n) ε (6000000000000*b*(n+precision ε)) (2100*b) ∧
+    Implements (ctrl (qft n)) ε (6000000000000*b*(n+precision ε)) (2100*b) :=
+  FiniteWidth.space_upper hn hε
+
+open UnitaryQFT LinearQFT in
+example {n : ℕ} (hn : 0 < n) :
+    Implements (qft n) (1/(2:ℝ)^n) (24000000000000*n^2) (4200*n) ∧
+    Implements (ctrl (qft n)) (1/(2:ℝ)^n) (24000000000000*n^2) (4200*n) :=
+  FiniteWidth.space_exponential hn

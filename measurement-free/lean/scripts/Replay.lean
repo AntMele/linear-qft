@@ -73,7 +73,20 @@ def main : IO Unit := do
   for n in [`UnitaryQFT.gate_lower, `UnitaryQFT.upper_of_layers,
             `UnitaryQFT.Batch.product_phase_bound, `UnitaryQFT.word_averaging,
             `UnitaryQFT.controlled_gate_lower, `UnitaryQFT.Dyadic.ideal_arbitrary,
-            `UnitaryQFT.Dyadic.finite_upper, `UnitaryQFT.Dyadic.finite_exponential] do
+            `UnitaryQFT.Dyadic.finite_upper, `UnitaryQFT.Dyadic.finite_exponential,
+            `UnitaryQFT.circuit_bounds_of_subwords, `UnitaryQFT.Dyadic.conditional_circuit_bounds,
+            `UnitaryQFT.Voting.physical_encoder, `UnitaryQFT.Voting.estimates,
+            `UnitaryQFT.overlap_of_erasure, `UnitaryQFT.circuit_bounds_of_erasure,
+            `UnitaryQFT.Twirl.erase_label, `UnitaryQFT.circuit_bounds_of_readout,
+            `UnitaryQFT.Voting.physical_direct, `UnitaryQFT.Readout.scan_cost_tight,
+            `UnitaryQFT.Readout.error_identity, `UnitaryQFT.Readout.inverse_layer,
+            `UnitaryQFT.Readout.direct_erasure, `UnitaryQFT.Product.Trial.compile,
+            `UnitaryQFT.circuit_bounds_of_groups, `UnitaryQFT.circuit_bounds_of_trials,
+            `UnitaryQFT.Readout.physical_lift, `UnitaryQFT.Readout.physical_erasure,
+            `UnitaryQFT.Voting.Partitions.Passes.total, `UnitaryQFT.circuit_bounds_of_passes,
+            `UnitaryQFT.Product.schoolbook_space, `UnitaryQFT.FiniteWidth.of_product,
+            `UnitaryQFT.FiniteWidth.finite_upper, `UnitaryQFT.FiniteWidth.finite_exponential,
+            `UnitaryQFT.FiniteWidth.space_upper, `UnitaryQFT.FiniteWidth.space_exponential] do
     unless (checked.toKernelEnv.find? n).isSome do
       throw <| IO.userError s!"Missing theorem: {n}"
   IO.println s!"Kernel replay passed for {total} distinct declarations in {modules} modules."

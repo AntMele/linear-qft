@@ -28,7 +28,7 @@ Section I.A gives an overview of the proof, and Section I.B compares the two con
 
 ## Lean verification
 
-Lean proves the diamond-norm guarantee for the ideal construction and a lower bound of $n$ gates for both transforms over Hadamard, $T$ and CNOT. The finite-gate upper bounds assume a linear-cost implementation of the corrected average. Establishing this premise and verifying the classical generation time are still open. See the [proof map](lean/ProofMap.md) and [build instructions](lean/).
+Lean proves the error and auxiliary-qubit bounds for both transforms with a larger gate count. At error $2^{-n}$ the verified circuits use $O(n^2)$ gates and $O(n)$ auxiliary qubits. Lean also proves a lower bound of $n$ gates over Hadamard, $T$ and CNOT. The linear gate upper bound still assumes linear-size implementations of the binary decoder and the product phase. The classical generation time remains unverified. See the [proof map](lean/ProofMap.md) and [build instructions](lean/).
 
 ## Reproducing the paper and checks
 
