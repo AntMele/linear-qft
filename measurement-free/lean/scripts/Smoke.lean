@@ -1,3 +1,4 @@
+import UnitaryQFT.BitPlans.Sampler
 import UnitaryQFT.Arguments.Certified
 import UnitaryQFT.Encoder.Traffic
 import UnitaryQFT.Logic.Edges
@@ -245,3 +246,17 @@ def main : IO Unit := do
   let padded := Wired.compile pad (Wired.joinOrder (Wired.wordOrder 2) (Wired.wordOrder 3))
   check "an aligned two-bit word leaves the low bit zero"
     ((List.range 4).all fun i => amplitude padded (i+4*(2*i)) i == Exact.Coeff.one.scale padded.length)
+
+  let parityPlan := Wired.BitPlans.Code.xorGate.plan
+  let parityOrder := Wired.joinOrder
+    (Wired.joinOrder Wired.BitPlans.Code.bitsTwo Wired.boolOrder) (Wired.wordOrder parityPlan.extra)
+  let parity := Wired.compile parityPlan.code parityOrder
+  check "the parity of two bits is written to a fresh register"
+    (parity.length == 2 && (List.range 4).all fun i =>
+      amplitude parity (i+4*((i%2+i/2)%2)) i == Exact.Coeff.one.scale parity.length)
+  let always := (Wired.BitPlans.Code.ltConst 1 2).plan
+  let flag := Wired.compile always.code (Wired.joinOrder
+    (Wired.joinOrder (Wired.wordOrder 1) Wired.boolOrder) (Wired.wordOrder always.extra))
+  check "the threshold just beyond the largest representable value accepts every input"
+    ((List.range 2).all fun i =>
+      amplitude flag (i+2) i == Exact.Coeff.one.scale flag.length)
