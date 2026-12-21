@@ -207,6 +207,14 @@ import UnitaryQFT.Decoder.VotePasses
 import UnitaryQFT.Decoder.VoteRecords
 import UnitaryQFT.Decoder.VoteSyndrome
 import UnitaryQFT.Decoder.VoteTrees
+import UnitaryQFT.Encoder.Choose
+import UnitaryQFT.Encoder.Codes
+import UnitaryQFT.Encoder.Fold
+import UnitaryQFT.Encoder.Groups
+import UnitaryQFT.Encoder.Levels
+import UnitaryQFT.Encoder.Ports
+import UnitaryQFT.Encoder.Reader
+import UnitaryQFT.Encoder.Traffic
 import UnitaryQFT.Encoding.Arrays
 import UnitaryQFT.Encoding.Batch
 import UnitaryQFT.Encoding.Coherent

@@ -1,3 +1,4 @@
+import UnitaryQFT.Encoder.Traffic
 import UnitaryQFT.Logic.Edges
 import UnitaryQFT.Wired.Batch
 import UnitaryQFT.Bootstrap.Tables
@@ -221,3 +222,11 @@ def main : IO Unit := do
   check "transpose of zero padding selects the intended wire"
     ((List.range 4).all fun i =>
       amplitude backList (i+4*(i%2)) i == Exact.Coeff.one.scale backList.length)
+
+  let table : LinearQFT.BitMachine.Machine := ⟨1,0,fun _ => .stop⟩
+  let reader : Wired.Encoder.Reader := ⟨1,table⟩
+  check "the encoder chooses the smallest level that fits, including at a boundary"
+    ([2,3,8,9].map (Wired.Encoder.index reader) == [0,1,1,2])
+  check "one stored destination per incident edge on a test machine"
+    ((Wired.Encoder.neighbor reader 0 ⟨0,Wired.Encoder.width_pos ..⟩ 0).val == 0 &&
+      Wired.Encoder.visits reader 2 == (8+32)*1024)
