@@ -37,7 +37,7 @@ theorem mask_le (r : Reader) (hn : 0 < n) :
   obtain ⟨_,_,_,_,hu,_,_⟩ := dimension_bound r hn
   simp only [maskOrder,Arguments.tripled,Index.fin,Index.sum,Range]; omega
 
-theorem total_le (r : Reader) (hn : 0 < n) (hk : 1 ≤ k) (h : k ≤ n) (hs : s ≤ n) :
+theorem total_le (r : Reader) (hn : 0 < n) (hk : 1 ≤ k) (h : k ≤ n) (hs : Nat.clog 2 s ≤ n) :
     let w := totalCap r*n
     total r n s k m ≤ (30000000*w*(s+1)+9*changeBudget r n)+
       9*samplingScale r n+phaseFactor r m*n*(s+1) := by
@@ -45,7 +45,7 @@ theorem total_le (r : Reader) (hn : 0 < n) (hk : 1 ≤ k) (h : k ≤ n) (hs : s 
   obtain ⟨_,_,hj,he,_,_,hi⟩ := dimension_bound r hn
   have hh : (extraOrder r n).count ≤ w := he
   have h₀ : 1 ≤ w := hn.trans_le hi
-  have ha := (index_le s).trans (hs.trans hi)
+  have ha := hs.trans hi
   have ho := mask_le r hn
   obtain ⟨hu,hv⟩ := control_le r hk h hs
   have hl := load_le (l:=sampleBudget r n s k) (s:=s) (b:=changeBudget r n)
@@ -64,7 +64,7 @@ def factor (r : Reader) (d m : ℕ) :=
     9*200000000*totalCap r*(slots r+d+1)+phaseFactor r m
 
 set_option maxHeartbeats 600000 in
-theorem linear (r : Reader) (hn : 0 < n) (hk : 1 ≤ k) (h : k ≤ n) (hs : s ≤ n)
+theorem linear (r : Reader) (hn : 0 < n) (hk : 1 ≤ k) (h : k ≤ n) (hs : Nat.clog 2 s ≤ n)
     (hd : countWidth (5*(totalCap r*n)) ≤ d*(s+1)) :
     total r n s k m ≤ factor r d m*n*(s+1) := by
   refine (total_le r hn hk h hs).trans ?_

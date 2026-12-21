@@ -23,7 +23,7 @@ structure Ready (c : Choice r α η) (i : Index I) (s : ℕ) : Prop where
   distance : 0 < η
   nonempty : 0 < i.count
   word : 1 ≤ s
-  large : c.group*(3*s) ≤ i.count
+  large : c.group*(3*(Nat.clog 2 s+1)) ≤ i.count
 
 variable (M : Matrices r i α η) (c : Choice r α η) (h : Ready c i s)
 
@@ -36,7 +36,8 @@ theorem sufficient (S : Finset (Row r i.count)) (hne : S ≠ ∅) :
     (occupiedBy M h.nonempty S).card ≤ (rowsOf r i.count).count := by
   letI : Nonempty I := Fintype.card_pos_iff.mp (by rw [i.card]; exact h.nonempty)
   have he := room (residues r h.nonempty) M.codes M.dist h.rate h.distance (slots_pos r)
-    c.positive c.enough h.word (by rw [i.card]; exact h.large) (index_le s) hne
+    c.positive c.enough (s:=Nat.clog 2 s+1) (by omega) (by rw [i.card]; exact h.large)
+    (Nat.le_succ _) hne
   rw [subrate,min_eq_right c.low,i.card] at he
   rw [panels_eq,limit_eq]
   exact ⟨he,(card_le_univ _).trans_eq (rowsOf r i.count).card⟩

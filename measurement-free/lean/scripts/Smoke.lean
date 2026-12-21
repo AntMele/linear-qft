@@ -1,3 +1,4 @@
+import UnitaryQFT.Inner.Stage
 import UnitaryQFT.Payloads.Certified
 import UnitaryQFT.Pivots.Bounds
 import UnitaryQFT.BitPlans.Sampler
@@ -275,3 +276,17 @@ def main : IO Unit := do
   check "the accepted terms have opposite signs"
     (amplitude flags 0 0 == Exact.Coeff.one.scale flags.length &&
       amplitude flags 2 2 == (Exact.Coeff.one.scale flags.length).neg)
+
+  let qFlag := Wired.compile Wired.Series.readFlag Wired.Series.flagOrder
+  let imag := (Exact.Coeff.T.times Exact.Coeff.T).scale (qFlag.length-2)
+  check "the two low bits of the degree select i and minus i"
+    (amplitude qFlag 4 4 == imag && amplitude qFlag 6 6 == imag.neg)
+  check "a rejected imaginary term contributes zero"
+    (amplitude qFlag 5 5 == Exact.Coeff.zero)
+  let scalar := Wired.compile (Wired.Inner.attenuate Bool 2 3) Wired.boolOrder
+  check "three positive signs out of four give amplitude one half"
+    (amplitude scalar 0 0 == Exact.Coeff.one.scale (scalar.length-1))
+  check "the first piece omits exactly the bottom two bits of the second word"
+    (Wired.Inner.omits 6 2 0 1 && !Wired.Inner.omits 6 2 1 2 && !Wired.Inner.omits 6 2 2 0)
+  check "the last window shifts the second operand left by two places"
+    (Wired.Inner.leftShift 6 2 2 == 2 && Wired.Inner.lowCount 6 2 2 == 0)

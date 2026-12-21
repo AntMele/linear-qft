@@ -70,8 +70,9 @@ theorem certified (ht : T.Valid C) (hv : Recenter.Verified C j p T w)
   have hs : 1 ≤ side C p := h.word
   have h₁ := h.large
   have h₂ : c.group ≤ i.count :=
-    (Nat.le_mul_of_pos_right _ (show 0 < 3*side C p by omega)).trans h₁
-  have h₃ : side C p ≤ i.count := le_trans (by omega : side C p ≤ 3*side C p)
+    (Nat.le_mul_of_pos_right _ (show 0 < 3*(Nat.clog 2 (side C p)+1) by omega)).trans h₁
+  have h₃ : Nat.clog 2 (side C p) ≤ i.count := le_trans
+    (by omega : Nat.clog 2 (side C p) ≤ 3*(Nat.clog 2 (side C p)+1))
     ((Nat.le_mul_of_pos_left _ c.positive).trans h₁)
   have hk : side C p ≤ Dyadic.wordWidth p :=
     Nat.le_of_dvd (by unfold Dyadic.wordWidth; positivity) (subword_packing hp).2.1

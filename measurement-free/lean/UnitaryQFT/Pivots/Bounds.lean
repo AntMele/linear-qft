@@ -32,10 +32,9 @@ theorem panel_le (r : Reader) {n k : ℕ} (hk : 1 ≤ k) (h : k ≤ n) :
   rw [Code.cellSize]
   omega
 
-theorem control_le (r : Reader) {n s k : ℕ} (hk : 1 ≤ k) (h : k ≤ n) (hs : s ≤ n) :
+theorem control_le (r : Reader) {n s k : ℕ} (hk : 1 ≤ k) (h : k ≤ n) (hs : Nat.clog 2 s ≤ n) :
     selectedBits r n s k ≤ controls r n s k ∧ controls r n s k ≤ 15*(totalCap r*n) := by
   have hh := panel_le r hk h
-  have := index_le s
   have hd := dimension_bound r (n:=n) (by omega)
   unfold selectedBits controls
   rw [Nat.mul_add,Nat.mul_one]
@@ -69,12 +68,11 @@ def samplingScale (r : Reader) (n : ℕ) :=
   200000000*w*(slots r+countWidth (5*w)+1)
 
 set_option maxHeartbeats 600000 in
-theorem sample_le (r : Reader) {n s k : ℕ} (hk : 1 ≤ k) (h : k ≤ n) (hs : s ≤ n) :
+theorem sample_le (r : Reader) {n s k : ℕ} (hk : 1 ≤ k) (h : k ≤ n) (hs : Nat.clog 2 s ≤ n) :
     sampleBudget r n s k ≤ samplingScale r n := by
   let w := totalCap r*n
   obtain ⟨_,_,hj,_,_,_,hn⟩ := dimension_bound r (n:=n) (by omega)
   obtain ⟨hu,hv⟩ := panel_le r hk h
-  have := index_le s
   have he : panels r n k*k + panels r n k + k + Nat.clog 2 s + (rowsOf r n).count + 1 ≤ 14*w := by
     unfold w; omega
   have hb : countWidth (panels r n k*k) + countWidth (rowsOf r n).count + 1 ≤

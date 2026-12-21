@@ -40,7 +40,7 @@ def pipeline (u : Circuit (Shift s)) : Circuit (Input I s) :=
   bundle i (rowsOf r _) (maskOrder r _) (extraOrder r _) (generated M h).plan
     (products r i h.nonempty s u)
 
-def runBatch (hm : Nonempty (Matrices r i α η)) (h : Ready c i s)
+@[noinline, nospecialize] def runBatch (hm : Nonempty (Matrices r i α η)) (h : Ready c i s)
     (u : Circuit (Shift s)) : Circuit (Input I s) :=
   pipeline (Classical.choice hm) h u
 
