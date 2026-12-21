@@ -1,3 +1,4 @@
+import UnitaryQFT.Small.Trial
 import UnitaryQFT.Inner.Stage
 import UnitaryQFT.Payloads.Certified
 import UnitaryQFT.Pivots.Bounds
@@ -290,3 +291,12 @@ def main : IO Unit := do
     (Wired.Inner.omits 6 2 0 1 && !Wired.Inner.omits 6 2 1 2 && !Wired.Inner.omits 6 2 2 0)
   check "the last window shifts the second operand left by two places"
     (Wired.Inner.leftShift 6 2 2 == 2 && Wired.Inner.lowCount 6 2 2 == 0)
+
+  check "the leading-zero condition splits at a subword boundary"
+    (Wired.Small.initial 8 24 11 == 0 && Wired.Small.initial 8 16 11 == 3 &&
+      Wired.Small.initial 8 8 11 == 8)
+  check "the degree cycles through all four powers of i"
+    ((List.range 8).all fun k =>
+      Wired.Small.turnFlags ((true,true),k.testBit 0,k.testBit 1) == Wired.Series.flag true (k+1))
+  check "a rejected term is ignored in the constant half of the sample"
+    (Wired.Small.turnFlags ((false,false),true,true) == Wired.Series.flag true 0)
