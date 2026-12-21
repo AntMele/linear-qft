@@ -26,7 +26,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 
 ## What remains open
 
-**The deterministic quasilinear generation time in Theorem I.1 remains unverified.** The [exhaustive search](UnitaryQFT/Classical/SearchSize.lean) proves computability and exceeds the paper's time budget. The paper instead constructs a short transform once and reuses it on overlapping blocks. Its efficient synthesis, including the calibration factors, still needs a proof of the classical bit cost.
+**The deterministic quasilinear generation time in Theorem I.1 remains unverified.** The [exhaustive search](UnitaryQFT/Classical/SearchSize.lean) proves computability and exceeds the paper's time budget. The paper instead constructs a short transform once and reuses it on overlapping blocks. Given both seed circuits, [table generation](UnitaryQFT/Calibration/Joint.lean) computes the three calibration polynomials in linear bit cost. The construction of the seeds, the inverse factors and the complete schedule still needs a time bound.
 
 ## Source folders
 
@@ -39,7 +39,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 | Reversible multiplication and phase gradients | [Arithmetic](UnitaryQFT/Arithmetic/) |
 | Individual and batched product phases | [Product](UnitaryQFT/Product/) · [Phases](UnitaryQFT/Phases/) · [Shifts](UnitaryQFT/Shifts/) |
 | Cyclic checks and their graph construction | [FixedChecks](UnitaryQFT/Product/FixedChecks.lean) · [Ramanujan](UnitaryQFT/Product/Ramanujan.lean) · [CSLib Frontier](UnitaryQFT/Frontier/) |
-| Classical preprocessing and gate-list costs | [Classical](UnitaryQFT/Classical/) |
+| Classical preprocessing and gate-list costs | [Classical](UnitaryQFT/Classical/) · [Calibration](UnitaryQFT/Calibration/) |
 | Assembly and cost of the finite circuits | [Main.lean](UnitaryQFT/Main.lean) · [Synthesis](UnitaryQFT/Synthesis/) |
 
 ## Reproducing the checks
@@ -52,6 +52,6 @@ lake exe cache get
 ./scripts/check.sh
 ```
 
-The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.24.0 and the Mathlib revision. The script compares the source inventory with [the list of imports](UnitaryQFT.lean), builds the library, [checks the theorem statements and axiom dependencies](scripts/Audit.lean), and [replays the proofs](scripts/Replay.lean) in Lean's kernel starting from external dependencies. It includes the imported modules of the adaptive library. The script then runs [eight execution tests](scripts/Smoke.lean), including correct and incorrect one-qubit circuits, the controlled transform, and a translated CNOT. The only permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
+The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.24.0 and the Mathlib revision. The script compares the source inventory with [the list of imports](UnitaryQFT.lean), builds the library, [checks the theorem statements and axiom dependencies](scripts/Audit.lean), and [replays the proofs](scripts/Replay.lean) in Lean's kernel starting from external dependencies. It includes the imported modules of the adaptive library. The script then runs [ten execution tests](scripts/Smoke.lean), including correct and incorrect one-qubit circuits, the controlled transform, a translated CNOT and a four-qubit Fourier calibration. The only permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
 
 The audit checks the final circuit bounds with no masking, sampling or synthesis premises. It also checks the auxiliary conditional results with their hypotheses visible.
