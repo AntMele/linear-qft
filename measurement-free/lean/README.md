@@ -26,7 +26,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 
 ## What remains open
 
-**The deterministic quasilinear generation time in Theorem I.1 remains unverified.** The [exhaustive search](UnitaryQFT/Classical/SearchSize.lean) proves computability and exceeds the paper's time budget. The paper instead constructs a short transform once and reuses it on overlapping blocks. Given both seed circuits, [table generation](UnitaryQFT/Calibration/Joint.lean) computes the three calibration polynomials in linear bit cost. The construction of the seeds, the inverse factors and the complete schedule still needs a time bound.
+**The deterministic quasilinear generation time in Theorem I.1 remains unverified.** The [exhaustive search](UnitaryQFT/Classical/SearchSize.lean) proves computability and exceeds the paper's time budget. The paper instead constructs a short transform once and reuses it on overlapping blocks. Given both seed circuits, [table generation](UnitaryQFT/Calibration/Joint.lean) computes the three calibration polynomials in linear bit cost. [Appendix M](UnitaryQFT/Recenter/Generate.lean) then needs just one high-precision number for all three inverse-power tables. Generating these tables takes quasilinear time. The seed circuits, the gates that read these tables coherently and the complete schedule still need a construction within the time bound.
 
 ## Source folders
 
@@ -40,6 +40,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 | Individual and batched product phases | [Product](UnitaryQFT/Product/) · [Phases](UnitaryQFT/Phases/) · [Shifts](UnitaryQFT/Shifts/) |
 | Cyclic checks and their graph construction | [FixedChecks](UnitaryQFT/Product/FixedChecks.lean) · [Ramanujan](UnitaryQFT/Product/Ramanujan.lean) · [CSLib Frontier](UnitaryQFT/Frontier/) |
 | Classical preprocessing and gate-list costs | [Classical](UnitaryQFT/Classical/) · [Calibration](UnitaryQFT/Calibration/) |
+| Fast integer arithmetic and inverse-power tables | [Fast](UnitaryQFT/Fast/) · [Recenter](UnitaryQFT/Recenter/) |
 | Assembly and cost of the finite circuits | [Main.lean](UnitaryQFT/Main.lean) · [Synthesis](UnitaryQFT/Synthesis/) |
 
 ## Reproducing the checks
@@ -52,6 +53,6 @@ lake exe cache get
 ./scripts/check.sh
 ```
 
-The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.24.0 and the Mathlib revision. The script compares the source inventory with [the list of imports](UnitaryQFT.lean), builds the library, [checks the theorem statements and axiom dependencies](scripts/Audit.lean), and [replays the proofs](scripts/Replay.lean) in Lean's kernel starting from external dependencies. It includes the imported modules of the adaptive library. The script then runs [ten execution tests](scripts/Smoke.lean), including correct and incorrect one-qubit circuits, the controlled transform, a translated CNOT and a four-qubit Fourier calibration. The only permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
+The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.24.0 and the Mathlib revision. The script compares the source inventory with [the list of imports](UnitaryQFT.lean), builds the library, [checks the theorem statements and axiom dependencies](scripts/Audit.lean), and [replays the proofs](scripts/Replay.lean) in Lean's kernel starting from external dependencies. It includes the imported modules of the adaptive library. The script then runs [fifteen execution tests](scripts/Smoke.lean), including correct and incorrect one-qubit circuits, the controlled transform, a translated CNOT, a four-qubit Fourier calibration and exact integer arithmetic. The only permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
 
 The audit checks the final circuit bounds with no masking, sampling or synthesis premises. It also checks the auxiliary conditional results with their hypotheses visible.

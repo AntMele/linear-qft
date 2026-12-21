@@ -1,7 +1,7 @@
 import UnitaryQFT.Classical.Uniform
 import UnitaryQFT.Classical.SelectSeed
 import UnitaryQFT.Classical.Repeated
-import UnitaryQFT.Calibration.Joint
+import UnitaryQFT.Recenter.Generate
 
 /-! Small execution tests. The proof audit is independent of these examples. -/
 open UnitaryQFT.Preprocessing
@@ -56,3 +56,24 @@ def main : IO Unit := do
   let reduced := (List.range 8).map fun i => r.poly i - r.poly (i+8)
   check "Fourier calibration polynomial" (r.exp >= 45 &&
     reduced == expected.map (fun x => x * 2^(r.exp-45)))
+
+  -- Cross the recursive multiplication threshold and test its upper endpoint.
+  let largest := (1:ℕ) <<< (2^17)
+  let odd := largest-53
+  let mixed := ((1:ℕ) <<< 81293) + ((1:ℕ) <<< 723)
+  check "recursive integer product" ((Fast.multiply 17 odd mixed).out == odd*mixed &&
+    (Fast.multiply 17 largest largest).out == largest*largest)
+  check "rounded Newton iteration" ((List.range 512).all fun n => (Fast.sqrt 4 n).out == n.sqrt)
+  let near := ((1:ℕ) <<< 511) - 7
+  check "square root near a square" ((Fast.sqrt 10 (near^2-1)).out == near-1 &&
+    (Fast.sqrt 10 (near^2)).out == near && (Fast.sqrt 10 (near^2+1)).out == near)
+  -- At s=2 the center is i. Expand 1-(1+(i+x)^3)/2 explicitly.
+  let a : Calibration.Poly 2 := fun i => if i.val == 0 || i.val == 3 then 1 else 0
+  let q := (Calibration.Recenter.build a 1 1).out
+  let u := q.fractional
+  check "shifted inverse-power coefficients"
+    (q.rows 0 == ⟨2^(u+31), 2^(u+31)⟩ &&
+      q.rows 1 == ⟨3*2^(u-33), 0⟩ &&
+      q.rows 2 == ⟨0,-3*2^(u-97)⟩ &&
+      q.rows 3 == ⟨-2^(u-161),0⟩)
+  check "fourth root without roundoff" ((Calibration.Recenter.long 2 1).out == ⟨0,0⟩)
