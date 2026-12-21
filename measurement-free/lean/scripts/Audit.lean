@@ -292,6 +292,46 @@ example : ∃ C : ℕ, ∀ n : ℕ, 0 < n →
 #print axioms UnitaryQFT.either_lower
 #print axioms UnitaryQFT.optimal_exponential
 #print axioms UnitaryQFT.optimal_rate
+#print axioms UnitaryQFT.Preprocessing.gate_list_with
+#print axioms UnitaryQFT.Preprocessing.realize_list
+#print axioms UnitaryQFT.Preprocessing.run_iso
+#print axioms UnitaryQFT.Preprocessing.Binary.decode_write
+#print axioms UnitaryQFT.Preprocessing.Binary.backwards_correct
+#print axioms UnitaryQFT.Preprocessing.Emit.bound
+#print axioms UnitaryQFT.Preprocessing.Emit.first_halt
+#print axioms UnitaryQFT.Preprocessing.Rad.nonneg_iff
+#print axioms UnitaryQFT.Preprocessing.exactQft_val
+#print axioms UnitaryQFT.Preprocessing.exactRun_val
+#print axioms UnitaryQFT.Preprocessing.test_iff
+#print axioms UnitaryQFT.Preprocessing.normTest_sound
+#print axioms UnitaryQFT.Preprocessing.normTest_complete
+#print axioms UnitaryQFT.Preprocessing.TargetData.Valid.complete_search
+#print axioms UnitaryQFT.Preprocessing.TargetData.Valid.sound
+#print axioms UnitaryQFT.Preprocessing.Generate.bounded
+#print axioms UnitaryQFT.Preprocessing.Generate.correct
+#print axioms UnitaryQFT.Preprocessing.discard_load
+#print axioms UnitaryQFT.Preprocessing.Generate.uniform
+#print axioms UnitaryQFT.Preprocessing.Generate.arbitrary
+#print axioms UnitaryQFT.Preprocessing.Generate.streams
+#print axioms UnitaryQFT.Preprocessing.Generate.serialize
+#print axioms UnitaryQFT.Preprocessing.Seed.correct
+#print axioms UnitaryQFT.Preprocessing.Seed.word_tables
+#print axioms UnitaryQFT.Preprocessing.Exact.Run.simulate
+#print axioms UnitaryQFT.Preprocessing.Search.beyond_seed
+#print axioms UnitaryQFT.Preprocessing.Search.beyond_quasilinear
+#print axioms UnitaryQFT.Preprocessing.Seed.selected_word_tables
+#print axioms UnitaryQFT.Preprocessing.Seed.checkDiagonal_iff
+#print axioms UnitaryQFT.Preprocessing.Graph.network_correct
+#print axioms UnitaryQFT.Preprocessing.Graph.bound_seed
+#print axioms UnitaryQFT.Preprocessing.Graph.seed_search
+#print axioms UnitaryQFT.Preprocessing.OnWires.backward
+#print axioms UnitaryQFT.Preprocessing.Schedule.correct
+#print axioms UnitaryQFT.Preprocessing.Schedule.deliver_correct
+#print axioms UnitaryQFT.Preprocessing.Schedule.repeated_calls
+#print axioms UnitaryQFT.Preprocessing.Translate.send_eq
+#print axioms UnitaryQFT.Preprocessing.Translate.send_cost
+#print axioms UnitaryQFT.Preprocessing.Translate.Window.cost
+#print axioms UnitaryQFT.Preprocessing.Translate.Overlap.bound
 #print axioms UnitaryQFT.Product.Cyclic.Fixed.linear_trials
 #print axioms UnitaryQFT.Product.Cyclic.Fixed.product_of_local
 #print axioms UnitaryQFT.Product.Cyclic.Fixed.bounds_of_local
@@ -313,3 +353,12 @@ open UnitaryQFT in
 example : ∃ C : ℕ, ∀ n : ℕ, 0 < n → Both n (1/(2:ℝ)^n) (C*n) (C*n) := by
   obtain ⟨C,h⟩ := optimal_exponential
   exact ⟨C,fun n hn => (h n hn).1⟩
+
+open UnitaryQFT UnitaryQFT.Preprocessing UnitaryQFT.Preprocessing.Generate LinearQFT in
+example :
+    ∃ C : ℕ, ∀ n : ℕ, 0 < n → ∀ m : ℕ, ∀ ε : ℝ, 1/(2:ℝ)^m ≤ ε →
+      aux n m ≤ C * (m + Nat.clog 2 (2*n)) ∧
+      (plain n m).length ≤ C*(n+m) ∧ (controlled n m).length ≤ C*(n+m) ∧
+      Meets (plain n m) (plainWires n) (qft n) ε ∧
+      Meets (controlled n m) (controlledWires n) (ctrl (qft n)) ε :=
+  Generate.uniform

@@ -15,7 +15,7 @@ We study how many elementary gates are needed to approximate the quantum Fourier
 
 **Unitary QFT.** Lean proves the [gate, workspace and error bounds](measurement-free/lean/UnitaryQFT/Paper/Linear.lean) for the QFT and controlled QFT without additional hypotheses. At diamond error $2^{-n}$ each transform needs at least $n$ gates over Hadamard, $T$ and CNOT, and $O(n)$ gates and auxiliary qubits suffice.
 
-For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. The separate claim about deterministic classical time to generate the gate list remains open in Lean. See the [proof map](measurement-free/lean/ProofMap.md) and [build instructions](measurement-free/lean/#reproducing-the-checks).
+For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. [A deterministic search](measurement-free/lean/UnitaryQFT/Classical/Uniform.lean) outputs gate lists meeting these bounds. **The quasilinear classical running time in Theorem I.1 remains unverified.** See the [proof map](measurement-free/lean/ProofMap.md) and [build instructions](measurement-free/lean/#reproducing-the-checks).
 
 ## Reproducing the checks
 

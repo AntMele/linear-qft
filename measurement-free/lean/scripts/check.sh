@@ -12,3 +12,4 @@ diff -u UnitaryQFT.lean <(
 lake build
 lake env lean scripts/Audit.lean
 lake env lean --run scripts/Replay.lean
+lake env lean --run scripts/Smoke.lean

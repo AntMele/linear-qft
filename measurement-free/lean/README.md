@@ -12,7 +12,8 @@
 * **Binary decoding.** For sufficiently large $k$, [`Voting.physical_linear`](UnitaryQFT/Synthesis/LinearReadout.lean) gives a systematic encoder of length at most $4k$. Both encoding and decoding use $O(k)$ gates. With independent flip probabilities at most $2^{-48}$, the probability that decoding fails for any message is at most $k^{-5}$.
 * **Coherent erasure.** [`Readout.linear_physical`](UnitaryQFT/Synthesis/LinearReadout.lean) erases the labels of $k$ Fourier states of $q$ qubits each with joint error at most $1/12$ on the labeled subspace. At the dyadic sizes used in the proof, it takes $O(kq)$ gates.
 * **Cyclic checks.** [`Fixed.fixed_rate`](UnitaryQFT/Product/FixedChecks.lean) gives checks for pairs of Fourier labels whose combined weight is at most a fixed fraction of the array size. Both checks have linear arithmetic cost. The proof uses [bipartite Ramanujan graphs](UnitaryQFT/Frontier/).
-* **Classical costs.** Lean checks the [table updates](UnitaryQFT/Classical/TableError.lean), the [choice of subword width](UnitaryQFT/Classical/Simulation.lean) and the [cost of writing the gate list](UnitaryQFT/Classical/Listing.lean) given explicit bounds on the component algorithms.
+* **Gate lists.** [The generator](UnitaryQFT/Classical/Generate.lean) takes only $n$ and $m$. It tries increasing gate and workspace budgets until both lists pass an exact test. [`Generate.uniform`](UnitaryQFT/Classical/Uniform.lean) proves termination with $O(n+m)$ gates and $O(b)$ auxiliary qubits and verifies both error bounds for the returned circuits.
+* **Classical costs.** Given the lists, [`Generate.serialize`](UnitaryQFT/Classical/Uniform.lean) bounds the number of bit transitions needed to write them by $O(n\log(2n)+m\log(2m))$ for $m\ge1$. The [proof map](ProofMap.md#4-classical-preprocessing) also covers the short-register tables, the cyclic checks and the translation of wire indices.
 
 ## How the linear bound follows
 
@@ -21,11 +22,11 @@
 1. For the mask in Appendix G, [`Fixed.transcript`](UnitaryQFT/Product/BandMask.lean) proves the circuit cost, uniform error and both Fourier tail bounds for the same construction.
 2. For the Taylor correction in Appendix K, [`Fixed.linear_selection`](UnitaryQFT/Product/DigitLinear.lean) samples the terms with [probability error at most $2^{-29s}$ per term](UnitaryQFT/Product/DigitTrial.lean). The [batched lookups](UnitaryQFT/Product/LabelLinear.lean) allow repeated addresses and use $O(s)$ gates in total.
 
-Together these estimates give a [linear circuit for the product phase](UnitaryQFT/Product/FixedUpper.lean) and hence [both Fourier transforms](UnitaryQFT/Synthesis/LinearReadout.lean). The proof establishes existence. The constants can be very large.
+Together these estimates give a [linear circuit for the product phase](UnitaryQFT/Product/FixedUpper.lean) and hence [both Fourier transforms](UnitaryQFT/Synthesis/LinearReadout.lean). The constants can be very large.
 
 ## What remains open
 
-Theorem I.1 also asserts a deterministic quasilinear time bound for generating the gate list. That claim remains open in Lean. The circuit proof uses product phases on the full short register and chooses the calibration separately for each size. The [proof map](ProofMap.md) distinguishes this proof from the paper's construction with smaller registers.
+**The deterministic quasilinear generation time in Theorem I.1 remains unverified.** The [exhaustive search](UnitaryQFT/Classical/SearchSize.lean) proves computability and exceeds the paper's time budget. The paper instead constructs a short transform once and reuses it on overlapping blocks. Its efficient synthesis, including the calibration factors, still needs a proof of the classical bit cost.
 
 ## Source folders
 
@@ -51,6 +52,6 @@ lake exe cache get
 ./scripts/check.sh
 ```
 
-The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.24.0 and the Mathlib revision. The script compares the source inventory with [the list of imports](UnitaryQFT.lean), builds the library, [checks the theorem statements and axiom dependencies](scripts/Audit.lean), and [replays the proofs](scripts/Replay.lean) in Lean's kernel starting from external dependencies. It includes the imported modules of the adaptive library. The only permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
+The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.24.0 and the Mathlib revision. The script compares the source inventory with [the list of imports](UnitaryQFT.lean), builds the library, [checks the theorem statements and axiom dependencies](scripts/Audit.lean), and [replays the proofs](scripts/Replay.lean) in Lean's kernel starting from external dependencies. It includes the imported modules of the adaptive library. The script then runs [eight execution tests](scripts/Smoke.lean), including correct and incorrect one-qubit circuits, the controlled transform, and a translated CNOT. The only permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
 
 The audit checks the final circuit bounds with no masking, sampling or synthesis premises. It also checks the auxiliary conditional results with their hypotheses visible.

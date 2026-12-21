@@ -1,5 +1,4 @@
-import UnitaryQFT.Product.DyadicLift
-import UnitaryQFT.Product.Rayleigh
+import UnitaryQFT.Classical.GraphPorts
 import UnitaryQFT.Product.ChunkWiring
 import UnitaryQFT.Product.DyadicSizes
 
@@ -50,7 +49,8 @@ theorem assemble (hk : 1048576 ≤ k) (hb : k^12 ≤ 2^k)
   have hc : Fintype.card (Coord k) = (2*k)^10 := Fintype.card_fin _
   have hk' : 0 < k := by omega
   have ha' : 0 < a := by rw [ha]; positivity
-  obtain ⟨G,hm⟩ := FixedLift.dyadic_tests (M := m+1) Base.graph_family.matchings hk hb hc ha hpa
+  let G := Preprocessing.Graph.network (m+1) p k
+  have hm := Preprocessing.Graph.network_correct (m+1) hk hb ha hpa
   obtain ⟨ht,hs,hd,hcost⟩ := budgets hk' le_rfl hc hj he hn
     (u := N / firstLoss k e) (v := N / (2*loss k)) le_rfl le_rfl
   obtain ⟨x,y,hx,hy,hxy⟩ := chunk_wiring (I := Fin (span a j) × Coord k) hp hq
