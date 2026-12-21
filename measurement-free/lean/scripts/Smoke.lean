@@ -1,3 +1,4 @@
+import UnitaryQFT.Pivots.Bounds
 import UnitaryQFT.BitPlans.Sampler
 import UnitaryQFT.Arguments.Certified
 import UnitaryQFT.Encoder.Traffic
@@ -260,3 +261,9 @@ def main : IO Unit := do
   check "the threshold just beyond the largest representable value accepts every input"
     ((List.range 2).all fun i =>
       amplitude flag (i+2) i == Exact.Coeff.one.scale flag.length)
+
+  let p := Wired.Pivots.Route.modulo (n:=5) (m:=2) (d:=3) (by decide) (by decide)
+  check "the last residue has no third slot" (p.find 0 2 == some 4 && p.find 1 2 == none)
+  let x : Fin 5 → Bool := fun i => decide (i.val ≥ 1)
+  check "only the first active bit in each row is selected"
+    (((List.finRange 5).map (p.first x)) == [false,true,true,false,false])
