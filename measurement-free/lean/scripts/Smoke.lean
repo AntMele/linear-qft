@@ -1,4 +1,5 @@
-import UnitaryQFT.Classical.Uniform
+import UnitaryQFT.Listing.Uniform
+import UnitaryQFT.Listing.Read
 import UnitaryQFT.Classical.SelectSeed
 import UnitaryQFT.Classical.Repeated
 import UnitaryQFT.Recenter.Generate
@@ -9,6 +10,10 @@ open UnitaryQFT.Preprocessing
 private def controlledH : List (Gate 2) :=
   List.replicate 6 (.T 1) ++ [.H 1] ++ List.replicate 7 (.T 1) ++
     [.CNOT 0 1 (by decide), .T 1, .H 1, .T 1, .T 1]
+
+private def pairQft : List (Gate (2*1+0)) :=
+  [.H 1, .T 1, .T 0, .CNOT 1 0 (by decide)] ++ List.replicate 7 (.T 0) ++
+  [.CNOT 1 0 (by decide), .H 0] ++ Listing.exchange 0 1 (by decide)
 
 private def check (tag : String) (ok : Bool) : IO Unit := do
   unless ok do throw (IO.userError ("Failed " ++ tag))
@@ -77,3 +82,18 @@ def main : IO Unit := do
       q.rows 2 == ⟨0,-3*2^(u-97)⟩ &&
       q.rows 3 == ⟨-2^(u-161),0⟩)
   check "fourth root without roundoff" ((Calibration.Recenter.long 2 1).out == ⟨0,0⟩)
+
+  check "controlled H expansion" (Listing.Control.ch (n:=2) 0 1 (by decide) == controlledH)
+  let s := (LinearQFT.Uniform.partition 1 1 (by decide) (by decide)).2
+  let one := Listing.emit (b:=1) (w:=0) pairQft s
+  check "padded one-bit transform" ((plainData 1).accept 4 (a:=2) one)
+  let t := (LinearQFT.Uniform.partition 1 2 (by decide) (by decide)).2
+  check "exact two-bit transform" ((plainData 2).accept 4 (a:=2)
+    (Listing.emit (b:=1) (w:=0) pairQft t))
+  let layout := (LinearQFT.Uniform.partition 2 7 (by decide) (by decide)).2
+  let out := Listing.produce layout ⟨1,fourBit⟩
+  check "overlapping scan with two inverse calls and a short final block"
+    (out.plain == Listing.layout (b:=2) (w:=1) fourBit layout ++ Listing.reversal 7 5)
+  check "encoding both output streams"
+    (Binary.readStream _ out.streams.1 == some out.plain &&
+     Binary.readStream _ out.streams.2 == some out.controlled)

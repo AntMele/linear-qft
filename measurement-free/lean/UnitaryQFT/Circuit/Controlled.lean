@@ -34,7 +34,7 @@ private theorem quarter_phase : χ (1 : Word 2) = Complex.I := by
   rw [h,show 2 * π * (1/(4:ℝ)) = π/2 by ring, LinearQFT.phase,
     Complex.ofReal_div, Complex.ofReal_ofNat, Complex.exp_pi_div_two_mul_I]
 
-private theorem eighth_phase : χ (1 : Word 3) = sc 1 + sc 1 * Complex.I := by
+theorem eighth_phase : χ (1 : Word 3) = sc 1 + sc 1 * Complex.I := by
   have h := χ_nat 3 1
   norm_num [turn] at h
   have he : Real.sqrt 2 / 2 = (Real.sqrt 2)⁻¹ := by
