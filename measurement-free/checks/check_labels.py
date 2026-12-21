@@ -1,4 +1,4 @@
-"""Finite tests for Appendix D. Toy circuits use a repetition code and
+"""Finite tests for Appendix I. Toy circuits use a repetition code and
 ideal dyadic rotations. The code only tests the logic of label erasure.
 The promised asymptotic error estimate needs much larger parameters.
 """

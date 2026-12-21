@@ -1,4 +1,4 @@
-"""Finite checks for Appendix A. Python 3, no dependencies.
+"""Finite checks for Appendix F. Python 3, no dependencies.
 
 The full code has enormous block sizes. The first test uses the
 actual field and degree ranges to check path separation. The second

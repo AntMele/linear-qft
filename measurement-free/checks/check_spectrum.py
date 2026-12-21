@@ -3,7 +3,7 @@
 For p=2, Q=16, evaluate the complete transcript vector, with carries, for
 the repetition code on one word. Use all masks, including failed syndromes.
 Compare literal projections onto accepted transcripts with the formula in
-Appendix B and check both partial Fourier spectra after each correlation.
+Appendix G and check both partial Fourier spectra after each correlation.
 """
 import numpy as np
 

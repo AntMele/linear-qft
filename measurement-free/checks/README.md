@@ -16,13 +16,13 @@ The runner prints the numerical discrepancies and stops on the first failure. A 
 
 | Script | What it checks | Section |
 | --- | --- | --- |
-| [Blocks](check_blocks.py) | Overlapping transforms, unequal final blocks, padding and the error budget | VII, XI |
-| [Overlap](check_overlap.py) | Entrywise projection, trace overlap and the polynomial approximation to its inverse | VIII, X, Appendix H |
-| [Signed projection](check_signed_projection.py) | Averaging over shifts, cancellation of characters and the sign of the correction | VIII, IX, Appendix E |
-| [Phase splitting](check_phase_splitting.py) | Exact decomposition of a product phase and the polynomial correction for small phases | IX, Appendix G |
-| [Autocorrelation](check_autocorrelation.py) | Quadratic reduction of the error after correlation and amplification | IX |
-| [Decoder](check_decoder.py) | Separation of paths, syndrome recursion and recovery of the error | Appendix A |
-| [Spectrum](check_spectrum.py) | Both partial Fourier spectra after masking and the change of modulus | Appendix B |
-| [Labels](check_labels.py) | Readout probabilities, coherent erasure and carries in a small repetition code | Appendix D |
+| [Blocks](check_blocks.py) | Overlapping transforms, unequal final blocks, padding and the error budget | Sections III and V, Appendix B |
+| [Overlap](check_overlap.py) | Entrywise projection, trace overlap, omitted phases and inverse normalization | Section IV, Appendices C, E, K and M |
+| [Signed projection](check_signed_projection.py) | Averaging over shifts, cancellation of characters and the sign of the correction | Section IV, Appendices D and J |
+| [Phase splitting](check_phase_splitting.py) | Exact decomposition of a product phase and the polynomial correction for small phases | Appendices D and L |
+| [Autocorrelation](check_autocorrelation.py) | Quadratic reduction of the error after correlation and amplification | Appendix D |
+| [Decoder](check_decoder.py) | Separation of paths, syndrome recursion and recovery of the error | Appendix F |
+| [Spectrum](check_spectrum.py) | Both partial Fourier spectra after masking and the change of modulus | Appendix G |
+| [Labels](check_labels.py) | Readout probabilities, coherent erasure and carries in a small repetition code | Appendix I |
 
 Two checks also deliberately alter a step. The overlap check drops a projection, and the signed projection check reverses a phase correction. In both cases the script requires the altered expression to disagree with the target.

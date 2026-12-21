@@ -24,7 +24,7 @@ Here $\widetilde O$ suppresses polylogarithmic factors. A CNOT may act on any pa
 
 We reduce the QFT to shorter transforms on overlapping pairs of blocks. Within each short transform, we arrange the couplings in two layers and implement the phases in each layer together. Averaging coherently over shifts of the input and output reduces the effect of reordering the couplings to a single scalar that we can correct.
 
-Section II compares this construction with our earlier adaptive QFT. Section IV gives an overview of the proof. To see how the bounds follow from the short transforms, read Sections VII and XI. The constants in the unitary construction are very large. At inverse-polynomial error, the earlier adaptive circuit is simpler and more practical.
+Section I.A gives an overview of the proof, and Section I.B compares the two constructions. Section III reduces the QFT to shorter transforms, Section IV implements them and Section V derives the error and resource bounds. The constants in the unitary construction are very large. At inverse-polynomial error, the earlier adaptive circuit is simpler and more practical.
 
 ## Reproducing the paper and checks
 

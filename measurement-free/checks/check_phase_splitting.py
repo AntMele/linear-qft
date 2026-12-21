@@ -53,7 +53,7 @@ def check_polynomial():
         return c
 
     def product_terms(z, limit):
-        # Polynomial indexed by the total count in Appendix G.
+        # Polynomial indexed by the total count in Appendix L.
         a = [1]
         for x in z:
             local = [sum(u * x**j for j, u in enumerate(H))] + [0j] * limit

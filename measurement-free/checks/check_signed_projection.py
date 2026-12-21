@@ -1,4 +1,4 @@
-"""Small independent checks for the signed projection in Section IX and Appendix E.
+"""Small independent checks for the signed projection in Appendices D and J.
 Tests identities, not the full gate list or its asymptotic complexity.
 """
 import cmath
@@ -122,7 +122,7 @@ def threshold():
 
 
 def corrected_average():
-    """Direct coherent averaging with the three residuals of Section VIII."""
+    """Direct coherent averaging with the three residuals of Section IV."""
     from math import sqrt
     import numpy as np
 
