@@ -1,3 +1,4 @@
+import UnitaryQFT.GraphProgram.Verified
 import UnitaryQFT.Amplifier.Generate
 import UnitaryQFT.Listing.Read
 import UnitaryQFT.Classical.SelectSeed
@@ -114,3 +115,16 @@ def main : IO Unit := do
   check "calibration and amplification on two data wires"
     (r.workBits == 11 && r.gates.length > pairQft.length &&
      Binary.readStream _ (Binary.write r.gates) == some r.gates)
+
+  check "enumeration includes both permutations on two vertices"
+    (((Graph.Program.perm 2).any fun e => e 0 == 1) &&
+     ((Graph.Program.perm 2).any fun e => e 1 == 1))
+  let smallGraph := Graph.Program.graph 2 1 1 1
+  check "explicit graph matches finite minimum"
+    (Graph.key smallGraph == Graph.key (Graph.choose 2 1 1 1))
+  let ports := Graph.Program.select 2 1 1 1
+  check "explicit port test agrees with full check"
+    ((Graph.Program.probes 2 1 1).all (Graph.Program.probe 1 ports) ==
+     Graph.checkTable 2 1 ports)
+  check "dimension search at a large seed width"
+    (Graph.Program.fitsSize (2^128) 1 (Graph.Program.params (2^128) 1))

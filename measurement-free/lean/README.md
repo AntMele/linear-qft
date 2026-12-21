@@ -38,7 +38,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 | Binary decoding and Fourier-label recovery | [Decoder](UnitaryQFT/Decoder/) · [Encoding](UnitaryQFT/Encoding/) · [Subword](UnitaryQFT/Subword/) |
 | Reversible multiplication and phase gradients | [Arithmetic](UnitaryQFT/Arithmetic/) |
 | Individual and batched product phases | [Product](UnitaryQFT/Product/) · [Phases](UnitaryQFT/Phases/) · [Shifts](UnitaryQFT/Shifts/) |
-| Cyclic checks and their graph construction | [FixedChecks](UnitaryQFT/Product/FixedChecks.lean) · [Ramanujan](UnitaryQFT/Product/Ramanujan.lean) · [CSLib Frontier](UnitaryQFT/Frontier/) |
+| Cyclic checks and their graph construction | [FixedChecks](UnitaryQFT/Product/FixedChecks.lean) · [Network search](UnitaryQFT/GraphProgram/Verified.lean) · [Ramanujan](UnitaryQFT/Product/Ramanujan.lean) · [CSLib Frontier](UnitaryQFT/Frontier/) |
 | Classical preprocessing and gate-list costs | [Classical](UnitaryQFT/Classical/) · [Calibration](UnitaryQFT/Calibration/) |
 | Final calibration, overlapping blocks and controlled output lists | [Amplifier](UnitaryQFT/Amplifier/) · [Listing](UnitaryQFT/Listing/) |
 | Fast integer arithmetic and inverse-power tables | [Fast](UnitaryQFT/Fast/) · [Recenter](UnitaryQFT/Recenter/) |
@@ -54,6 +54,6 @@ lake exe cache get
 ./scripts/check.sh
 ```
 
-The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.24.0 and the Mathlib revision. The script compares the source inventory with [the list of imports](UnitaryQFT.lean), builds the library, [checks the theorem statements and axiom dependencies](scripts/Audit.lean), and [replays the proofs](scripts/Replay.lean) in Lean's kernel starting from external dependencies. It includes the imported modules of the adaptive library. The script then runs [23 execution tests](scripts/Smoke.lean), including correct and incorrect one-qubit circuits, the controlled transform, a translated CNOT, the overlapping scan with a shorter final block, a four-qubit Fourier calibration and exact integer arithmetic. The only permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
+The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.24.0 and the Mathlib revision. The script compares the source inventory with [the list of imports](UnitaryQFT.lean), builds the library, [checks the theorem statements and axiom dependencies](scripts/Audit.lean), and [replays the proofs](scripts/Replay.lean) in Lean's kernel starting from external dependencies. It includes the imported modules of the adaptive library. The script then runs [27 execution tests](scripts/Smoke.lean), including correct and incorrect one-qubit circuits, the controlled transform, a translated CNOT, the overlapping scan with a shorter final block, a four-qubit Fourier calibration, exact integer arithmetic and the cyclic check searches. The only permitted axioms are `propext`, `Quot.sound` and `Classical.choice`.
 
 The audit checks the final circuit bounds with no masking, sampling or synthesis premises. It also checks the auxiliary conditional results with their hypotheses visible.
