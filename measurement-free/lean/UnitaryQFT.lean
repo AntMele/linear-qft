@@ -898,6 +898,17 @@ import UnitaryQFT.Quantum.Residual
 import UnitaryQFT.Quantum.ShiftCalibration
 import UnitaryQFT.Quantum.Taylor
 import UnitaryQFT.Quantum.TaylorRate
+import UnitaryQFT.Quotients.Compare
+import UnitaryQFT.Quotients.Cutoff
+import UnitaryQFT.Quotients.Division
+import UnitaryQFT.Quotients.Draw
+import UnitaryQFT.Quotients.Error
+import UnitaryQFT.Quotients.Factors
+import UnitaryQFT.Quotients.Generate
+import UnitaryQFT.Quotients.Geometric
+import UnitaryQFT.Quotients.Orders
+import UnitaryQFT.Quotients.Repeat
+import UnitaryQFT.Quotients.Thresholds
 import UnitaryQFT.Recenter.Bounds
 import UnitaryQFT.Recenter.Budget
 import UnitaryQFT.Recenter.Expansion

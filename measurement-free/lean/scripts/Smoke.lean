@@ -1,3 +1,4 @@
+import UnitaryQFT.Quotients.Generate
 import UnitaryQFT.Circle.Average
 import UnitaryQFT.Multiplicity.Generate
 import UnitaryQFT.Tiles.Finish
@@ -316,6 +317,21 @@ private def piChecks : IO Unit := do
   check "the first five bits of pi over four are 11001" ((List.finRange 5).map (fun i => Wired.Circle.digit (p:=3) i.val) == [true,true,false,false,true])
   check "reciprocal square root division rounds down" ((PiTable.divide 4 5 7 12).out == 2925 && (PiTable.divide 4 0 7 12).out == 0)
 
+private def quotientChecks : IO Unit := do
+  let q := Wired.Quotients.entry 3 2
+  check "the reciprocal row for three has quotient 10922 and remainder two"
+    (q.1.val == 10922 && q.2.val == 2)
+  let a := Wired.Quotients.entry 3 0
+  check "the reciprocal of one uses the extra threshold bit"
+    (a.1.val == 32768 && a.2.val == 0 &&
+      Wired.Quotients.check (b:=15) (a.1,32767))
+  check "all 32 rows give exact Euclidean division"
+    ((List.range 32).all fun j =>
+      let r := Wired.Quotients.entry 5 j
+      (j+1)*r.1.val + r.2.val == 2^25 && decide (r.2.val ≤ j))
+  check "no remainder comparison is needed for the reciprocal of four"
+    ((Wired.Quotients.entry 5 3).2.val == 0)
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -600,3 +616,4 @@ def main : IO Unit := do
   tileChecks
   multiplicityChecks
   piChecks
+  quotientChecks
