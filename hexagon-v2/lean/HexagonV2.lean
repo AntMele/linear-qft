@@ -20,6 +20,7 @@ import HexagonV2.Physical.Control
 import HexagonV2.CheckCost.Budget
 import HexagonV2.Boost.Normalize
 import HexagonV2.PassCost.Family
+import HexagonV2.Words.List
 
 /-!
 # Hexagon v2

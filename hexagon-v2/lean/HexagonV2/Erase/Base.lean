@@ -4,7 +4,7 @@ import HexagonV2.Erase.ReadingRate
 # Preparing a transform and erasing the input
 
 The two active words come first. The reader writes its estimate into
-a separate register, subtracts it from the old word and reverses the
+a separate register, XORs it into the old word and reverses the
 estimate. The layout puts the Fourier result back on the input wires.
 -/
 

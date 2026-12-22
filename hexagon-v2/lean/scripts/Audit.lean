@@ -101,3 +101,11 @@ run_cmd do
 #print axioms HexagonV2.Erase.erasure_entry
 #print axioms HexagonV2.PassCost.batchPhase_cost
 #print axioms HexagonV2.PassCost.product_phases
+#print axioms HexagonV2.PerWord.gamma_power
+#print axioms HexagonV2.PerWord.reading_block
+#print axioms HexagonV2.Words.erasure
+#print axioms HexagonV2.Words.group_block
+#print axioms HexagonV2.Words.whole_list
+#print axioms HexagonV2.Words.short_batches
+#print axioms HexagonV2.Physical.Approx.printed
+#print axioms HexagonV2.Words.printed_batches
