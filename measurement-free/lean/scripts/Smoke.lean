@@ -1,3 +1,4 @@
+import UnitaryQFT.Replicate.Generate
 import UnitaryQFT.Layer.Generate
 import UnitaryQFT.Correction.Generate
 import UnitaryQFT.Digits.Verified
@@ -113,6 +114,20 @@ private def fourierChecks : IO Unit := do
     (Wired.compile original (Wired.Layer.seedOrder 1 0 1) == pairQft)
   check "the final Fourier comparison rounds 95 over 126 down"
     (Wired.Layer.cutoff 10 == 772)
+
+private def copyChecks : IO Unit := do
+  let copies : Wired.Replicate.Data 4 3 Bool :=
+    (![true,true,true,false],![(3,false),(2,true),(0,false),(5,true)])
+  let pairs := Wired.Replicate.downs copies
+  check "the smaller call sees one pair from each nonempty selected row"
+    ((List.finRange 4).map pairs.1 == [true,true,false,false] &&
+      (pairs.2 0).1 == 1 && (pairs.2 1).1 == 1)
+  let half : Wired.Replicate.Data 2 3 Bool :=
+    (![true,true],![(0,false),(0,true)])
+  let all := Wired.Replicate.combine copies half
+  check "the two pairs return ranks zero and one and the odd row adds rank two"
+    (((List.finRange 8).filter all.1).map all.2 ==
+      [(2,false),(0,false),(0,true),(1,false),(1,true)])
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -405,3 +420,4 @@ def main : IO Unit := do
       !tab (Wired.Digits.address 1 2 (p:=3) (true,0,(true,true),2)))
   inverseChecks
   fourierChecks
+  copyChecks
