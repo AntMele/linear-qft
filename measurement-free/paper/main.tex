@@ -127,10 +127,10 @@ We have not reviewed this manuscript.
 We asked the model to explain how the new construction works,
 but we have not checked the proofs.\par
 \noindent\textcolor{qftdisclosureheading}{\textit{Formal verification.}}
-Lean~4 verifies the optimal
-\href{https://github.com/AntMele/linear-qft/blob/798618f1e69dc3d76214480655dbf76409f7f2bf/measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean\#L100}{gate count}
+We asked GPT-6.3 Astra to verify the optimal
+\href{https://github.com/AntMele/linear-qft/blob/798618f1e69dc3d76214480655dbf76409f7f2bf/measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean\#L100}{gate complexity}
 and \href{https://github.com/AntMele/linear-qft/blob/3e973e5d68b3d4c3b9ba9634a1133bd69642f9e9/measurement-free/lean/UnitaryQFT/TCount/Optimal.lean\#L48}{expected $T$-count}
-of the QFT (Theorems~\ref{thm:main} and~\ref{thm:tcount}, respectively).\par
+in Lean~4.\par
 \noindent\textcolor{qftdisclosureheading}{\textit{Companion manuscript.}}
 In our companion paper~\cite{MEB26Adaptive}, we present the
 linear-size adaptive QFT circuit with inverse-polynomial
