@@ -126,7 +126,7 @@ We asked the model to explain how the new construction works,
 but we have not checked the proofs.\par
 \noindent\textcolor{qftdisclosureheading}{\textit{Formal verification.}}
 The optimal gate count $\Theta(n+\log(1/\eps))$ for the QFT has been verified in
-\href{https://github.com/AntMele/linear-qft/blob/cddf3156768d55872da85e165abeed54c0902ed0/measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean\#L100}{Lean~4}.\par
+\href{https://github.com/AntMele/linear-qft/blob/798618f1e69dc3d76214480655dbf76409f7f2bf/measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean\#L100}{Lean~4}.\par
 \noindent\textcolor{qftdisclosureheading}{\textit{Companion manuscript.}}
 In our companion paper~\cite{MEB26Adaptive}, submitted to arXiv,
 we present the linear-size adaptive QFT circuit with inverse-polynomial
@@ -1005,8 +1005,11 @@ product modulo $2^s$.
 We first take $s$ to be a sufficiently small constant multiple
 of $\log P$ that we can simulate one such circuit classically.
 We add auxiliary pairs so that we can shift all the data pairs
-at once without changing the total phase. Let $N_{\rm pair}=\Theta(P/s)$
-count all pairs, including the auxiliary ones.
+at once without changing the total phase. We write
+$N_{\rm pair}=\Theta(P/s)$ for the total number of data pairs
+and auxiliary pairs used in this shift. The additional pairs
+used to compensate for a second shift in Appendix~\ref{sig-encoder}
+do not enter this count.
 
 On one pair, let $f$ be the ratio of the zero-block amplitude to
 the ideal phase and $\mu$ its mean over uniform arguments.
@@ -2424,9 +2427,10 @@ At the first subword position, perform the averaged transform
 simultaneously in every word of the layer and couple the transformed
 subword to all later subwords of its word. Continue in this way
 through the $l$ positions. Finally reverse the order of the subwords.
-Since we use a fresh
-work register at each position, the zero blocks multiply, giving
-$\gamma^l F_M$ on each word.
+We use a fresh work register for each subword transform, so the
+zero blocks multiply to give $\gamma^l F_M$ on each word
+(Appendix~\ref{app:auxiliary}). In particular, we use disjoint
+work registers for $F_i$ and $F_i^\dagger$ in $B_i=F_i^\dagger C_i F_i$.
 
 Each position uses a constant number of batches, including the
 calls in~\eqref{eq:cubic}, and each coupling has denominator at
@@ -6598,14 +6602,14 @@ whereas the QFT outputs $\ket+^{\otimes n}$. Measuring this wire
 in the computational basis would give a probability difference
 of $1/2>\eps/2$. Thus the number $s$ of marks satisfies $g\ge s\ge n$.
 
-On each wire we combine the $T$ gates between consecutive marks
-into one power of $T$, since a $T$ gate on the control commutes
-with a CNOT. To compute $q$ we can omit all $T$ gates before the
-first mark on each wire, including all those on unmarked wires,
+Since a $T$ gate on the control commutes with a CNOT, we can
+combine all $T$ gates between consecutive marks on each wire
+into a single power of $T$. To compute $q$, we can omit the $T$
+gates before the first mark and all those on unmarked wires,
 since they contribute only a global phase on the basis input.
-On every wire except the one we test, we can also move the $T$
-gates after the last mark to the end and omit them since they
-commute with $P$.
+After the last mark, we combine the $T$ gates on the tested wire
+into a single power of $T$ and omit those on all other wires,
+since we can move them to the end and they commute with $P$.
 
 Let $k$ count the remaining odd powers of $T$. Then
 \begin{equation}\label{eq:lower-count}
