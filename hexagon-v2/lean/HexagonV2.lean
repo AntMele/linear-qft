@@ -5,6 +5,7 @@ import HexagonV2.Overlap.Phase
 import HexagonV2.Correction.Accuracy
 import HexagonV2.Correction.Parameters
 import HexagonV2.Checks.Seeds
+import HexagonV2.Twice.Family
 
 /-!
 # Hexagon v2

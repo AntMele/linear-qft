@@ -53,3 +53,9 @@ run_cmd do
 #print axioms HexagonV2.Checks.diagonal_check
 #print axioms HexagonV2.Checks.check_family
 #print axioms HexagonV2.Checks.implemented_checks
+#print axioms HexagonV2.Twice.first_check
+#print axioms HexagonV2.Twice.average_overlap
+#print axioms HexagonV2.Twice.second_check
+#print axioms HexagonV2.Twice.batch_scalar
+#print axioms HexagonV2.Twice.phase_joint
+#print axioms HexagonV2.Twice.batch_phases
