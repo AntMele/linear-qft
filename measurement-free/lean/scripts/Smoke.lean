@@ -1,3 +1,4 @@
+import UnitaryQFT.Multiplicity.Generate
 import UnitaryQFT.Tiles.Finish
 import UnitaryQFT.Crossing.Normalize
 import UnitaryQFT.Banks.Generate
@@ -289,6 +290,25 @@ private def tileChecks : IO Unit := do
   check "a sorted list cannot exceed the geometric work budget"
     (Wired.Tiles.bill excess == 4 && !Wired.Tiles.accepted 2 excess)
 
+private def multiplicityChecks : IO Unit := do
+  let degrees : Wired.Multiplicity.ListOf 4 3 := ![0,2,0,3]
+  let answer : Wired.Multiplicity.ListOf 5 3 := ![2,2,1,0,0]
+  let rival : Wired.Multiplicity.ListOf 5 3 := ![3,1,1,0,0]
+  check "the counts 3, 2 and two empty groups give multiplicities 2, 2, 1"
+    (Wired.Multiplicity.valid (d:=2) (by decide) 3 (degrees,answer))
+  check "a decreasing list with the right sum can still fail the corner test"
+    (Wired.Multiplicity.falling rival && Wired.Multiplicity.degree rival == 5 &&
+      !Wired.Multiplicity.valid (d:=2) (by decide) 3 (degrees,rival))
+  let short : Wired.Multiplicity.ListOf 4 3 := ![0,1,0,1]
+  let junk : Wired.Multiplicity.ListOf 5 3 := ![2,0,5,7,3]
+  check "unused entries after the total degree have no effect"
+    (Wired.Multiplicity.valid (d:=2) (by decide) 3 (Wired.Multiplicity.clipped (short,junk)))
+  check "a positive degree can saturate the budget but cannot exceed it"
+    (Wired.Multiplicity.eligible 5 degrees && !Wired.Multiplicity.eligible 4 degrees &&
+      !Wired.Multiplicity.eligible 5 (fun _ : Fin 4 => (0 : LinearQFT.Word 3)))
+  check "a multiplicity lookup returns zero beyond the list"
+    (Wired.Multiplicity.pick ((![1,3,7] : Wired.Multiplicity.ListOf 3 3),answer) 2 == (0 : LinearQFT.Word 3))
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -571,3 +591,4 @@ def main : IO Unit := do
   bankChecks
   crossingChecks
   tileChecks
+  multiplicityChecks
