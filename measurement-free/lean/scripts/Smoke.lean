@@ -1,3 +1,4 @@
+import UnitaryQFT.Tiles.Finish
 import UnitaryQFT.Crossing.Normalize
 import UnitaryQFT.Banks.Generate
 import UnitaryQFT.Words.Generate
@@ -268,6 +269,25 @@ private def tableChecks : IO Unit := do
   check "the argument and the coefficient use distinct rows"
     (tab (Wired.Digits.address 1 2 a3) &&
       !tab (Wired.Digits.address 1 2 (p:=3) (true,0,(true,true),2)))
+
+private def tileChecks : IO Unit := do
+  let row : Wired.Crossing.Point 4 16 := (3,false,9,65)
+  let shot : Wired.Tiles.Tap 4 16 := ((true,row),(true,8,7))
+  check "the signed average uses the triangular test and the high exponent bit"
+    (Wired.Tiles.pass false shot && Wired.Tiles.signBit false shot &&
+      (Wired.Tiles.key false shot).2.val == 65543)
+  check "the direct and shortened averages treat equal random indices differently"
+    (!Wired.Tiles.pass false ((true,row),false,7,7) &&
+      Wired.Tiles.pass true ((true,row),false,7,7))
+  check "an inactive row has exponent zero"
+    ((Wired.Tiles.key true ((false,row),true,1,7)).2.val == 0)
+  let draw : Wired.Crossing.Draw 4 16 := (row,1,0)
+  let testTape : Wired.Crossing.Tape 2 4 16 := (0,1,0,![1,0],![0,0],![draw,draw])
+  check "a full budget is accepted and ignores the last unused entry"
+    (Wired.Tiles.bill testTape == 2 && Wired.Tiles.accepted 2 testTape)
+  let excess : Wired.Crossing.Tape 2 4 16 := (0,1,1,![1,1],![0,0],![draw,draw])
+  check "a sorted list cannot exceed the geometric work budget"
+    (Wired.Tiles.bill excess == 4 && !Wired.Tiles.accepted 2 excess)
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -550,3 +570,4 @@ def main : IO Unit := do
   wordChecks
   bankChecks
   crossingChecks
+  tileChecks
