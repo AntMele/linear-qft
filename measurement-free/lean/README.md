@@ -2,12 +2,13 @@
 
 [Paper](../paper/measurement-free-qft.pdf) · [LaTeX source](../paper/main.tex) · [Proof map](ProofMap.md) · [Source folders](#source-folders) · [Build instructions](#reproducing-the-checks)
 
-**Lean proves the linear gate bound for both the QFT and the controlled QFT.** At diamond error $2^{-n}$, [`optimal_exponential`](UnitaryQFT/Paper/Linear.lean) gives a single constant $C$ such that at most $Cn$ gates and $Cn$ auxiliary qubits suffice for all $n\ge1$. Each transform requires at least $n$ gates over the stated alphabet. [`optimal_rate`](UnitaryQFT/Paper/Linear.lean) extends this to $2^{-cn}$ for any fixed $c>0$. The proofs use only Lean’s standard axioms.
+**Lean proves that the optimal gate count is $\Theta(n+\log(1/\varepsilon))$ for $n\ge4$ and $0<\varepsilon<1$.** [The theorem `optimal_precision`](UnitaryQFT/Precision/LowerBound.lean) covers both the QFT and the controlled QFT. At diamond error $2^{-n}$, [`optimal_exponential`](UnitaryQFT/Paper/Linear.lean) gives a single constant $C$ such that at most $Cn$ gates and $Cn$ auxiliary qubits suffice for all $n\ge1$. Each transform requires at least $n$ gates over the stated alphabet. [`optimal_rate`](UnitaryQFT/Paper/Linear.lean) extends this to $2^{-cn}$ for any fixed $c>0$. The proofs use only Lean’s standard axioms.
 
 ## What Lean proves
 
 * **Arbitrary accuracy.** Let $m=\lceil\log_2(1/\varepsilon)\rceil$ and $b=m+\lceil\log_2(2n)\rceil$. For every $n\ge1$ and $0<\varepsilon<1$, [`linear_gate_bound`](UnitaryQFT/Paper/Linear.lean) gives measurement-free circuits over Hadamard, $T$ and CNOT with $O(n+m)$ gates and $O(b)$ auxiliary qubits. For each transform, the [same circuit](UnitaryQFT/Paper/Statement.lean) has joint operator error at most $\varepsilon/2$ and diamond error at most $\varepsilon$ after the auxiliary qubits are discarded.
-* **Lower bounds.** Any such circuit with diamond error below one uses at least $n$ gates for the [QFT](UnitaryQFT/Bounds/Lower.lean) or the [controlled QFT](UnitaryQFT/Bounds/ControlledLower.lean). Each gate in this alphabet can change at most one computational-basis bit. The paper's $n/2$ argument applies to a larger gate set.
+* **Lower bounds.** Any such circuit with diamond error below one uses at least $n$ gates for the [QFT](UnitaryQFT/Bounds/Lower.lean) or the [controlled QFT](UnitaryQFT/Bounds/ControlledLower.lean). For $n\ge4$, [Appendix N](UnitaryQFT/Precision/LowerBound.lean) gives $g\ge n+\log_2(1/\varepsilon)-5$ even with arbitrary discarded work qubits. Joint operator error at most $\varepsilon/2$ gives $g\ge n+2\log_2(1/\varepsilon)-4$.
+* **Small widths.** [Exact circuits](UnitaryQFT/Precision/Threshold.lean) exist for both transforms if and only if $n\le3$.
 * **Ideal construction.** [`Dyadic.ideal_arbitrary`](UnitaryQFT/Paper/Accuracy.lean) proves the diamond-norm guarantee for the ideal channel at arbitrary input widths. It uses ideal word operations, state preparations and the exact comparison overlap.
 * **Binary decoding.** For sufficiently large $k$, [`Voting.physical_linear`](UnitaryQFT/Synthesis/LinearReadout.lean) gives a systematic encoder of length at most $4k$. Both encoding and decoding use $O(k)$ gates. With independent flip probabilities at most $2^{-48}$, the probability that decoding fails for any message is at most $k^{-5}$.
 * **Coherent erasure.** [`Readout.linear_physical`](UnitaryQFT/Synthesis/LinearReadout.lean) erases the labels of $k$ Fourier states of $q$ qubits each with joint error at most $1/12$ on the labeled subspace. At the dyadic sizes used in the proof, it takes $O(kq)$ gates.
@@ -36,7 +37,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 
 | What to look for | Where to start |
 | --- | --- |
-| Error criteria and resource bounds | [Paper](UnitaryQFT/Paper/) · [Bounds](UnitaryQFT/Bounds/) |
+| Error criteria and resource bounds | [Paper](UnitaryQFT/Paper/) · [Bounds](UnitaryQFT/Bounds/) · [Precision](UnitaryQFT/Precision/) |
 | Reduction to short transforms, control and routing | [Reduction.lean](UnitaryQFT/Reduction.lean) · [Circuit](UnitaryQFT/Circuit/) |
 | Fourier identities, approximation errors and normalization | [Fourier](UnitaryQFT/Fourier/) · [Quantum](UnitaryQFT/Quantum/) · [Inverse](UnitaryQFT/Inverse/) |
 | Binary decoding and Fourier-label recovery | [Decoder](UnitaryQFT/Decoder/) · [Encoding](UnitaryQFT/Encoding/) · [Subword](UnitaryQFT/Subword/) |
