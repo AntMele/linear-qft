@@ -6,7 +6,7 @@
 >
 > This is the revised version of *A linear-size quantum Fourier transform at exponential accuracy*, cited as Ref. [48] in the adaptive paper.
 >
-> The companion paper now includes the **matching lower bound** (Appendix N). The optimal gate count for approximating the $n$-qubit QFT to diamond-norm error $\varepsilon$ with a unitary circuit over $\lbrace H,T,\mathrm{CNOT}\rbrace$ is $\Theta(n+\log(1/\varepsilon))$. Theorem I.2 gives the same scaling for the expected $T$-count even with adaptive measurements (Appendix O).
+> The companion paper now includes the [**matching lower bound**](measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean#L100) (Appendix N). For $n\ge4$ and $0<\varepsilon<1$, the optimal gate count for approximating the $n$-qubit QFT to diamond-norm error $\varepsilon$ with a unitary circuit over $\lbrace H,T,\mathrm{CNOT}\rbrace$ is $\Theta(n+\log(1/\varepsilon))$. [Theorem I.2](measurement-free/lean/UnitaryQFT/TCount/Optimal.lean#L48) gives the same scaling for the expected $T$-count even with adaptive measurements (Appendix O).
 
 We study how many elementary gates are needed to approximate the quantum Fourier transform on $n$ qubits. The two papers give different constructions.
 
