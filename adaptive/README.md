@@ -2,7 +2,9 @@
 
 A Lean 4 and Mathlib formalization of *Approximate quantum Fourier transform with linear gate complexity* by Antonio A. Mele, Jens Eisert and Lennart Bittel.
 
-This folder contains the Lean proofs for the **adaptive arXiv paper**. The [Hexagon paper](../measurement-free/) concerns a different circuit that attains exponential accuracy without measurements.
+This folder contains the Lean proofs for the **adaptive arXiv paper**.
+
+**Unitary companion.** [*Optimal Approximate Quantum Fourier Transform* (latest PDF)](https://github.com/AntMele/linear-qft/blob/main/measurement-free/paper/measurement-free-qft.pdf) is the revised version of *A linear-size quantum Fourier transform at exponential accuracy*. The [Hexagon paper](../measurement-free/) gives a circuit that attains exponential accuracy without measurements.
 
 **[Check the entire adaptive proof](#verification)** · [Proof map](docs/ProofMap.md) · [Clifford+T compilation](prove2me/)
 

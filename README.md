@@ -7,7 +7,7 @@ We study how many elementary gates are needed to approximate the quantum Fourier
 | Paper | Circuit | Diamond-norm error | Materials |
 | --- | --- | --- | --- |
 | **arXiv** · [*Approximate quantum Fourier transform with linear gate complexity*](adaptive/) | Adaptive, with measurements and classical feedforward | Inverse polynomial in $n$ | [Lean proofs](adaptive/) · [Compilation theorem on Prove2Me](https://prove2.me/theorems/94621996-4c34-4d52-873a-955d017a8c30) |
-| **Hexagon** · [*Optimal Approximate Quantum Fourier Transform*](measurement-free/) | Unitary, without intermediate measurements | $0<\varepsilon<1$ | [Paper](measurement-free/paper/measurement-free-qft.pdf) · [LaTeX source](measurement-free/paper/main.tex) · [Lean circuit proofs](measurement-free/lean/) · [Numerical checks](measurement-free/checks/) |
+| **Hexagon** · [*Optimal Approximate Quantum Fourier Transform* (PDF)](https://github.com/AntMele/linear-qft/blob/main/measurement-free/paper/measurement-free-qft.pdf) | Unitary, without intermediate measurements | $0<\varepsilon<1$ | [Overview](measurement-free/) · [LaTeX source](measurement-free/paper/main.tex) · [Lean circuit proofs](measurement-free/lean/) · [Numerical checks](measurement-free/checks/) |
 
 ## Lean verification
 
