@@ -74,3 +74,12 @@ run_cmd do
 #print axioms HexagonV2.Schedule.scheduled_seeds
 #print axioms HexagonV2.Network.staged_encoder
 #print axioms HexagonV2.Network.Certificate.both
+#print axioms HexagonV2.Physical.Builds.list
+#print axioms HexagonV2.Physical.Builds.tensor
+#print axioms HexagonV2.Physical.Builds.rows
+#print axioms HexagonV2.Physical.Pick.moves
+#print axioms HexagonV2.Physical.Computes.seq
+#print axioms HexagonV2.Physical.Computes.clean
+#print axioms HexagonV2.Physical.Computes.asMove
+#print axioms HexagonV2.Physical.table_budget
+#print axioms HexagonV2.Physical.Pick.cells

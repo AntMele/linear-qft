@@ -40,6 +40,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Arithmetic stages.** [staged_encoder](lean/HexagonV2/Network/Family.lean) and [Certificate.both](lean/HexagonV2/Network/Length.lean) give the encoder and its transpose at most $7\lceil\log_2 K\rceil+2$ bounded-degree stages on $K$ words, with $O(K)$ word slots overall. These are word operations. The degree bound comes from the same graph as the distance proof.
 
+**Reversible logic.** [Builds.list](lean/HexagonV2/Physical/List.lean) extracts a gate list with bounds on length, auxiliary qubits and depth. [Builds.rows](lean/HexagonV2/Physical/Rows.lean) accounts for private workspace when running disjoint circuits in parallel. [Computes.clean](lean/HexagonV2/Physical/Uncompute.lean) copies the answer once and reverses the entire calculation. [table_budget](lean/HexagonV2/Physical/Tables.lean) proves a common constant depth for any number of independent truth tables of fixed arity.
+
 **Scope.** The gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). The finite-gate implementation and resource bounds of the new parallel circuit, its successive-block variant and the classical generation time still require separate proofs.
 
 ## Reproduce the checks

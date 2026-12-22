@@ -10,6 +10,10 @@ import HexagonV2.Erase.Family
 import HexagonV2.Plug.Family
 import HexagonV2.Schedule.Family
 import HexagonV2.Network.Family
+import HexagonV2.Physical.Rows
+import HexagonV2.Physical.Uncompute
+import HexagonV2.Physical.Tables
+import HexagonV2.Physical.Selection
 
 /-!
 # Hexagon v2
