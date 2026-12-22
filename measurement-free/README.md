@@ -36,7 +36,7 @@ Lean proves the [gate, workspace and error bounds](lean/UnitaryQFT/Paper/Linear.
 
 For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. For $n\ge4$, [Appendix N](lean/UnitaryQFT/Precision/LowerBound.lean#L100) gives a matching lower bound.
 
-**Expected $T$-count.** [Theorem I.2](lean/UnitaryQFT/TCount/Optimal.lean#L48) proves that $\Theta(n+\log(1/\varepsilon))$ $T$ gates are necessary in expectation and sufficient on every run. The [lower bound](lean/UnitaryQFT/TCount/) allows free Clifford gates, stabilizer ancillas, Pauli measurements and classical feedforward. It holds even for a uniformly random basis input.
+**Expected $T$-count.** [Theorem I.2](lean/UnitaryQFT/TCount/Optimal.lean#L48) proves that $\Theta(n+\log(1/\varepsilon))$ $T$ gates are necessary in expectation and sufficient on every run. The [lower bound](lean/UnitaryQFT/TCount/) allows free Clifford gates, auxiliary qubits in stabilizer states, Pauli measurements and classical feedforward. It holds even for a uniformly random basis input.
 
 **Classical preprocessing.** [A deterministic search](lean/UnitaryQFT/Classical/Uniform.lean) outputs gate lists meeting these bounds. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](lean/ProofMap.md) and [build instructions](lean/#reproducing-the-checks).
 

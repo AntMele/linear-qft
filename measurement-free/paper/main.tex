@@ -199,9 +199,10 @@ outcomes and any classical randomness.
 Let $n\ge4$ and $0<\eps<1$. The optimal expected $T$-count of an
 adaptive Clifford+$T$ circuit approximating the $n$-qubit QFT to
 diamond-norm error at most $\eps$ is $\Theta(n+\log(1/\eps))$.
-Clifford gates, stabilizer ancillas, Pauli measurements and classical
-feedforward are free. The lower bound holds even for a uniformly random
-computational-basis input, and the upper bound holds on every run.
+Clifford gates, auxiliary qubits in stabilizer states, Pauli measurements
+and classical feedforward are free. The lower bound holds even for a
+uniformly random computational-basis input, and the upper bound holds
+on every run.
 \end{theorem}
 
 We require termination with probability one and count each use of
@@ -1317,13 +1318,11 @@ Michele Mosca and Christof Zalka.
 
 \bibitem{KMY24}
 Gregory D. Kahanamoku-Meyer and Norman Y. Yao.
-\newblock Fast quantum integer multiplication with zero ancillas.
-\newblock 2024. \href{https://arxiv.org/abs/2403.18006}{arXiv:2403.18006}.
+\newblock \href{https://arxiv.org/abs/2403.18006}{arXiv:2403.18006}, 2024.
 
 \bibitem{HSW26}
 David Halpenny, Adithya Sireesh, and Petros Wallden.
-\newblock Fast, in-place, and ancilla-free quantum algorithms for integer multiplication and inversion.
-\newblock 2026. \href{https://arxiv.org/abs/2611.26605}{arXiv:2611.26605}.
+\newblock \href{https://arxiv.org/abs/2611.26605}{arXiv:2611.26605}, 2026.
 
 \bibitem{DF26}
 Ziyuan Dong and Xiang Fan.
@@ -1358,8 +1357,7 @@ Byeongyong Park and Doyeol Ahn.
 \bibitem{KM25}
 Gregory D. Kahanamoku-Meyer, John Blue, Thiago Bergamaschi, Craig Gidney,
 and Isaac L. Chuang.
-\newblock A log-depth in-place quantum Fourier transform that rarely needs ancillas.
-\newblock 2025. \href{https://arxiv.org/abs/2505.00701}{arXiv:2505.00701}.
+\newblock \href{https://arxiv.org/abs/2505.00701}{arXiv:2505.00701}, 2025.
 
 \bibitem{BSW25}
 Elisa B\"aumer, David Sutter, and Stefan Woerner.
@@ -1506,6 +1504,7 @@ Appendix & Construction or estimate & Used in & Page\\
 \end{tabular*}
 \end{center}
 
+\clearpage
 \appendix
 
 \section{Coherent operations and error bounds}\label{app:auxiliary}

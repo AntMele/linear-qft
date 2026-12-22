@@ -16,7 +16,7 @@ The [expectations](Expectation.lean) take values in the extended nonnegative rea
 
 | Step in Appendix O | Lean proof |
 | --- | --- |
-| Allow Clifford operations, stabilizer ancillas, classical randomness and either outcome of a Pauli measurement | [Operations](Operations.lean) · [Gates](Gates.lean) · [Measurement](Measurement.lean) |
+| Allow Clifford operations, auxiliary qubits in stabilizer states, classical randomness and either outcome of a Pauli measurement | [Operations](Operations.lean) · [Gates](Gates.lean) · [Measurement](Measurement.lean) |
 | Count $T$ and $T^\dagger$ once each and translate the upper bound gate by gate | [Alphabet](Alphabet.lean) · [Parallel](Parallel.lean) · [Registers](Registers.lean) · [Readout](Readout.lean) |
 | Bound the number of nonzero Pauli expectations after $t$ gates by $2^{n+t}$ | [Pauli](Pauli.lean) · [Strings](Strings.lean) · [Contraction](Contraction.lean) |
 | Bound the overlap with each Fourier column using the fourth powers of its Pauli expectations | [Overlap](Overlap.lean) · [Fourier](Fourier.lean) |
