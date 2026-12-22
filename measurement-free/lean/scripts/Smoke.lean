@@ -1,3 +1,4 @@
+import UnitaryQFT.Printer.LayerProgram
 import UnitaryQFT.Printer.GraphBank
 import UnitaryQFT.Printer.Threshold
 import UnitaryQFT.Sandwich.Algorithm
@@ -452,6 +453,19 @@ private def printerChecks : IO Unit := do
   check "arithmetic accounts for the operand and output lengths"
     (decide (short.cost < long.cost) && long.out.val == 4294967296)
 
+private def pageChecks : IO Unit := do
+  let preparedPage := Wired.Printer.Page.fill 32 (fun j => 3*j.val+1)
+  check "the first and last table entries and the zero padding"
+    (preparedPage.atIndex 0 == 1 && preparedPage.atIndex 31 == 94 &&
+      preparedPage.atIndex 32 == 0 && preparedPage.atIndex 500 == 0)
+  let reduced (k : ℕ) := Wired.Printer.Fraction.shrink k
+  check "the product threshold repeats after its first two digits"
+    ((List.range 259).all fun i => (Wired.Correction.cut 258).testBit i ==
+      (Wired.Correction.cut (reduced (258-i))).testBit 0)
+  check "the Fourier threshold uses the same period"
+    ((List.range 260).all fun i => (Wired.Layer.cutoff 259).testBit i ==
+      (Wired.Layer.cutoff (reduced (259-i))).testBit 0)
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -735,3 +749,4 @@ def main : IO Unit := do
   check "the graph reader and the numerical table use disjoint addresses"
     (bank 16 (1024*7+1023) == (Wired.Encoder.neighbor testReader 0
       ⟨7,by change 7 < 8;decide⟩ 1023).val && bank 17 2 == 514)
+  pageChecks

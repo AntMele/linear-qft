@@ -155,6 +155,9 @@ For an input family of scale $p$, [the printing bound](UnitaryQFT/Printer/Genera
 * [The loop](UnitaryQFT/Printer/Layers.lean) stores the preceding list once. To find the work registers for a layer, [the width computation](UnitaryQFT/Printer/Projection.lean) omits operations on gate lists. This keeps the cost of computing the register sizes separate from the cost of producing the list.
 * For a table query, [sorting](UnitaryQFT/Printer/SortRecords.lean) brings the requests for each key together. [A prefix scan](UnitaryQFT/Printer/PassRows.lean) carries the answer to repeated requests and [a second sort](UnitaryQFT/Printer/RouteRows.lean) restores their order. [The printing proof](UnitaryQFT/Printer/Lookups.lean) covers the gates for all three steps.
 
+* [The two tables](UnitaryQFT/Printer/DigitPages.lean) for each inverse occupy at most $16P$ entries. [The inverse circuit](UnitaryQFT/Printer/SampleAverage.lean) uses them to read coefficient bits and checks all the requests in a batch.
+* [The product and Fourier batches](UnitaryQFT/Printer/LayerProgram.lean) use the same signed product circuit. The cost bound here assumes the printer can generate that circuit and read the prepared inputs. [The two attenuation thresholds](UnitaryQFT/Printer/Periodic.lean) have period 18 after the first two powers, so the printer computes individual digits using bounded exponents.
+
 ### Steps toward the paper’s generation time
 
 Let $P=2^p$ be the short transform width and $s_0$ the subword width.
