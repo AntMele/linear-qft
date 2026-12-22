@@ -1,3 +1,4 @@
+import UnitaryQFT.Distant.Generate
 import UnitaryQFT.Probes.Effect
 import UnitaryQFT.BitPairs.Bound
 import UnitaryQFT.Aligned.Ready
@@ -393,6 +394,18 @@ private def assemblyChecks : IO Unit := do
   pairChecks
   probeChecks
 
+private def windowReadChecks : IO Unit := do
+  let edges := (5 : LinearQFT.Word 4)
+  check "the first input window reads from the most significant end"
+    ((Wired.ViewBits.segment true 4 0 edges).val == 10)
+  check "the last output window pads with zeros"
+    ((Wired.ViewBits.segment false 4 2 edges).val == 1)
+  let a : Wired.BitPairs.Label 4 := (3,6,false,false)
+  let b : Wired.BitPairs.Label 4 := (3,7,true,false)
+  let z := Wired.Distant.useFirst 2 (![a,b,a,b] : Wired.Probes.Tags 4 4)
+  check "only the requested prefix of distant slots contributes"
+    (Wired.Probes.active z == 2 && Wired.Probes.debit z == 9)
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -665,3 +678,4 @@ def main : IO Unit := do
 
   tableChecks
   assemblyChecks
+  windowReadChecks

@@ -316,6 +316,13 @@ import UnitaryQFT.Digits.Requests
 import UnitaryQFT.Digits.Signed
 import UnitaryQFT.Digits.Table
 import UnitaryQFT.Digits.Verified
+import UnitaryQFT.Distant.Cut
+import UnitaryQFT.Distant.Enlarge
+import UnitaryQFT.Distant.Far
+import UnitaryQFT.Distant.Fits
+import UnitaryQFT.Distant.Generate
+import UnitaryQFT.Distant.Partition
+import UnitaryQFT.Distant.Slots
 import UnitaryQFT.Drawing.Choose
 import UnitaryQFT.Drawing.Diagonal
 import UnitaryQFT.Drawing.Dyadic
@@ -619,6 +626,13 @@ import UnitaryQFT.Outer.Arity
 import UnitaryQFT.Outer.Batch
 import UnitaryQFT.Outer.Input
 import UnitaryQFT.Outer.Ranges
+import UnitaryQFT.Panels.Average
+import UnitaryQFT.Panels.Generate
+import UnitaryQFT.Panels.Rows
+import UnitaryQFT.Panels.Sum
+import UnitaryQFT.Panels.TestAll
+import UnitaryQFT.Panels.Together
+import UnitaryQFT.Panels.Width
 import UnitaryQFT.Paper.Accuracy
 import UnitaryQFT.Paper.Construction
 import UnitaryQFT.Paper.Linear
@@ -1212,6 +1226,9 @@ import UnitaryQFT.Unary.Build
 import UnitaryQFT.Unary.Check
 import UnitaryQFT.Unary.Length
 import UnitaryQFT.Unary.Mask
+import UnitaryQFT.Views.Bits
+import UnitaryQFT.Views.Direction
+import UnitaryQFT.Views.Generate
 import UnitaryQFT.Wide.Approx
 import UnitaryQFT.Wide.Generate
 import UnitaryQFT.Wide.Remainder
