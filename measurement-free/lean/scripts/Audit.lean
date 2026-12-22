@@ -328,6 +328,31 @@ example : ∃ C : ℕ, ∀ n : ℕ, 0 < n →
 #print axioms UnitaryQFT.Preprocessing.Schedule.correct
 #print axioms UnitaryQFT.Preprocessing.Schedule.deliver_correct
 #print axioms UnitaryQFT.Preprocessing.Schedule.repeated_calls
+#print axioms UnitaryQFT.Precision.small_exact
+#print axioms UnitaryQFT.exact_qft_iff
+#print axioms UnitaryQFT.exact_controlled_iff
+#print axioms UnitaryQFT.Precision.norm_gap
+#print axioms UnitaryQFT.Precision.propagate
+#print axioms UnitaryQFT.Precision.budget_bound
+#print axioms UnitaryQFT.Precision.list_gap
+#print axioms UnitaryQFT.Precision.circuit_gap
+#print axioms UnitaryQFT.Precision.qft_pass
+#print axioms UnitaryQFT.Precision.controlled_pass
+#print axioms UnitaryQFT.precision_lower
+#print axioms UnitaryQFT.precision_joint_lower
+#print axioms UnitaryQFT.controlled_precision_lower
+#print axioms UnitaryQFT.controlled_precision_joint_lower
+#print axioms UnitaryQFT.either_precision_joint
+#print axioms UnitaryQFT.optimal_precision
+
+-- Check the joint statement for both transforms, with no synthesis premises.
+open UnitaryQFT LinearQFT in
+example : ∃ C : ℕ, ∀ n : ℕ, 4 ≤ n → ∀ ε : ℝ, 0 < ε → ε < 1 →
+    Both n ε (C * (n + precision ε)) (C * (precision ε + Nat.clog 2 (2*n))) ∧
+    GateLower (qft n) ε (n + precision ε) ∧
+    GateLower (ctrl (qft n)) ε (n + precision ε) :=
+  optimal_precision
+
 #print axioms UnitaryQFT.Preprocessing.Amplifier.cut
 #print axioms UnitaryQFT.Preprocessing.Amplifier.step_bound
 #print axioms UnitaryQFT.Preprocessing.Amplifier.compareMatrix

@@ -6,6 +6,7 @@ All names below are in the `UnitaryQFT` namespace.
 
 | Result | Lean statement |
 | --- | --- |
+| Optimal gate count for $n\ge4$ and $0<\varepsilon<1$ | [`optimal_precision`, `precision_lower` and `precision_joint_lower`](UnitaryQFT/Precision/LowerBound.lean) |
 | Linear gate count, auxiliary qubits and both error criteria | [`linear_gate_bound` and `optimal_exponential`](UnitaryQFT/Paper/Linear.lean) |
 | Executable gate lists, both error bounds and output length | [`Preprocessing.Generate.uniform` and `streams`](UnitaryQFT/Classical/Uniform.lean) |
 | Alternative construction with linear workspace | [`FiniteWidth.space_upper` and `space_exponential`](UnitaryQFT/Synthesis/Space.lean) |
@@ -36,6 +37,18 @@ The ideal circuit uses the exact value of the overlap for its calibration. The c
 [`Implements`](UnitaryQFT/Paper/Statement.lean) requires one measurement-free circuit with both error bounds. It counts persistent work registers and the maximum temporary workspace together. [`Alphabet`](UnitaryQFT/Circuit/Alphabet.lean) records both costs for the exact Hadamard, $T$, CNOT alphabet. The proof expands each permitted eighth-turn rotation or bit flip into at most nine gates without additional workspace.
 
 The **unconditional** results [`gate_lower`](UnitaryQFT/Bounds/Lower.lean) and [`controlled_gate_lower`](UnitaryQFT/Bounds/ControlledLower.lean) test the all-zero data input. For the controlled transform the control starts in one.
+
+### Precision lower bound (Appendix N)
+
+For $n\ge4$ and $0<\varepsilon<1$, [the two estimates](UnitaryQFT/Precision/LowerBound.lean) apply separately. For diamond error at most $\varepsilon$ after discarding the work register, $g\ge n+\log_2(1/\varepsilon)-5$. For joint operator error at most $\varepsilon/2$, $g\ge n+2\log_2(1/\varepsilon)-4$. Both estimates hold for the controlled QFT.
+
+1. [Two inputs](UnitaryQFT/Precision/Tests.lean) suffice. The zero data input forces a mark on every data wire. The input $2^{n-4}$ fixes the [ideal phase of the last bit](UnitaryQFT/Precision/Fourier.lean). [The test on that bit](UnitaryQFT/Precision/Probe.lean) fails with probability at most $\varepsilon/2$ or $\varepsilon^2/4$, respectively.
+2. [The gate list](UnitaryQFT/Precision/Transport.lean) records which wires can change. [Propagating the observable backwards](UnitaryQFT/Precision/Propagation.lean) pairs successive $T$ gates on the same wire until a Hadamard or a CNOT target intervenes. [Counting the remaining factors](UnitaryQFT/Precision/Marks.lean) gives $2k+n\le g+1$.
+3. [The two evaluations](UnitaryQFT/Precision/Statistic.lean) use opposite signs of $\sqrt2$. [An integer norm](UnitaryQFT/Precision/Norm.lean) bounds the failure probability below by $1/(32\cdot4^k)$. Taking logarithms gives both bounds.
+
+The theorem `optimal_precision` combines these lower bounds with the gate upper bound. It quantifies over every finite work register, with no bound on its size.
+
+**Why four qubits?** [The exactness theorems](UnitaryQFT/Precision/Threshold.lean) show that the QFT and its controlled version admit zero error precisely for $n\le3$. At these widths, [the textbook circuit](UnitaryQFT/Precision/Small.lean) uses only Hadamards and controlled powers of $T$, and the scratch qubits return to zero.
 
 ### Linear gate count
 
