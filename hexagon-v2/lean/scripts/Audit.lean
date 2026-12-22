@@ -163,3 +163,13 @@ run_cmd do
 #print axioms HexagonV2.Ports.table_price
 #print axioms HexagonV2.Ports.over_limit
 #print axioms HexagonV2.Ports.reads_table
+#print axioms HexagonV2.Ports.Setup.represents
+#print axioms HexagonV2.Ports.Setup.enough
+#print axioms HexagonV2.Ports.size
+#print axioms HexagonV2.Ports.correction
+#print axioms HexagonV2.Ports.restores
+#print axioms HexagonV2.constructions
+#print axioms HexagonV2.optimal_qft
+#print axioms HexagonV2.optimal_resources
+#print axioms HexagonV2.SimultaneousBounds.compare
+#print axioms HexagonV2.dyadic_resources

@@ -43,12 +43,14 @@ import HexagonV2.Banks.All
 import HexagonV2.Routed.Cost
 import HexagonV2.Ports.Remote
 import HexagonV2.Ports.Read
+import HexagonV2.Construction
+import HexagonV2.Main
 
 /-!
 # Hexagon v2
 
-The public entry points are `HexagonV2.gate_count`,
-`HexagonV2.serial_generator`, `HexagonV2.expected_T`,
-`HexagonV2.continuous_lower`, `HexagonV2.ordinary_depth`
-and `HexagonV2.controlled_depth`.
+Start with `HexagonV2.optimal_qft` and `HexagonV2.optimal_resources`
+for simultaneous size and depth. `HexagonV2.constructions` also
+gives the alternative with reusable workspace. The other main results
+are `HexagonV2.continuous_lower` and `HexagonV2.expected_T`.
 -/

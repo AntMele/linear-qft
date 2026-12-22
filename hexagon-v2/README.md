@@ -1,23 +1,45 @@
 # Optimal Approximate Quantum Fourier Transform
 
-Lean 4 proofs for the second Hexagon manuscript. Start with the [entry points](lean/HexagonV2.lean). The project shares the circuit semantics and the earlier proofs in this repository.
+The Lean 4 proof of the simultaneous gate and depth bounds starts in [Main.lean](lean/HexagonV2/Main.lean). For the ordinary and controlled QFT, the proof gives a **single gate list per target** with both upper bounds. It also proves lower bounds for every competing circuit, with no restriction on the number of auxiliary qubits.
 
-## What Lean checks
-
-Write $m=\lceil\log_2(1/\varepsilon)\rceil$. For the lower bounds we assume $n\ge4$ and $0<\varepsilon<1$.
+Write $m=\lceil\log_2(1/\varepsilon)\rceil$ and $N=n+m$. Both constructions work for $n\ge1$. The optimality statements assume $n\ge4$ and $0<\varepsilon<1$.
 
 | Result | Lean entry point |
 | --- | --- |
-| The minimum number of Hadamard, $T$ and CNOT gates is $\Theta(n+m)$ for the ordinary and controlled QFT. | [gate_count](lean/HexagonV2/Gates/Optimal.lean) |
-| At error $2^{-n}$ both minima lie between $2n-5$ and a constant times $n$. | [exponential_accuracy](lean/HexagonV2/Gates/Optimal.lean) |
-| The verified serial generator produces both lists with $O(m+\log(2n))$ auxiliary qubits and joint and diamond error bounds. | [serial_generator](lean/HexagonV2/Gates/Optimal.lean) |
-| Every schedule of depth $d$ satisfies $\lceil\log_2(n+m)\rceil\le d+5$. | [ordinary_depth and controlled_depth](lean/HexagonV2/Depth/Lower.lean) |
-| Even with arbitrary one- and two-qubit unitaries, $\lfloor n/2\rfloor\le12\cdot2^d$ and $\lfloor n/2\rfloor\le12+g_2$, where $g_2$ counts just the two-qubit gates. | [continuous_lower](lean/HexagonV2/Depth/Continuous.lean) |
-| The optimal expected adaptive $T$ count is $\Theta(n+m)$, including the lower bound averaged over basis inputs. | [expected_T](lean/HexagonV2/Gates/Adaptive.lean) |
+| The same list has $\Theta(N)$ gates, $\Theta(\log N)$ depth and $O(N)$ auxiliary qubits. | [optimal_qft and optimal_resources](lean/HexagonV2/Main.lean) |
+| The alternative uses $O(N)$ gates, $O(N)$ depth and $O(m+\log(2n))$ auxiliary qubits. | [constructions](lean/HexagonV2/Construction.lean) |
+| At $\varepsilon=2^{-n}$ the parallel list has linear size and logarithmic depth. | [dyadic_resources](lean/HexagonV2/Main.lean) and [DyadicBounds.exponential](lean/HexagonV2/Simultaneous/Dyadic.lean) |
+| With arbitrary two-qubit gates and free one-qubit gates, the lower bounds are $\Omega(n)$ two-qubit gates and $\Omega(\log n)$ depth. | [continuous_lower](lean/HexagonV2/Depth/Continuous.lean) |
+| The optimal expected adaptive $T$ count is $\Theta(N)$, with the lower bound even on average over uniformly random basis inputs. | [expected_T](lean/HexagonV2/Gates/Adaptive.lean) |
 
-The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists with any number of zero-initialized work qubits. We trace out those qubits when evaluating the channel. Gates in a [layer](lean/HexagonV2/Gates/Layers.lean) must act on disjoint wires, including controls.
+The gate set for the first three rows is Hadamard, $T$ and CNOT. Gates in each [layer](lean/HexagonV2/Gates/Layers.lean) act on disjoint wires. Every list meets the joint operator-norm bound $\varepsilon/2$ and the diamond-norm bound $\varepsilon$ after discarding its workspace. The [gate](lean/HexagonV2/Gates/Minimum.lean) and [depth](lean/HexagonV2/Simultaneous/Minimum.lean) minima impose only the diamond-norm bound.
 
-## The new construction
+## How the proof fits together
+
+1. [Short transforms](lean/HexagonV2/Words/List.lean) use two stages of amplification. [Overlapping words](lean/HexagonV2/Arrange/Layer.lean) reduce the full transform to two batches and a missing phase.
+2. [The diagonal tests](lean/HexagonV2/Combinations/Representation.lean) produce that correction. [Their gate and depth bounds](lean/HexagonV2/Combinations/Size.lean) cover routing, comparisons, table reads and uncomputation.
+3. [The correction theorem](lean/HexagonV2/Combinations/Correction.lean) closes the implementation hypothesis. [The two constructions](lean/HexagonV2/Construction.lean) then give both layouts, including controls.
+4. [Simultaneous optimality](lean/HexagonV2/Simultaneous/Optimal.lean) compares one numbered list and its own schedule with both minima.
+
+The formal implementation uses the [existing word generator](lean/HexagonV2/Checks/Seeds.lean) for individual short preparations and [wider random keys](lean/HexagonV2/Factorial/Cut.lean) for the factorial weights. The gate and depth theorems do not assume any unproved circuit-cost bound. The deterministic quasilinear **classical generation time** in the manuscript is a separate claim and is not certified by these theorems.
+
+## Reproduce the checks
+
+Clone the entire repository. The Lake project imports the sibling packages in `adaptive` and `measurement-free/lean`. The [toolchain](lean/lean-toolchain) and [manifest](lean/lake-manifest.json) pin Lean and its dependencies.
+
+```sh
+cd hexagon-v2/lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+```
+
+[Audit.lean](lean/scripts/Audit.lean) checks the imported project declarations, including private helpers. It fails on any axiom outside `propext`, `Quot.sound` and `Classical.choice`, and reports the dependencies of the named results.
+
+<details>
+<summary>Detailed guide to the intermediate results</summary>
+
+## Proof guide
 
 * [Coordinates](lean/HexagonV2/Overlap/Coordinates.lean) proves that preparing the overlapping words and recombining the outputs are bijections on the entire computational basis.
 * [Phase](lean/HexagonV2/Overlap/Phase.lean) proves the exact correction identity for any number of words, including signed high digits and modular offsets.
@@ -54,11 +76,11 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **The overlapping layer.** [overlap_layer](lean/HexagonV2/Arrange/Layer.lean) implements the uncorrected matrix $A$, including the two changes of variables, in $O(P)$ gates and auxiliary qubits and depth $O(q)$, where $P=q(g+1)$ in the Lean files. Here $g$ counts the paired words and there is one more unpaired word. [undo](lean/HexagonV2/Arrange/Input.lean) uses a parallel prefix of two-state carry maps to recover the input and clear the old registers. [split_carry](lean/HexagonV2/Arrange/Signed.lean) proves that the signed correction to the output is a difference of two shifted unsigned integers. [input_move and output_move](lean/HexagonV2/Arrange/Endpoints.lean) include the costs of both permutations. The error in $A$ comes from the two batches of short transforms. This result precedes the correction of the missing phases.
 
-**What remains for the new circuit.** [Frame.one_block](lean/HexagonV2/Frame/Family.lean) reduces the parallel upper bound to the explicit hypothesis `Restores`. This is a gate implementation of the small phase correction from the restricted overlapping layer to the corrected zero block. [restricted_layer](lean/HexagonV2/Frame/Compress.lean) implements the input and frequency masks. [recover](lean/HexagonV2/Frame/Recover.lean) includes the inverse offset transforms, removal of the window and amplification. [all_widths](lean/HexagonV2/Frame/All.lean) and [successive](lean/HexagonV2/Frame/Serial.lean) show how a single-block bound yields the all-input construction and the successive-block lists. These reductions are conditional on their displayed hypotheses.
+**Reducing to the correction.** [Frame.one_block](lean/HexagonV2/Frame/Family.lean) reduces the parallel upper bound to the explicit hypothesis `Restores`. This is a gate implementation of the small phase correction from the restricted overlapping layer to the corrected zero block. [restricted_layer](lean/HexagonV2/Frame/Compress.lean) implements the input and frequency masks. [recover](lean/HexagonV2/Frame/Recover.lean) includes the inverse offset transforms, removal of the window and amplification. [all_widths](lean/HexagonV2/Frame/All.lean) and [successive](lean/HexagonV2/Frame/Serial.lean) show how a single-block bound yields the all-input construction and the successive-block lists. The proof discharges the remaining hypothesis in [Ports.restores](lean/HexagonV2/Combinations/Correction.lean).
 
 **Controlling the parallel circuit.** [Switch.control](lean/HexagonV2/Switch/Joint.lean) preserves the joint error of any scheduled approximation. It charges for distributing and uncomputing the control, including controls on work qubits. [Switch.both](lean/HexagonV2/Switch/List.lean) derives the ordinary and controlled schedules and the successive-block construction from `Restores`.
 
-**Which part of the correction remains?** [Mean.single_call](lean/HexagonV2/Mean/Terms.lean) proves that a common register for the two diagonal tests suffices. It uses the approximate Fourier layer once and adds its error only once. [Mean.operator_error](lean/HexagonV2/Mean/Error.lean) converts a scalar error on accepted entries into an operator error. [Mean.sufficient](lean/HexagonV2/Mean/Reduction.lean) implements the constant term with three qubits and reduces `Restores` to preparing the nonconstant terms within the stated cost.
+**Implementing the correction.** [Mean.single_call](lean/HexagonV2/Mean/Terms.lean) proves that a common register for the two diagonal tests suffices. It uses the approximate Fourier layer once and adds its error only once. [Mean.operator_error](lean/HexagonV2/Mean/Error.lean) converts a scalar error on accepted entries into an operator error. [Mean.sufficient](lean/HexagonV2/Mean/Reduction.lean) implements the constant term with three qubits and reduces `Restores` to preparing the nonconstant terms within the stated cost.
 
 **Sampling terms.** [Marks.tree](lean/HexagonV2/Marks/Tree.lean) generates a sparse subset in linear size and logarithmic depth. [Marks.partition](lean/HexagonV2/Marks/Probability.lean) gives each accepted description its probability from the number of specified bits. [Arithmetic.total_cost](lean/HexagonV2/Arithmetic/Total.lean) sums short words without propagating carries at every level.
 
@@ -70,17 +92,6 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Correction coefficients.** [Atoms.family](lean/HexagonV2/Atoms/Family.lean) expresses the omitted phase as an exponential of bit products. [Pay.error](lean/HexagonV2/Pay/Test.lean) bounds the error in the probability assigned to a coefficient. [Pay.approve_cost](lean/HexagonV2/Pay/Cost.lean) counts the gates and depth of this comparison.
 
-**Scope.** The unconditional gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). A scheduled realization of the small phase correction and a complexity proof for the complete classical generator are separate obligations.
+**Closing the proof.** [Setup.represents](lean/HexagonV2/Combinations/Representation.lean) bounds the error of the weighted sum for each allowed matrix entry. [Ports.size](lean/HexagonV2/Combinations/Size.lean) bounds the gate count and depth of the same two diagonal tests. [Ports.correction](lean/HexagonV2/Combinations/Correction.lean) chooses the common parameters, so [constructions](lean/HexagonV2/Construction.lean) requires no implementation hypothesis. [optimal_resources](lean/HexagonV2/Main.lean) compares each resulting list with both minima on the real logarithmic scales.
 
-## Reproduce the checks
-
-Clone the entire repository. The Lake project imports the sibling packages in `adaptive` and `measurement-free/lean`. The [toolchain](lean/lean-toolchain) and [manifest](lean/lake-manifest.json) pin Lean and its dependencies.
-
-```sh
-cd hexagon-v2/lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-```
-
-[Audit.lean](lean/scripts/Audit.lean) checks the imported project declarations, including private helpers. It fails on any axiom outside `propext`, `Quot.sound` and `Classical.choice`, and reports the dependencies of the named results.
+</details>
