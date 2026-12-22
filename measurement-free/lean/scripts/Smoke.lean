@@ -1,3 +1,4 @@
+import UnitaryQFT.Printer.PrintRouting
 import UnitaryQFT.Printer.AllLayers
 import UnitaryQFT.Printer.PrintRefinement
 import UnitaryQFT.Printer.LayerProgram
@@ -498,6 +499,19 @@ private def taggedChecks : IO Unit := do
       tagged.find (0,true,1) 1 == some (.inr (.inr 3)) &&
       tagged.find (0,false,1) 1 == none)
 
+private def requestReplyChecks : IO Unit := do
+  let randomTape : Wired.Gaps.Source 4 3 := (1,fun i => if i.val = 1 then 1 else 0)
+  let marks := Wired.Gaps.run randomTape
+  check "the scan only draws the next gap when its counter reaches zero"
+    (marks.1.val == 0 && (List.finRange 4).map marks.2 == [false,true,false,true])
+  let start := Wired.Drawing.single (1 : LinearQFT.Word 3) false
+  let finish := Wired.Drawing.single (5 : LinearQFT.Word 3) true
+  let ordered := Wired.Drawing.link start finish
+  check "ordered replies retain both boundaries and the long-term flag"
+    (ordered.1.val == 1 && ordered.2.1.val == 6 && !ordered.2.2.1 && ordered.2.2.2)
+  check "reversed or duplicate replies are detected"
+    ((Wired.Drawing.link finish start).2.2.1 && (Wired.Drawing.link start start).2.2.1)
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -784,3 +798,4 @@ def main : IO Unit := do
   pageChecks
   seedPageChecks
   taggedChecks
+  requestReplyChecks
