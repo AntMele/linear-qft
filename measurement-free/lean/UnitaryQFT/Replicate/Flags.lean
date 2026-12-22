@@ -31,7 +31,8 @@ def atLeast (p : ℕ) (i : Fin m) :
 
 def lowPin (p : ℕ) (i : Fin m) : Code (fun x : Data m p A => bit (x.2 i).1 0) 6 := by
   by_cases hp : 0 < p
-  · exact wire (A:=Data m p A) (Sum.inr (i,Sum.inl ⟨0,hp⟩))
+  · exact Code.read (r:=fun _ => Sum.inr (Sum.inr (i,Sum.inl ⟨0,hp⟩)))
+      (fun _ _ => rfl) boolOrder
   · exact (fixed false (Data m p A)).same fun x => (bit_high _ (not_lt.mp hp)).symm
 
 def steps (m p a : ℕ) := 400000*m*(p+a+1)

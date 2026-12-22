@@ -22,32 +22,22 @@ variable (r : Reducer B) (c : Machine) (l : Codec A a) (u : Codec B b)
 
 @[inline] def arr (u : Codec B b) (m : ℕ) := arrOrder (Equiv.refl (Fin m)) u.pins
 
-def keep (e : Pos B ≃ Fin b) (z : B) :
+def keep (e : Codec B b) (z : B) :
     Code (fun x : Bool × B => if x.1 then x.2 else z) (3000*b) := by
-  let v (i : Fin b) (x : Bool × B) := if x.1 then atBit x.2 (e.symm i) else atBit z (e.symm i)
-  let f := vector (Index.fin b) (v:=v) (fun i =>
-    (wire (A:=Bool × B) (Sum.inl ())).choose (wire (A:=Bool × B) (Sum.inr (e.symm i)))
-      (fixed (atBit z (e.symm i)) _))
-  refine (f.thenDo (lineOrder b) (Code.read
-    (r:=fun j => Sum.inr (e j,())) (f:=fun a => (word e).symm ((bitsEquiv b).symm a)) ?_ e)).same ?_ |>.weaken ?_
-  · intro x j
-    have hh := word_read e ((word e).symm ((bitsEquiv b).symm x)) (e j)
-    rw [Equiv.apply_symm_apply,Equiv.symm_apply_apply,←bitsEquiv_apply,
-      Equiv.apply_symm_apply] at hh
-    exact hh.symm
-  · intro x
-    apply (word e).injective
-    rw [Equiv.apply_symm_apply]
-    apply (bitsEquiv b).injective
-    funext j
-    rw [Equiv.apply_symm_apply,bitsEquiv_apply,word_read]
-    cases hx : x.1 <;> simp [hx,v]
-  · simp only [Index.fin]; omega
+  refine (Order.assemble (n:=221) (f:=fun x : Bool × B => if x.1 then x.2 else z)
+    e.pins ?_).weaken (by omega)
+  intro j
+  let a := wire (A:=Bool × B) (Sum.inl ())
+  let v := wire (A:=Bool × B) (Sum.inr j)
+  refine (a.choose v (fixed (bit (e.enc z) (e.pins j).val) _)).same ?_
+  rintro ⟨b,y⟩
+  rw [e.bits]
+  cases b <;> rfl
 
 def trimCode (m : ℕ) :
     Code (fun x : Marks m × (Fin m → B) => trim r x.1 x.2)
       (40000*m*(b+1)) := by
-  let f (i : Fin m) := (keep u.pins r.nil).pre
+  let f (i : Fin m) := (keep u r.nil).pre
     (u:=fun x : Marks m × (Fin m → B) => (x.1 i,x.2 i))
     (r:=fun j => .inr (Sum.map (fun k => (i,k)) (fun k => (i,k)) j))
     (by rintro x (j|j) <;> rfl) (joinOrder boolOrder u.pins)

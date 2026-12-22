@@ -1,3 +1,4 @@
+import UnitaryQFT.Routing.Generate
 import UnitaryQFT.Gaps.Generate
 import UnitaryQFT.Drawing.Fixed
 import UnitaryQFT.Gather.Generate
@@ -179,6 +180,24 @@ private def gapChecks : IO Unit := do
     (Wired.Gaps.pop (Wired.Gaps.run (m:=5) (w:=3) (5,![2,2,2,2,2])).2 == 0)
   check "the tape computes the same marks and final counter"
     (Wired.Gaps.result (Wired.Gaps.tape gaps) == firstMask)
+
+private def routingChecks : IO Unit := do
+  let y : Wired.Lottery.Form 1 4 := fun _ => some (.inl 8)
+  let jobs : Wired.Events.Jobs 8 6 2 2 := (fun _ => true,fun i => (i.val,(3,3),false))
+  let short : Wired.Events.Rolls 8 6 2 2 := fun _ => ((false,(false,false),31),0,1)
+  let long : Wired.Events.Rolls 8 6 2 2 := fun _ => ((true,(true,false),31),0,1)
+  check "the eight constant terms pay for the row and its eight choices"
+    (Wired.Events.debit 6 jobs short == 48 && Wired.Events.spent y jobs short == 42)
+  check "the first six padding bits must all vanish"
+    (Wired.Events.passes 6 y jobs short 64 && !Wired.Events.passes 6 y jobs short 32)
+  check "a correction is rejected when its price cannot cover the sampled bits"
+    (!Wired.Events.passes 5 y jobs short 0)
+  check "an oversized digit request is rejected even with zero padding"
+    (!Wired.Events.passes 6 y jobs long 0)
+  check "only occupied long terms request a nonzero digit position"
+    (Wired.Digits.load (Wired.Routing.query 7 true (long 0).1) == 31 &&
+     Wired.Digits.load (Wired.Routing.query 7 true (short 0).1) == 0 &&
+     Wired.Digits.load (Wired.Routing.query 7 false (long 0).1) == 0)
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -475,3 +494,4 @@ def main : IO Unit := do
   stripChecks
   drawChecks
   gapChecks
+  routingChecks
