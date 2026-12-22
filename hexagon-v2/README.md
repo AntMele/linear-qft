@@ -32,6 +32,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Two checks and a product phase.** [First](lean/HexagonV2/Twice/First.lean), [Average](lean/HexagonV2/Twice/Average.lean) and [Second](lean/HexagonV2/Twice/Second.lean) give the two-pass circuit and bound its zero-block error by three times the error of one label check. [Scalar](lean/HexagonV2/Twice/Scalar.lean) proves that the coefficient is $\mu^{2K}$, where $\mu$ is computed on a single word. [batch_phases](lean/HexagonV2/Twice/Family.lean) instantiates the construction, including rounding and amplification, to joint error $2^{-r}$ when $4K\le 2^\ell$ and $2r+8\le\lfloor\ell K/C\rfloor$. The circuit is a composition of explicit unitaries. Its elementary-gate schedule is a separate problem.
 
+**Short transforms.** [Reader](lean/HexagonV2/Erase/Reader.lean), [Twirl](lean/HexagonV2/Erase/Twirl.lean) and [Replace](lean/HexagonV2/Erase/Replace.lean) analyze input erasure, averaging over shifts and both approximate product phases. For $K$ words of $s\le 2q$ bits, [short_transforms](lean/HexagonV2/Erase/Family.lean) constructs the batch unitary and proves joint error at most $2^{-r}$ and diamond error at most $2^{1-r}$ whenever $1\le K\le 2^q$ and $r\le 8qK$. Each seed has $O(q)$ gates and the encoding and its transpose use $O(K)$ word additions.
+
 **Scope.** The gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). The finite-gate implementation and resource bounds of the new parallel circuit, its successive-block variant and the classical generation time still require separate proofs.
 
 ## Reproduce the checks

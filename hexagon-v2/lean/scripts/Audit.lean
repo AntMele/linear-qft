@@ -59,3 +59,10 @@ run_cmd do
 #print axioms HexagonV2.Twice.batch_scalar
 #print axioms HexagonV2.Twice.phase_joint
 #print axioms HexagonV2.Twice.batch_phases
+#print axioms HexagonV2.Erase.erasure_entry
+#print axioms HexagonV2.Erase.shifted_block
+#print axioms HexagonV2.Erase.average_hit
+#print axioms HexagonV2.Erase.replace_phases
+#print axioms HexagonV2.Erase.batch_QFT
+#print axioms HexagonV2.Erase.complete
+#print axioms HexagonV2.Erase.short_transforms
