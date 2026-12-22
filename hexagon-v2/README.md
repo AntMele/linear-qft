@@ -28,6 +28,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Accuracy of the ideal circuit.** [overlapping_accuracy](lean/HexagonV2/Correction/Parameters.lean) constructs the matrices and proves joint error at most $2^{-P/4}/2$ and diamond error at most $2^{-P/4}$ for $P=2^\ell$ and $\ell\ge16$. The initial isometry, unitary, partial trace and target QFT are explicit. This step uses ideal short transforms and a normalized superposition of monomials.
 
+**Coherent list checks.** [Kick](lean/HexagonV2/Checks/Kick.lean) and [Coherent](lean/HexagonV2/Checks/Coherent.lean) prove that a shared subtraction preserves the Fourier label and produces independent probes. [Circuit](lean/HexagonV2/Checks/Circuit.lean) constructs the unitary that records rejection and undoes the comparisons. [Behavior](lean/HexagonV2/Checks/Behavior.lean) computes its exact zero block. For $K$ words, [implemented_checks](lean/HexagonV2/Checks/Seeds.lean) bounds the operator error by $2^{-\lfloor \ell K/C\rfloor}$ when each word uses a verified $O(s+\ell)$-gate preparation, where $s$ is the word width and $\ell\ge C$. The encoding and its transpose use $O(K)$ word additions. This proves the accuracy of the check. It leaves the schedule for the shared arithmetic and the threshold circuit open.
+
 **Scope.** The gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). The finite-gate implementation and resource bounds of the new parallel circuit, its successive-block variant and the classical generation time still require separate proofs.
 
 ## Reproduce the checks

@@ -48,3 +48,8 @@ run_cmd do
 #print axioms HexagonV2.Correction.onePass_block
 #print axioms HexagonV2.Correction.accuracy
 #print axioms HexagonV2.Correction.overlapping_accuracy
+#print axioms HexagonV2.Checks.exponential_checks
+#print axioms HexagonV2.Checks.compare_entries
+#print axioms HexagonV2.Checks.diagonal_check
+#print axioms HexagonV2.Checks.check_family
+#print axioms HexagonV2.Checks.implemented_checks
