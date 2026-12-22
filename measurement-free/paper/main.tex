@@ -125,8 +125,10 @@ We have not reviewed this manuscript.
 We asked the model to explain how the new construction works,
 but we have not checked the proofs.\par
 \noindent\textcolor{qftdisclosureheading}{\textit{Formal verification.}}
-The optimal gate count $\Theta(n+\log(1/\eps))$ for the QFT has been verified in
-\href{https://github.com/AntMele/linear-qft/blob/798618f1e69dc3d76214480655dbf76409f7f2bf/measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean\#L100}{Lean~4}.\par
+Lean~4 verifies the optimal
+\href{https://github.com/AntMele/linear-qft/blob/798618f1e69dc3d76214480655dbf76409f7f2bf/measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean\#L100}{gate count}
+and \href{https://github.com/AntMele/linear-qft/blob/3e973e5d68b3d4c3b9ba9634a1133bd69642f9e9/measurement-free/lean/UnitaryQFT/TCount/Optimal.lean\#L48}{expected $T$-count}
+for the QFT.\par
 \noindent\textcolor{qftdisclosureheading}{\textit{Companion manuscript.}}
 In our companion paper~\cite{MEB26Adaptive}, submitted to arXiv,
 we present the linear-size adaptive QFT circuit with inverse-polynomial
@@ -189,6 +191,23 @@ reference system. The restriction $n\ge4$ is necessary for the lower
 bound in $\eps$, since for $n\le3$ every controlled phase in the
 exact QFT is a controlled power of $T$ (Appendix~\ref{app:auxiliary}).
 
+We now allow intermediate measurements and count only $T$ gates.
+We take the worst case over inputs and average over the measurement
+outcomes and any classical randomness.
+
+\begin{theorem}[Optimal adaptive $T$-count]\label{thm:tcount}
+Let $n\ge4$ and $0<\eps<1$. The optimal expected $T$-count of an
+adaptive Clifford+$T$ circuit approximating the $n$-qubit QFT to
+diamond-norm error at most $\eps$ is $\Theta(n+\log(1/\eps))$.
+Clifford gates, stabilizer ancillas, Pauli measurements and classical
+feedforward are free. The lower bound holds even for a uniformly random
+computational-basis input, and the upper bound holds on every run.
+\end{theorem}
+
+We require termination with probability one and count each use of
+$T$ or $T^\dagger$, including those in discarded attempts. We prove
+Theorem~\ref{thm:tcount} in Appendix~\ref{app:tcount}.
+
 \Needspace{10\baselineskip}
 \subsection{Proof overview}\label{sec:proof-overview}
 
@@ -226,7 +245,7 @@ In Section~\ref{sec:mainproofs} we combine the two steps. The
 $O(1+n/b)$ calls cost $O(n+b)$ gates in total, and we generate the
 gate list of the $P$-qubit circuit only once.
 
-For the lower bound, every data qubit must change on input
+For the lower bound in Theorem~\ref{thm:main}, every data qubit must change on input
 $\ket{0^n}$, which requires at least $n$ gates over our gate set.
 To see where the dependence on $\eps$ comes from, consider input
 $\ket{2^{n-4}}$ for $n\ge4$. The least significant output qubit
@@ -234,6 +253,13 @@ of the QFT is then $(\ket0+e^{i\pi/8}\ket1)/\sqrt2$. In
 Appendix~\ref{app:lower} we show that approximating this single
 qubit to trace distance at most $\eps/2$ requires
 $\Omega(\log(1/\eps))$ $T$ gates as $\eps$ tends to zero.
+
+For Theorem~\ref{thm:tcount}, we show that on a basis input,
+a run with $t$ uses of $T$ yields an output with at most $2^{n+t}$
+nonzero Pauli expectations. This limits its overlap with the ideal
+output for a typical input. In Appendix~\ref{app:tcount} we use this
+observation to prove the linear lower bound and adapt the one-qubit
+test to obtain the dependence on $\eps$.
 
 \subsection{Comparison with the adaptive circuit and previous work}\label{sec:related}\label{sec:meaning}
 
@@ -308,7 +334,7 @@ bounds for the exact QFT and for implementing certain truncations
 exactly. Our circuit is free to approximate the QFT by any unitary
 satisfying Eq.~\eqref{eq:main-joint}.
 
-\paragraph*{Measurements and $T$ count.}
+\paragraph*{Measurements and $T$-count.}
 When we only need the outcome of a computational-basis measurement
 after the QFT, the semiclassical procedure of Griffiths and
 Niu~\cite{GN96} uses $O(n)$ adaptive single-qubit operations.
@@ -316,7 +342,9 @@ To retain the quantum output, Nam, Su and Maslov~\cite{NSM20}
 used intermediate measurements and reusable phase-gradient
 states~\cite{Jones14} to achieve inverse-polynomial error with
 $O(n\log n)$ $T$ gates. Park and Ahn~\cite{PA25} subsequently
-reduced the expected $T$ count by roughly a factor of two.
+reduced the expected $T$-count by roughly a factor of two.
+Theorem~\ref{thm:tcount} gives the optimal scaling of the expected
+$T$-count for arbitrary precision.
 
 \paragraph*{Depth and noise sensitivity.}
 Kahanamoku-Meyer et al.~\cite{KM25} gave a randomized approximation
@@ -1433,6 +1461,18 @@ David Gosset, Vadym Kliuchnikov, Michele Mosca, and Vincent Russo.
 \newblock An algorithm for the $T$-count.
 \newblock 2013. \href{https://arxiv.org/abs/1308.4134}{arXiv:1308.4134}.
 
+\bibitem{BG16}
+Sergey Bravyi and David Gosset.
+\newblock Improved classical simulation of quantum circuits dominated by Clifford gates.
+\newblock \emph{Physical Review Letters}, 116:250501, 2016.
+\newblock \href{https://doi.org/10.1103/PhysRevLett.116.250501}{doi:10.1103/PhysRevLett.116.250501}.
+
+\bibitem{LOH22}
+Lorenzo Leone, Salvatore F.~E. Oliviero, and Alioscia Hamma.
+\newblock Stabilizer R\'enyi entropy.
+\newblock \emph{Physical Review Letters}, 128:050402, 2022.
+\newblock \href{https://doi.org/10.1103/PhysRevLett.128.050402}{doi:10.1103/PhysRevLett.128.050402}.
+
 \end{thebibliography}
 
 \Needspace{23\baselineskip}
@@ -1461,6 +1501,7 @@ Appendix & Construction or estimate & Used in & Page\\
 \ref{app:inverse} & Inverse powers and inverse overlap & Appendices~\ref{sec:signed} and~\ref{sec:shortproof} & \pageref{app:inverse}\\
 \midrule
 \ref{app:lower} & Lower bound on the gate count & Theorem~\ref{thm:main} & \pageref{app:lower}\\
+\ref{app:tcount} & Optimal expected $T$-count & Theorem~\ref{thm:tcount} & \pageref{app:tcount}\\
 \bottomrule
 \end{tabular*}
 \end{center}
@@ -6669,6 +6710,205 @@ In the last line we use that $N(z)$ is a positive integer and apply
 Eq.~\eqref{eq:lower-count}. This proves Eq.~\eqref{eq:lower-test}
 and hence $g\ge n+\log(1/\eps)-5$. Together with $g\ge n$ this
 gives Eq.~\eqref{eq:gate-lower}.
+\end{proof}
+
+\section{Optimal expected \texorpdfstring{$T$}{T}-count}\label{app:tcount}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tcount}]
+The upper bound follows from Theorem~\ref{thm:main}. For the lower
+bound, let $t$ be the number of $T$ gates used in a run and $\bar t$
+its expectation over the measurement outcomes, the classical randomness
+and a uniformly random basis input $\ket x$. We may assume that
+$\bar t$ is finite. We will show that
+\begin{equation}\label{eq:t-target}
+ n\le16\bar t+66,\qquad \log(1/\eps)\le96\bar t+4 .
+\end{equation}
+We then use a four-qubit test to remove the additive constants.
+
+\paragraph*{What can we prepare with $t$ uses of $T$?}
+Fix a pure stabilizer input and a run of nonzero probability.
+We include in the run the outcomes of measuring all discarded
+qubits in the computational basis, so that the output is pure.
+Up to normalization, we can write it as
+\begin{equation}\label{eq:t-contraction}
+ \ket v=(I\otimes b^{\otimes t})\ket{\sigma},\qquad
+ b\coloneqq\bra0+e^{i\pi/4}\bra1,
+\end{equation}
+where $\ket{\sigma}$ is a normalized stabilizer state on $n+t$ qubits.
+Indeed, to apply $T$ we can copy the computational-basis value
+of its qubit to a fresh qubit with a $\CNOT$ and apply $b$ to
+the latter~\cite{BG16}. Since we never touch this extra qubit
+again, we can defer the contraction to the end. The same argument
+applies to $T^\dagger=S^\dagger T$, where $S$ is the Clifford
+phase gate. All remaining operations preserve stabilizer states
+for fixed measurement outcomes. We use Eq.~\eqref{eq:t-contraction}
+only to describe the output and average over runs with their
+original probabilities.
+
+For a normalized state $\ket\psi$ on $n$ qubits and a Pauli string
+$P\in\{I,X,Y,Z\}^{\otimes n}$, write
+$r_P(\psi)\coloneqq\bra\psi P\ket\psi$. The output
+$\ket\psi=\ket v/\|v\|$ satisfies
+\begin{equation}\label{eq:t-support}
+ \bigl|\{P:r_P(\psi)\ne0\}\bigr|\le 2^{n+t}.
+\end{equation}
+Indeed, expanding $(b^\dagger b)^{\otimes t}$ in the Pauli basis
+shows that each such $P$ requires some $t$-qubit Pauli $Q$ with
+$r_{P\otimes Q}(\sigma)\ne0$. There are only $2^{n+t}$ such pairs,
+since the Pauli expectations of a stabilizer state are $0$ or
+$\pm1$ and their squares sum to $2^{n+t}$ by orthogonality.
+
+\paragraph*{Dependence on $n$.}
+Let $\ket{\phi_x}\coloneqq F_{2^n}\ket x$ and
+$f_x\coloneqq|\langle\phi_x|\psi\rangle|^2$. To bound $f_x$, we combine
+Eq.~\eqref{eq:t-support} with a fourth-moment estimate in the Pauli
+basis~\cite{LOH22}. Writing $N=2^n$
+and $L=\{P:r_P(\psi)\ne0\}$, we have
+\begin{equation}\label{eq:t-fourth}
+\begin{aligned}
+ f_x^4
+ &=\left(\frac1N\sum_{P\in L}r_P(\psi)r_P(\phi_x)\right)^4\\
+ &\le\left(\frac1N\sum_{P\in L}r_P(\phi_x)^2\right)^2\\
+ &\le\frac{2^t}{N}\sum_P r_P(\phi_x)^4\\
+ &=2^t\prod_{j=0}^{n-1}\left(1-\frac{1-\cos(4\theta_j)}8\right)
+ \le 2^t e^{-s_x},
+\end{aligned}
+\end{equation}
+where $\theta_j=2\pi x2^j/N$ and
+$s_x=\sum_{j=0}^{n-1}(1-\cos(4\theta_j))/8$.
+In the first line we expand both states in the Pauli basis.
+In the second and third we apply Cauchy--Schwarz, using
+$\sum_P r_P(\psi)^2=N$ and then $|L|\le N2^t$. In the last
+line we use that $\ket{\phi_x}$ is a product state whose $j$th
+qubit, counting from the least significant bit $j=0$, has Pauli
+expectations $1,\cos\theta_j,\sin\theta_j,0$.
+
+Since $2^t\le e^t$, we have
+$f_x(1+(s_x-t)/4)\le f_x e^{(s_x-t)/4}\le1$ and hence
+$s_x f_x\le t+4$.
+For every $x$, the diamond-norm bound implies that projecting
+onto $\ket{\phi_x}$ succeeds with probability
+$\E[f_x\mid x]\ge1-\eps/2>1/2$. Thus
+\begin{equation}\label{eq:t-linear}
+ \bar t+4\ge \E[s_x f_x]\ge\tfrac12\E_x s_x=\frac{n-2}{16}.
+\end{equation}
+In the last equality we use that $\cos(4\theta_j)$ averages to
+zero for $j<n-2$ and equals one for the two remaining qubits.
+
+\paragraph*{Dependence on the precision.}
+For each $x\equiv1\pmod{16}$, qubit $n-4$ of $\ket{\phi_x}$
+is in the state $\ket f=(\ket0+e^{i\pi/8}\ket1)/\sqrt2$.
+Let $q$ be the probability of finding this qubit orthogonal
+to $\ket f$ in the normalized output of a fixed run. We have
+\begin{equation}\label{eq:t-precision}
+ \frac{\eps}{2}\ge\E[1-f_x\mid x]\ge\E[q\mid x]\ge
+ \frac1{32}\E[2^{-6t}\mid x]\ge\frac1{32}\,2^{-6\E[t\mid x]} .
+\end{equation}
+The first inequality follows from the diamond-norm guarantee.
+The second holds since an outcome orthogonal to $\ket f$ also
+rules out $\ket{\phi_x}$. For the third inequality, we repeat
+the test of Appendix~\ref{app:lower} on the
+\emph{unnormalized} vector in Eq.~\eqref{eq:t-contraction}.
+With $A=X+(\sqrt2-1)Y$ acting on the tested qubit and
+$D=4-2\sqrt2$, let
+\[
+ p=\langle v|v\rangle,\qquad a=\bra v A\ket v=\sqrt D\,p(1-2q).
+\]
+Since $b^\dagger b=I+(X-Y)/\sqrt2$, both $(\sqrt2)^t p$ and
+$(\sqrt2)^t a$ belong to $\Z[\sqrt2]$. As in
+Appendix~\ref{app:lower}, primes denote conjugation in $\mathbb Q(\sqrt2)$.
+Replacing $b$ by $\bra0-e^{i\pi/4}\bra1$ and $A$ by $A'$ gives
+$p'$ and $a'$. Thus $p,p'\le2^t$ since both bras have norm $\sqrt2$,
+and $(a')^2\le D'(p')^2$ since $\opnorm{A'}=\sqrt{D'}$. Hence
+\[
+\begin{aligned}
+ 1&\le 4^t(Dp^2-a^2)\bigl(D'(p')^2-(a')^2\bigr)\\
+  &\le 4^t\cdot4Dp^2q\cdot D'(p')^2
+  \le 32\cdot2^{6t}q .
+\end{aligned}
+\]
+In the first line the right-hand side is the norm of the
+algebraic integer $2^t(Dp^2-a^2)$. It is nonzero since
+$D=(a/p)^2$ would make $DD'=8$ a rational square. In the
+second line we use $Dp^2-a^2=4Dp^2q(1-q)$ and the bounds on $p,p'$.
+The last inequality in Eq.~\eqref{eq:t-precision} follows from
+Jensen's inequality. Since one input in sixteen satisfies
+$x\equiv1\pmod{16}$, taking logarithms gives
+\[
+ 96\bar t\ge6\E[t\mid x\equiv1\pmod{16}]
+ \ge\log(1/\eps)-4,
+\]
+as claimed in Eq.~\eqref{eq:t-target}.
+
+\paragraph*{Finite sizes.}
+It remains to show that $\bar t$ is bounded away from zero for
+$4\le n\le66$, even as $\eps$ approaches one. We give a stabilizer
+input for which the probability $\delta$ of using at least one $T$
+gate satisfies
+\begin{equation}\label{eq:t-finite}
+ \bar t\ge 2^{-n}\delta>2^{-n}/624.
+\end{equation}
+The first inequality holds because the uniform mixture of the
+basis inputs is maximally mixed and hence contains any given
+pure input with weight $2^{-n}$.
+
+For the second inequality we give a test whose success probability
+on the ideal output exceeds that on any stabilizer state by more
+than $1/2$. We prepare the four most significant qubits in
+\[
+ \ket u=\frac14\sum_{x=0}^{15}
+ (-1)^{x_2x_1+x_3x_0+x_3x_1}\ket x,\qquad
+ x=\sum_{j=0}^3 2^jx_j ,
+\]
+and the others in $\ket0$. Three controlled-$Z$ gates on
+$\ket+^{\otimes4}$ prepare $\ket u$. By Eq.~\eqref{eq:qft},
+the ideal output is $\ket+^{\otimes(n-4)}\otimes F_{16}\ket u$.
+We project onto $\ket+^{\otimes(n-4)}\otimes\ket w/\sqrt{312}$, where
+\[
+\begin{aligned}
+ \ket w=\big(&4,5+3i,-3+3i,2i,4,-6+2i,3+3i,1+3i,\\
+        &4,1-3i,3-3i,-6-2i,4,-2i,-3-3i,5-3i\big)^{\mathsf T}.
+\end{aligned}
+\]
+Let $s$ be the probability that the actual output passes this test.
+We claim that
+\[
+ 149+312\delta\ge 312s
+ \ge|\langle w|F_{16}|u\rangle|^2-312\eps/2
+ >305.5-156=149.5.
+\]
+For the first inequality, the runs with $t\ge1$ contribute at most
+$\delta$ to $s$. On a run with $t=0$, projecting the
+first $n-4$ output qubits onto $\ket+^{\otimes(n-4)}$ either fails
+or leaves a four-qubit stabilizer state $\ket h$, for which
+\[
+ |\langle w|h\rangle|^2
+ \le\frac1{16}\sum_{P:r_P(h)\ne0}|\bra w P\ket w|
+ \le 120+\frac{464}{16}=149 .
+\]
+In the first inequality we expand $\ket h\bra h$ in the Pauli
+basis. For the second, among the $256$ values $|\bra w P\ket w|$
+only $312,176,168,136$ exceed $120$, with multiplicities
+$1,2,2,4$, respectively. Their total excess is $464$ and the
+sum contains only $16$ terms.
+
+For the lower bound on $s$, the diamond-norm guarantee allows a
+loss of at most $\eps/2$ in success probability. To evaluate the
+ideal probability, set $\zeta=e^{i\pi/8}$. Expanding Eq.~\eqref{eq:qft}
+and using $\zeta^8=-1$ gives
+\[
+\begin{aligned}
+ \langle w|F_{16}|u\rangle
+ &=4+\tfrac52(\zeta-\zeta^7)+6(\zeta^2-\zeta^6)
+       +\tfrac12(\zeta^3-\zeta^5)\\
+ &=4+5\cos(\pi/8)+6\sqrt2+\sin(\pi/8)>17.481 .
+\end{aligned}
+\]
+Its square exceeds $305.5$. Thus $\delta>1/624$, proving
+Eq.~\eqref{eq:t-finite}. For
+$n\ge67$, Eq.~\eqref{eq:t-target} already gives $\bar t\ge1/16$.
+We can therefore absorb the additive constants in
+Eq.~\eqref{eq:t-target}, which completes the proof.
 \end{proof}
 
 \end{document}

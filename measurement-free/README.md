@@ -8,6 +8,8 @@ This folder contains the **measurement-free Hexagon paper**, Lean 4 proofs of th
 
 For $n\ge4$ and $0<\varepsilon<1$, the optimal gate count for approximating the $n$-qubit quantum Fourier transform to diamond-norm error at most $\varepsilon$ is **$\Theta(n+\log(1/\varepsilon))$** over Hadamard, $T$ and CNOT gates without measurements. The same bounds hold for the controlled QFT.
 
+[Theorem I.2](lean/UnitaryQFT/TCount/Optimal.lean) shows that the same scaling holds for the expected $T$-count of the QFT, even with adaptive measurements. [Appendix O](lean/UnitaryQFT/TCount/) includes the four-qubit test needed at small sizes.
+
 ## Resource bounds in the paper
 
 We count the classical bit operations needed to generate the entire gate list, including the wire indices.
@@ -32,7 +34,11 @@ Section I.A gives an overview of the proof, and Section I.B compares the two con
 
 Lean proves the [gate, workspace and error bounds](lean/UnitaryQFT/Paper/Linear.lean) for the QFT and controlled QFT without additional hypotheses. At diamond error $2^{-n}$ each transform needs at least $n$ gates over the stated alphabet, and $O(n)$ gates and auxiliary qubits suffice.
 
-For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. [A deterministic search](lean/UnitaryQFT/Classical/Uniform.lean) outputs gate lists meeting these bounds. For $n\ge4$, the [Lean proof of Appendix N](lean/UnitaryQFT/Precision/LowerBound.lean#L100) gives a matching lower bound. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](lean/ProofMap.md) and [build instructions](lean/#reproducing-the-checks).
+For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. For $n\ge4$, [Appendix N](lean/UnitaryQFT/Precision/LowerBound.lean#L100) gives a matching lower bound.
+
+**Expected $T$-count.** [Theorem I.2](lean/UnitaryQFT/TCount/Optimal.lean#L48) proves that $\Theta(n+\log(1/\varepsilon))$ $T$ gates are necessary in expectation and sufficient on every run. The [lower bound](lean/UnitaryQFT/TCount/) allows free Clifford gates, stabilizer ancillas, Pauli measurements and classical feedforward. It holds even for a uniformly random basis input.
+
+**Classical preprocessing.** [A deterministic search](lean/UnitaryQFT/Classical/Uniform.lean) outputs gate lists meeting these bounds. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](lean/ProofMap.md) and [build instructions](lean/#reproducing-the-checks).
 
 ## Reproducing the paper and checks
 
@@ -43,7 +49,7 @@ cd paper
 latexmk -pdf -outdir=build main.tex
 ```
 
-The [eight small-instance checks](checks/README.md) test individual identities and error estimates. Run them from this directory with Python 3.10 or later and NumPy.
+The [nine small-instance checks](checks/README.md) test individual identities and error estimates, including the [four-qubit test](checks/check_tcount.py). Run them from this directory with Python 3.10 or later and NumPy.
 
 ```sh
 python3 checks/run_all.py

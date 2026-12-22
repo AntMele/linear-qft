@@ -6,7 +6,7 @@
 >
 > This is the revised version of *A linear-size quantum Fourier transform at exponential accuracy*, cited as Ref. [48] in the adaptive paper.
 >
-> The companion paper now includes the **matching lower bound** (Appendix N). The optimal gate count for approximating the $n$-qubit QFT to diamond-norm error $\varepsilon$ with a unitary circuit over $\lbrace H,T,\mathrm{CNOT}\rbrace$ is $\Theta(n+\log(1/\varepsilon))$.
+> The companion paper now includes the **matching lower bound** (Appendix N). The optimal gate count for approximating the $n$-qubit QFT to diamond-norm error $\varepsilon$ with a unitary circuit over $\lbrace H,T,\mathrm{CNOT}\rbrace$ is $\Theta(n+\log(1/\varepsilon))$. Theorem I.2 gives the same scaling for the expected $T$-count even with adaptive measurements (Appendix O).
 
 We study how many elementary gates are needed to approximate the quantum Fourier transform on $n$ qubits. The two papers give different constructions.
 
@@ -21,7 +21,11 @@ We study how many elementary gates are needed to approximate the quantum Fourier
 
 **Unitary QFT.** Lean proves the [gate, workspace and error bounds](measurement-free/lean/UnitaryQFT/Paper/Linear.lean) for the QFT and controlled QFT without additional hypotheses. At diamond error $2^{-n}$ each transform needs at least $n$ gates over Hadamard, $T$ and CNOT, and $O(n)$ gates and auxiliary qubits suffice.
 
-For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. [A deterministic search](measurement-free/lean/UnitaryQFT/Classical/Uniform.lean) outputs gate lists meeting these bounds. For $n\ge4$, the [Lean proof of Appendix N](measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean#L100) gives a matching lower bound. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](measurement-free/lean/ProofMap.md) and [build instructions](measurement-free/lean/#reproducing-the-checks).
+For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. For $n\ge4$, [Appendix N](measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean#L100) gives a matching lower bound.
+
+**Expected $T$-count.** [Theorem I.2](measurement-free/lean/UnitaryQFT/TCount/Optimal.lean#L48) proves that $\Theta(n+\log(1/\varepsilon))$ $T$ gates are necessary in expectation and sufficient on every run. The [lower bound](measurement-free/lean/UnitaryQFT/TCount/) allows free Clifford gates, stabilizer ancillas, Pauli measurements and classical feedforward. It holds even for a uniformly random basis input.
+
+**Classical preprocessing.** [A deterministic search](measurement-free/lean/UnitaryQFT/Classical/Uniform.lean) outputs gate lists meeting these bounds. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](measurement-free/lean/ProofMap.md) and [build instructions](measurement-free/lean/#reproducing-the-checks).
 
 ## Reproducing the checks
 
@@ -44,7 +48,7 @@ The script stops at the first failure. A successful run ends with `All adaptive 
 
 ### Unitary QFT
 
-The [unitary proof](measurement-free/lean/#reproducing-the-checks) imports the [adaptive library](adaptive/#verification). From the repository root, run the following command to check both bounds in [`optimal_precision`](measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean#L100).
+The [unitary proof](measurement-free/lean/#reproducing-the-checks) imports the [adaptive library](adaptive/#verification). From the repository root, run the following command to check both bounds in [`optimal_precision`](measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean#L100) and the [adaptive $T$-count in Theorem I.2](measurement-free/lean/UnitaryQFT/TCount/Optimal.lean#L48).
 
 ```sh
 (cd measurement-free/lean && lake exe cache get && ./scripts/check.sh)
