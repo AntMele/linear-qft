@@ -1,3 +1,4 @@
+import UnitaryQFT.Probes.Effect
 import UnitaryQFT.BitPairs.Bound
 import UnitaryQFT.Aligned.Ready
 import UnitaryQFT.Quotients.Generate
@@ -355,6 +356,43 @@ private def pairChecks : IO Unit := do
   check "the last bit of the first word has omitted exponent four"
     (Wired.BitPairs.exponent 3 6 == 4)
 
+private def probeChecks : IO Unit := do
+  let localTicket : Wired.BitPairs.Label 4 := (3,6,false,false)
+  let farTicket : Wired.BitPairs.Label 4 := (3,7,true,false)
+  let invalidTicket : Wired.BitPairs.Label 4 := (3,6,true,true)
+  check "the two windows partition the cutoff without overlap"
+    (Wired.BitPairs.valid 4 4 true 8 16 localTicket &&
+      !Wired.BitPairs.valid 4 4 false 16 16 localTicket &&
+      !Wired.BitPairs.valid 4 4 true 8 16 farTicket &&
+      Wired.BitPairs.valid 4 4 false 16 16 farTicket)
+  check "the fourth tag cannot supply a phase"
+    (!Wired.BitPairs.valid 4 4 true 8 16 invalidTicket)
+  check "input and output read opposite ends of the same pair"
+    ((Wired.Probes.address true localTicket).val == 6 &&
+     (Wired.Probes.address false localTicket).val == 3)
+  let z : Wired.Probes.Control 3 4 := (![true,false,true],![localTicket,invalidTicket,farTicket])
+  check "only the two active distances count toward the budget"
+    (Wired.Probes.active z == 2 && Wired.Probes.debit z == 9)
+
+private def assemblyChecks : IO Unit := do
+  inverseChecks
+  fourierChecks
+  copyChecks
+  stripChecks
+  drawChecks
+  gapChecks
+  routingChecks
+  wordChecks
+  bankChecks
+  crossingChecks
+  tileChecks
+  multiplicityChecks
+  piChecks
+  quotientChecks
+  windowChecks
+  pairChecks
+  probeChecks
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -626,19 +664,4 @@ def main : IO Unit := do
     ((List.finRange 4).map h == [true,false,true,false])
 
   tableChecks
-  inverseChecks
-  fourierChecks
-  copyChecks
-  stripChecks
-  drawChecks
-  gapChecks
-  routingChecks
-  wordChecks
-  bankChecks
-  crossingChecks
-  tileChecks
-  multiplicityChecks
-  piChecks
-  quotientChecks
-  windowChecks
-  pairChecks
+  assemblyChecks

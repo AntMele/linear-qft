@@ -496,6 +496,12 @@ import UnitaryQFT.GraphProgram.Ports
 import UnitaryQFT.GraphProgram.Rectangle
 import UnitaryQFT.GraphProgram.Verified
 import UnitaryQFT.GraphProgram.Volume
+import UnitaryQFT.Grouped.Cut
+import UnitaryQFT.Grouped.Envelope
+import UnitaryQFT.Grouped.Error
+import UnitaryQFT.Grouped.Expansion
+import UnitaryQFT.Grouped.Rounded
+import UnitaryQFT.Grouped.Scalar
 import UnitaryQFT.Inner.Balance
 import UnitaryQFT.Inner.Batch
 import UnitaryQFT.Inner.Blocks
@@ -698,6 +704,14 @@ import UnitaryQFT.Precision.Tests
 import UnitaryQFT.Precision.Threshold
 import UnitaryQFT.Precision.Transport
 import UnitaryQFT.Precision.Wires
+import UnitaryQFT.Probes.Admissible
+import UnitaryQFT.Probes.Batch
+import UnitaryQFT.Probes.Distance
+import UnitaryQFT.Probes.Effect
+import UnitaryQFT.Probes.Hit
+import UnitaryQFT.Probes.Lookup
+import UnitaryQFT.Probes.Query
+import UnitaryQFT.Probes.Test
 import UnitaryQFT.Product.Accept
 import UnitaryQFT.Product.AcceptCore
 import UnitaryQFT.Product.AcceptGates
