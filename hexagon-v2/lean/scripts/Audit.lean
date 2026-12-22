@@ -136,3 +136,10 @@ run_cmd do
 #print axioms HexagonV2.Mean.Diag.flag
 #print axioms HexagonV2.Mean.paired_error
 #print axioms HexagonV2.Mean.sufficient
+#print axioms HexagonV2.Arithmetic.total_cost
+#print axioms HexagonV2.Marks.tree
+#print axioms HexagonV2.Marks.partition
+#print axioms HexagonV2.Factorial.manuscript
+#print axioms HexagonV2.Factorial.error
+#print axioms HexagonV2.Factorial.local_cost
+#print axioms HexagonV2.Factorial.link_cost

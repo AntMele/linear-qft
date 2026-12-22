@@ -60,6 +60,10 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Which part of the correction remains?** [Mean.single_call](lean/HexagonV2/Mean/Terms.lean) proves that a common register for the two diagonal tests suffices. It uses the approximate Fourier layer once and adds its error only once. [Mean.operator_error](lean/HexagonV2/Mean/Error.lean) converts a scalar error on accepted entries into an operator error. [Mean.sufficient](lean/HexagonV2/Mean/Reduction.lean) implements the constant term with three qubits and reduces `Restores` to preparing the nonconstant terms within the stated cost.
 
+**Sampling terms.** [Marks.tree](lean/HexagonV2/Marks/Tree.lean) generates a sparse subset in linear size and logarithmic depth. [Marks.partition](lean/HexagonV2/Marks/Probability.lean) gives each accepted description its probability from the number of specified bits. [Arithmetic.total_cost](lean/HexagonV2/Arithmetic/Total.lean) sums short words without propagating carries at every level.
+
+**Factorial weights.** [Factorial.manuscript](lean/HexagonV2/Factorial/Trial.lean) proves the strict-order probability and geometric correction in the manuscript. [Factorial.error](lean/HexagonV2/Factorial/Cut.lean) bounds the joint truncation error for the implementation with wider random keys. [Factorial.local_cost](lean/HexagonV2/Factorial/Cost.lean) counts the gates and depth of the comparisons within each row.
+
 **Scope.** The unconditional gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). A scheduled realization of the small phase correction and a complexity proof for the complete classical generator are separate obligations.
 
 ## Reproduce the checks

@@ -25,6 +25,10 @@ import HexagonV2.Arrange.Layer
 import HexagonV2.Frame.Serial
 import HexagonV2.Switch.List
 import HexagonV2.Mean.Reduction
+import HexagonV2.Arithmetic.Total
+import HexagonV2.Marks.Probability
+import HexagonV2.Factorial.Cut
+import HexagonV2.Factorial.Cost
 
 /-!
 # Hexagon v2
