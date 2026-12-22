@@ -69,3 +69,6 @@ run_cmd do
 #print axioms HexagonV2.Plug.factor
 #print axioms HexagonV2.Plug.pass_correct
 #print axioms HexagonV2.Plug.batch_overlap
+#print axioms HexagonV2.Schedule.merge
+#print axioms HexagonV2.Schedule.array
+#print axioms HexagonV2.Schedule.scheduled_seeds

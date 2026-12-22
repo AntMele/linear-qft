@@ -36,6 +36,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Overlapping circuit with approximate batches.** [Select](lean/HexagonV2/Plug/Select.lean) factors the selected operations into input tests, one shared layer and output tests. [Pass](lean/HexagonV2/Plug/Pass.lean) charges three batch errors. [batch_overlap](lean/HexagonV2/Plug/Family.lean) composes the short transforms, correction and final amplification and proves joint error at most $2^{-P/4}/2$ and diamond error at most $2^{-P/4}$ for $P=2^\ell$, $\ell\ge16$. This calculation still uses an ideal preparation of the correction terms.
 
+**Scheduling the word preparations.** [merge](lean/HexagonV2/Schedule/Merge.lean) interleaves disjoint physical gate lists and preserves the exact matrix. [array](lean/HexagonV2/Schedule/Array.lean) gives the tensor product at the maximum row depth. For the very same batches as above, [scheduled_seeds](lean/HexagonV2/Schedule/Family.lean) proves that each parallel bank of word preparations or inverses has $O(P)$ gates and wires and $O(\log P)$ depth. This counts gates on the data and probe rows separately from the shared arithmetic.
+
 **Scope.** The gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). The finite-gate implementation and resource bounds of the new parallel circuit, its successive-block variant and the classical generation time still require separate proofs.
 
 ## Reproduce the checks
