@@ -1,3 +1,4 @@
+import UnitaryQFT.Crossing.Normalize
 import UnitaryQFT.Banks.Generate
 import UnitaryQFT.Words.Generate
 import UnitaryQFT.Routing.Generate
@@ -231,6 +232,42 @@ private def bankChecks : IO Unit := do
     (match Wired.Banks.tagPins 6 2 (0,(1 : Fin 3)) with
      | .inr (z,.inl h) => z.val == 1 && h.val == 4
      | _ => false)
+
+private def crossingChecks : IO Unit := do
+  let lastBin : Wired.Crossing.Point 4 8 := (23,true,7,128)
+  let duplicate : Wired.Crossing.Point 4 8 := (23,false,7,128)
+  let excess : Wired.Crossing.Point 4 8 := (23,true,7,129)
+  check "the midpoint is included once, with negative sign"
+    (decide (Wired.Crossing.valid lastBin) && !decide (Wired.Crossing.valid duplicate) &&
+      !decide (Wired.Crossing.valid excess) && Wired.Crossing.magnitude lastBin == 128)
+  check "the direct and shortened kernels meet at the threshold"
+    (Wired.Crossing.bits 4 8 64 == 64 && Wired.Crossing.bits 4 9 64 == 63 &&
+     Wired.Crossing.excess 4 9 == 0 && Wired.Crossing.excess 4 10 == 1)
+  check "the first slot also pays for drawing the degree and the constant term"
+    (Wired.Crossing.ask 4 128 0 + 10 == Wired.Crossing.ask 4 128 1)
+  check "crossing counts saturate at the width of one interval"
+    (Wired.Crossing.quota 8 3 == 3 && Wired.Crossing.quota 8 18 == 16)
+
+private def tableChecks : IO Unit := do
+  let longQueries : Wired.Select.Input 8 4 3 := (165,![0,6,2,7])
+  let shortQueries : Wired.Select.Input 2 4 1 := (2,![0,1,1,0])
+  let which : Wired.Compact.Marks 4 := ![true,true,false,false]
+  let selected := Wired.Select.combine
+    (which, Wired.Select.extract longQueries, Wired.Select.extract shortQueries)
+  check "each slot receives the bit from the indicated short or long table"
+    ((List.finRange 4).map selected == [true,false,true,false])
+
+  let dt : Wired.Digits.Data :=
+    (⟨⟨fun _ => ⟨-1,2⟩,3⟩,⟨64,-32⟩⟩)
+  let a1 : Wired.Digits.Cell 3 := (true,0,(false,true),2)
+  let a2 : Wired.Digits.Cell 3 := (true,0,(false,false),2)
+  let a3 : Wired.Digits.Cell 3 := (false,0,(true,true),2)
+  let tab := Wired.Digits.tableBit dt 3 1 2
+  check "the same digit is accepted only with its correct sign"
+    (tab (Wired.Digits.address 1 2 a1) && !tab (Wired.Digits.address 1 2 a2))
+  check "the argument and the coefficient use distinct rows"
+    (tab (Wired.Digits.address 1 2 a3) &&
+      !tab (Wired.Digits.address 1 2 (p:=3) (true,0,(true,true),2)))
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -502,25 +539,7 @@ def main : IO Unit := do
   check "repeated addresses mark a single table row"
     ((List.finRange 4).map h == [true,false,true,false])
 
-  let longQueries : Wired.Select.Input 8 4 3 := (165,![0,6,2,7])
-  let shortQueries : Wired.Select.Input 2 4 1 := (2,![0,1,1,0])
-  let which : Wired.Compact.Marks 4 := ![true,true,false,false]
-  let selected := Wired.Select.combine
-    (which, Wired.Select.extract longQueries, Wired.Select.extract shortQueries)
-  check "each slot receives the bit from the indicated short or long table"
-    ((List.finRange 4).map selected == [true,false,true,false])
-
-  let dt : Wired.Digits.Data :=
-    (⟨⟨fun _ => ⟨-1,2⟩,3⟩,⟨64,-32⟩⟩)
-  let a1 : Wired.Digits.Cell 3 := (true,0,(false,true),2)
-  let a2 : Wired.Digits.Cell 3 := (true,0,(false,false),2)
-  let a3 : Wired.Digits.Cell 3 := (false,0,(true,true),2)
-  let tab := Wired.Digits.tableBit dt 3 1 2
-  check "the same digit is accepted only with its correct sign"
-    (tab (Wired.Digits.address 1 2 a1) && !tab (Wired.Digits.address 1 2 a2))
-  check "the argument and the coefficient use distinct rows"
-    (tab (Wired.Digits.address 1 2 a3) &&
-      !tab (Wired.Digits.address 1 2 (p:=3) (true,0,(true,true),2)))
+  tableChecks
   inverseChecks
   fourierChecks
   copyChecks
@@ -530,3 +549,4 @@ def main : IO Unit := do
   routingChecks
   wordChecks
   bankChecks
+  crossingChecks

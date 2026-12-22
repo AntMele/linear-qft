@@ -328,6 +328,13 @@ example : ∃ C : ℕ, ∀ n : ℕ, 0 < n →
 #print axioms UnitaryQFT.Preprocessing.Schedule.correct
 #print axioms UnitaryQFT.Preprocessing.Schedule.deliver_correct
 #print axioms UnitaryQFT.Preprocessing.Schedule.repeated_calls
+#print axioms UnitaryQFT.Preprocessing.Wired.Retain.verified
+#print axioms UnitaryQFT.Preprocessing.Wired.Retain.ready
+#print axioms UnitaryQFT.Preprocessing.Wired.Retain.scaled_ok
+#print axioms UnitaryQFT.Preprocessing.Wired.Crossing.crossings
+#print axioms UnitaryQFT.Preprocessing.Wired.Crossing.expectation
+#print axioms UnitaryQFT.Preprocessing.Wired.Crossing.sum_error
+#print axioms UnitaryQFT.Preprocessing.Wired.Crossing.normalize
 #print axioms UnitaryQFT.Preprocessing.Wired.Banks.pad_ok
 #print axioms UnitaryQFT.Preprocessing.Wired.Banks.connect_ok
 #print axioms UnitaryQFT.Preprocessing.Wired.Banks.ready
