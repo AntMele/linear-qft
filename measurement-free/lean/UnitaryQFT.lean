@@ -1093,6 +1093,13 @@ import UnitaryQFT.Unary.Build
 import UnitaryQFT.Unary.Check
 import UnitaryQFT.Unary.Length
 import UnitaryQFT.Unary.Mask
+import UnitaryQFT.Wide.Approx
+import UnitaryQFT.Wide.Generate
+import UnitaryQFT.Wide.Remainder
+import UnitaryQFT.Wide.Setup
+import UnitaryQFT.Wide.Slice
+import UnitaryQFT.Wide.Split
+import UnitaryQFT.Wide.Width
 import UnitaryQFT.Wired.Add
 import UnitaryQFT.Wired.Adjoint
 import UnitaryQFT.Wired.Array
@@ -1119,3 +1126,9 @@ import UnitaryQFT.Wired.Sign
 import UnitaryQFT.Wired.Start
 import UnitaryQFT.Wired.Toggle
 import UnitaryQFT.Wired.View
+import UnitaryQFT.Words.Chain
+import UnitaryQFT.Words.Combine
+import UnitaryQFT.Words.Couple
+import UnitaryQFT.Words.Generate
+import UnitaryQFT.Words.Layout
+import UnitaryQFT.Words.Shuffle

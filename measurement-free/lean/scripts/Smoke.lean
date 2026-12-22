@@ -1,3 +1,4 @@
+import UnitaryQFT.Words.Generate
 import UnitaryQFT.Routing.Generate
 import UnitaryQFT.Gaps.Generate
 import UnitaryQFT.Drawing.Fixed
@@ -198,6 +199,22 @@ private def routingChecks : IO Unit := do
     (Wired.Digits.load (Wired.Routing.query 7 true (long 0).1) == 31 &&
      Wired.Digits.load (Wired.Routing.query 7 true (short 0).1) == 0 &&
      Wired.Digits.load (Wired.Routing.query 7 false (long 0).1) == 0)
+
+private def wordChecks : IO Unit := do
+  let halves := Wired.Words.inputPins 2 3
+  let outputs := Wired.Words.outputPins 2 3
+  check "the first two input bits sit above the three-bit register"
+    ((halves (.inl (0 : Fin 2))).val == 3 && (halves (.inr (2 : Fin 3))).val == 2)
+  check "the high input register becomes the low output register"
+    ((outputs (.inl (1 : Fin 2))).val == 1 && (outputs (.inr (0 : Fin 3))).val == 2)
+  check "twelve four-bit subwords fill a 48-bit transform"
+    (Wired.Words.amount 4 11 == 48)
+  let padding := Wired.Words.embedPins 2 3 2 8
+  check "padding the denominator shifts just the first argument"
+    (match padding (.inl (1,(2 : Fin 8))), padding (.inl (1,(3 : Fin 8))), padding (.inr (0,(0 : Fin 8))) with
+    | .inl false, .inr (i,.inl j), .inr (k,.inr l) =>
+      i.val == 1 && j.val == 0 && k.val == 0 && l.val == 0
+    | _, _, _ => false)
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -495,3 +512,4 @@ def main : IO Unit := do
   drawChecks
   gapChecks
   routingChecks
+  wordChecks
