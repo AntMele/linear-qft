@@ -157,6 +157,8 @@ For an input family of scale $p$, [the printing bound](UnitaryQFT/Printer/Genera
 
 * [The two tables](UnitaryQFT/Printer/DigitPages.lean) for each inverse occupy at most $16P$ entries. [The inverse circuit](UnitaryQFT/Printer/SampleAverage.lean) uses them to read coefficient bits and checks all the requests in a batch.
 * [The product and Fourier batches](UnitaryQFT/Printer/LayerProgram.lean) use the same signed product circuit. The cost bound here assumes the printer can generate that circuit and read the prepared inputs. [The two attenuation thresholds](UnitaryQFT/Printer/Periodic.lean) have period 18 after the first two powers, so the printer computes individual digits using bounded exponents.
+* [The seed pages](UnitaryQFT/Printer/PreparedBank.lean) hold both gate lists, the cutoffs and the tables used for the inverses. Lean bounds their total number of entries by a constant times $P$ and proves that the printer recovers all the required fields. This counts space in entries. One must also account for the work of filling these arrays.
+* [The product encoder](UnitaryQFT/Printer/PrintTower.lean) prints its forward and transpose plans from a second graph reader. [The argument calculation](UnitaryQFT/Printer/SixArguments.lean) prepares six arrays and [the product circuit](UnitaryQFT/Printer/PrintRefinement.lean) applies a refined seed to each pair of rows. These bounds cover the products inside the signed circuit. The sampler and the sign require their own printing bounds.
 
 ### Steps toward the paper’s generation time
 

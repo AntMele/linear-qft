@@ -1,3 +1,4 @@
+import UnitaryQFT.Printer.PrintRefinement
 import UnitaryQFT.Printer.LayerProgram
 import UnitaryQFT.Printer.GraphBank
 import UnitaryQFT.Printer.Threshold
@@ -466,6 +467,22 @@ private def pageChecks : IO Unit := do
     ((List.range 260).all fun i => (Wired.Layer.cutoff 259).testBit i ==
       (Wired.Layer.cutoff (reduced (259-i))).testBit 0)
 
+private def seedPageChecks : IO Unit := do
+  let shortSeed : Calibration.Lists 2 :=
+    ⟨5,1,1,[.H 0,.T 4,.CNOT 3 2 (by decide)],[.CNOT 1 0 (by decide)]⟩
+  let header := Wired.Printer.header shortSeed ⟨5,9,12⟩
+  let product := Wired.Printer.GatePages.fill shortSeed.product
+  check "the gate and cutoff pages contain the header fields in order"
+    ((List.range 8).map header.atIndex == [5,1,1,3,1,5,9,12])
+  check "the gate pages distinguish H, T and CNOT and keep both wire indices"
+    ((List.range 3).map product.tag.atIndex == [0,1,2] &&
+      (List.range 3).map product.first.atIndex == [0,4,3] &&
+      (List.range 3).map product.second.atIndex == [0,4,2])
+  let powerReader : LinearQFT.BitMachine.Machine := ⟨1,0,fun _ => .stop⟩
+  let portReader : Wired.Encoder.Reader := ⟨1,powerReader⟩
+  check "the encoder reserves consecutive subarrays for each larger level"
+    ((List.range 4).map (Wired.Encoder.extent portReader) == [2,12,52,212])
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -750,3 +767,4 @@ def main : IO Unit := do
     (bank 16 (1024*7+1023) == (Wired.Encoder.neighbor testReader 0
       ⟨7,by change 7 < 8;decide⟩ 1023).val && bank 17 2 == 514)
   pageChecks
+  seedPageChecks
