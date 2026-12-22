@@ -47,7 +47,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 | Classical preprocessing and gate-list costs | [Classical](UnitaryQFT/Classical/) |
 | Uniform encoders and their wiring | [Encoder](UnitaryQFT/Encoder/) |
 | Reversible computations and the circuits for phase batches | [Logic](UnitaryQFT/Logic/) · [Wired](UnitaryQFT/Wired/) · [Arguments](UnitaryQFT/Arguments/) · [BitPlans](UnitaryQFT/BitPlans/) · [Pivots](UnitaryQFT/Pivots/) · [Payloads](UnitaryQFT/Payloads/) |
-| Signed product batches and sparse record routing | [Outer](UnitaryQFT/Outer/) · [Compact](UnitaryQFT/Compact/) · [Replicate](UnitaryQFT/Replicate/) |
+| Signed product batches and sparse record routing | [Outer](UnitaryQFT/Outer/) · [Compact](UnitaryQFT/Compact/) · [Replicate](UnitaryQFT/Replicate/) · [Ordered replies](UnitaryQFT/Gather/) |
 | Sorting and reading the inverse-power tables | [Order](UnitaryQFT/Order/) · [Select](UnitaryQFT/Select/) · [Digits](UnitaryQFT/Digits/) |
 | Coherent inverse powers and the corrected product batch | [Sampling](UnitaryQFT/Sampling/) · [Unary](UnitaryQFT/Unary/) · [Slot](UnitaryQFT/Slot/) · [Correction](UnitaryQFT/Correction/) |
 | Short products and coherent Taylor approximation | [Inner](UnitaryQFT/Inner/) · [Series](UnitaryQFT/Series/) · [Small](UnitaryQFT/Small/) · [Small phases](UnitaryQFT/Strips/) |

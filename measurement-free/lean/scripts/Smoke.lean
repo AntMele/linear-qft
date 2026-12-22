@@ -1,3 +1,4 @@
+import UnitaryQFT.Gather.Generate
 import UnitaryQFT.Strips.Tickets
 import UnitaryQFT.Replicate.Generate
 import UnitaryQFT.Layer.Generate
@@ -129,6 +130,16 @@ private def copyChecks : IO Unit := do
   check "the two pairs return ranks zero and one and the odd row adds rank two"
     (((List.finRange 8).filter all.1).map all.2 ==
       [(2,false),(0,false),(0,true),(1,false),(1,true)])
+
+  let r : Wired.Gather.Reducer (List ℕ) :=
+    ⟨[],List.append,List.nil_append,List.append_nil,List.append_assoc⟩
+  let response : Fin 8 → List ℕ := fun i => [i.val]
+  let folded := Wired.Gather.combineBack (n:=2) r copies
+    (fun f => ![f 0,f 1,[],[]]) response
+  check "the odd rank follows both children even when its physical slot comes first"
+    ((List.finRange 4).map folded == [[4,6,0],[5,7],[],[]])
+  check "consecutive ranks are paired in order"
+    (r.scan (r.group2 (fun n => [n])) 3 == [0,1,2,3,4,5])
 
 private def stripChecks : IO Unit := do
   let eighth := (Wired.Strips.prepare 3 0).out
