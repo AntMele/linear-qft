@@ -8,6 +8,7 @@ All names below are in the `UnitaryQFT` namespace.
 | --- | --- |
 | Optimal gate count for $n\ge4$ and $0<\varepsilon<1$ | [`optimal_precision`, `precision_lower` and `precision_joint_lower`](UnitaryQFT/Precision/LowerBound.lean) |
 | Linear gate count, auxiliary qubits and both error criteria | [`linear_gate_bound` and `optimal_exponential`](UnitaryQFT/Paper/Linear.lean) |
+| Optimal expected $T$-count with adaptive measurements | [Theorem I.2](UnitaryQFT/TCount/Optimal.lean) · [Proof by step](UnitaryQFT/TCount/) |
 | Executable gate lists, both error bounds and output length | [`Preprocessing.Generate.uniform` and `streams`](UnitaryQFT/Classical/Uniform.lean) |
 | Alternative construction with linear workspace | [`FiniteWidth.space_upper` and `space_exponential`](UnitaryQFT/Synthesis/Space.lean) |
 | Subquadratic gate count | [`FiniteWidth.subquadratic` and `subquadratic_exponential`](UnitaryQFT/Synthesis/Subquadratic.lean) |
@@ -49,6 +50,10 @@ For $n\ge4$ and $0<\varepsilon<1$, [the two estimates](UnitaryQFT/Precision/Lowe
 The theorem `optimal_precision` combines these lower bounds with the gate upper bound. It quantifies over every finite work register, with no bound on its size.
 
 **Why four qubits?** [The exactness theorems](UnitaryQFT/Precision/Threshold.lean) show that the QFT and its controlled version admit zero error precisely for $n\le3$. At these widths, [the textbook circuit](UnitaryQFT/Precision/Small.lean) uses only Hadamards and controlled powers of $T$, and the scratch qubits return to zero.
+
+### Expected T-count (Appendix O)
+
+[Theorem I.2](UnitaryQFT/TCount/Optimal.lean) combines the unitary upper bound with a lower bound for [adaptive protocols](UnitaryQFT/TCount/Protocol.lean). Write $\bar t$ for the [expected number of $T$ gates](UnitaryQFT/TCount/Expectation.lean) averaged over a uniform basis input. The [two main estimates](UnitaryQFT/TCount/Average.lean) are $n\le16\bar t+66$ and $\log_2(1/\varepsilon)\le96\bar t+4$. The [four-qubit test](UnitaryQFT/TCount/Finite.lean) gives $\bar t\ge 2^{-n}/624$ for $n\ge4$. For $4\le n\le66$ this absorbs the additive constants. See the [proof by step](UnitaryQFT/TCount/) for the Pauli estimates, the integer norm and the finite calculation.
 
 ### Linear gate count
 

@@ -10,7 +10,7 @@ python3 -m venv .venv
 .venv/bin/python checks/run_all.py
 ```
 
-The runner prints the numerical discrepancies and stops on the first failure. A successful run ends with `All 8 checks passed.` To run one check, use its path, for example `.venv/bin/python checks/check_blocks.py`. Run individual scripts with Python assertions enabled.
+The runner prints the numerical discrepancies and stops on the first failure. A successful run ends with `All 9 checks passed.` To run one check, use its path, for example `.venv/bin/python checks/check_blocks.py`. Run individual scripts with Python assertions enabled.
 
 ## Where each check enters the [paper](../paper/measurement-free-qft.pdf)
 
@@ -24,5 +24,6 @@ The runner prints the numerical discrepancies and stops on the first failure. A 
 | [Decoder](check_decoder.py) | Separation of paths, syndrome recursion and recovery of the error | Appendix F |
 | [Spectrum](check_spectrum.py) | Both partial Fourier spectra after masking and the change of modulus | Appendix G |
 | [Labels](check_labels.py) | Readout probabilities, coherent erasure and carries in a small repetition code | Appendix I |
+| [Four-qubit test](check_tcount.py) | Exact integer checks of the Fourier amplitude and all 256 Pauli coefficients in the expected $T$-count proof | Appendix O |
 
 Two checks also deliberately alter a step. The overlap check drops a projection, and the signed projection check reverses a phase correction. In both cases the script requires the altered expression to disagree with the target.

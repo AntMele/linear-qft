@@ -16,6 +16,7 @@ CHECKS = (
     "spectrum",
     "labels",
     "autocorrelation",
+    "tcount",
 )
 
 
