@@ -130,3 +130,9 @@ run_cmd do
 #print axioms HexagonV2.Switch.control
 #print axioms HexagonV2.Switch.controlled_lists
 #print axioms HexagonV2.Switch.both
+#print axioms HexagonV2.Mean.single_call
+#print axioms HexagonV2.Mean.operator_error
+#print axioms HexagonV2.Mean.restoration
+#print axioms HexagonV2.Mean.Diag.flag
+#print axioms HexagonV2.Mean.paired_error
+#print axioms HexagonV2.Mean.sufficient

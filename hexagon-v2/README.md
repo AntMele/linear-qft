@@ -58,6 +58,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Controlling the parallel circuit.** [Switch.control](lean/HexagonV2/Switch/Joint.lean) preserves the joint error of any scheduled approximation. It charges for distributing and uncomputing the control, including controls on work qubits. [Switch.both](lean/HexagonV2/Switch/List.lean) derives the ordinary and controlled schedules and the successive-block construction from `Restores`.
 
+**Which part of the correction remains?** [Mean.single_call](lean/HexagonV2/Mean/Terms.lean) proves that a common register for the two diagonal tests suffices. It uses the approximate Fourier layer once and adds its error only once. [Mean.operator_error](lean/HexagonV2/Mean/Error.lean) converts a scalar error on accepted entries into an operator error. [Mean.sufficient](lean/HexagonV2/Mean/Reduction.lean) implements the constant term with three qubits and reduces `Restores` to preparing the nonconstant terms within the stated cost.
+
 **Scope.** The unconditional gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). A scheduled realization of the small phase correction and a complexity proof for the complete classical generator are separate obligations.
 
 ## Reproduce the checks

@@ -24,6 +24,7 @@ import HexagonV2.Words.List
 import HexagonV2.Arrange.Layer
 import HexagonV2.Frame.Serial
 import HexagonV2.Switch.List
+import HexagonV2.Mean.Reduction
 
 /-!
 # Hexagon v2
