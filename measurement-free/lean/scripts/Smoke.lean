@@ -1,3 +1,4 @@
+import UnitaryQFT.Sandwich.Algorithm
 import UnitaryQFT.Payment.Ratio
 import UnitaryQFT.Distant.Generate
 import UnitaryQFT.Probes.Effect
@@ -418,6 +419,22 @@ private def paymentChecks : IO Unit := do
   check "the zero prefix can end at the last available bit"
     (runCoin 3 96 (1,0) && !runCoin 3 97 (1,0))
 
+private def sandwichChecks : IO Unit := do
+  let idle := Wired.empty (LinearQFT.Word 1 × LinearQFT.Word 1)
+  let core := Wired.mix 1
+  let circuit := Wired.Sandwich.runMasks (Wired.wordOrder 1) idle core idle
+  let emitted := Wired.Sandwich.list circuit
+  check "the tag register is used once across both passes"
+    (emitted.workBits == 1 && emitted.gates.length == 3)
+  check "the two tag Hadamards surround one transform on the input"
+    (emitted.gates == [.H 1, .H 0, .H 1])
+  check "the final tag has no support on one"
+    ((List.range 2).all fun x => (List.range 2).all fun y =>
+      amplitude emitted.gates (2+x) y == Exact.Coeff.zero)
+  check "the input pass rejects an unset digit even at zero charge"
+    (!Wired.Omitted.prefixTest (p:=1) false 0 0 (1,0) &&
+     Wired.Omitted.prefixTest (p:=1) true 0 0 (1,0))
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -692,3 +709,4 @@ def main : IO Unit := do
   assemblyChecks
   windowReadChecks
   paymentChecks
+  sandwichChecks

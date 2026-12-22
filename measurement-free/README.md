@@ -32,7 +32,7 @@ Section I.A gives an overview of the proof, and Section I.B compares the two con
 
 Lean verifies the [optimal gate count](lean/UnitaryQFT/Precision/LowerBound.lean) $\Theta(n+\log(1/\varepsilon))$ for the QFT and controlled QFT when $n\ge4$ and $0<\varepsilon<1$. The lower bound allows arbitrarily many discarded auxiliary qubits. The [upper bound](lean/UnitaryQFT/Paper/Linear.lean) uses $O(\log(2n/\varepsilon))$ auxiliary qubits and holds for all $n\ge1$.
 
-[A deterministic search](lean/UnitaryQFT/Classical/Uniform.lean) outputs gate lists meeting these bounds. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](lean/ProofMap.md) and [build instructions](lean/#reproducing-the-checks).
+[The circuit generator](lean/UnitaryQFT/Sandwich/Algorithm.lean) produces both gate lists using the short transform in Lemma III.2. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](lean/ProofMap.md) and [build instructions](lean/#reproducing-the-checks).
 
 ## Reproducing the paper and checks
 
