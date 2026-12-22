@@ -125,3 +125,8 @@ run_cmd do
 #print axioms HexagonV2.Frame.all_widths
 #print axioms HexagonV2.Frame.plain_lists
 #print axioms HexagonV2.Frame.successive
+#print axioms HexagonV2.Switch.run_control
+#print axioms HexagonV2.Switch.block_control
+#print axioms HexagonV2.Switch.control
+#print axioms HexagonV2.Switch.controlled_lists
+#print axioms HexagonV2.Switch.both

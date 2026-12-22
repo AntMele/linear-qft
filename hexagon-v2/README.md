@@ -56,6 +56,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **What remains for the new circuit.** [Frame.one_block](lean/HexagonV2/Frame/Family.lean) reduces the parallel upper bound to the explicit hypothesis `Restores`. This is a gate implementation of the small phase correction from the restricted overlapping layer to the corrected zero block. [restricted_layer](lean/HexagonV2/Frame/Compress.lean) implements the input and frequency masks. [recover](lean/HexagonV2/Frame/Recover.lean) includes the inverse offset transforms, removal of the window and amplification. [all_widths](lean/HexagonV2/Frame/All.lean) and [successive](lean/HexagonV2/Frame/Serial.lean) show how a single-block bound yields the all-input construction and the successive-block lists. These reductions are conditional on their displayed hypotheses.
 
+**Controlling the parallel circuit.** [Switch.control](lean/HexagonV2/Switch/Joint.lean) preserves the joint error of any scheduled approximation. It charges for distributing and uncomputing the control, including controls on work qubits. [Switch.both](lean/HexagonV2/Switch/List.lean) derives the ordinary and controlled schedules and the successive-block construction from `Restores`.
+
 **Scope.** The unconditional gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). A scheduled realization of the small phase correction and a complexity proof for the complete classical generator are separate obligations.
 
 ## Reproduce the checks
