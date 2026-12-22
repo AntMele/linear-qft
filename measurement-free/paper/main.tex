@@ -24,9 +24,9 @@
  linkcolor=qftblue,
  citecolor=qftcite,
  urlcolor=qfturl,
- pdftitle={A linear-size quantum Fourier transform at exponential accuracy},
+ pdftitle={Optimal Approximate Quantum Fourier Transform},
  pdfauthor={Antonio Anna Mele, Jens Eisert, and Lennart Bittel},
- pdfsubject={Linear-size quantum Fourier transform at exponentially small diamond error}
+ pdfsubject={Optimal gate complexity of unitary quantum Fourier transforms at arbitrary precision}
 }
 \usepackage{bookmark}
 \usepackage[nameinlink,noabbrev]{cleveref}
@@ -81,7 +81,7 @@
 \widowpenalty=5000
 \displaywidowpenalty=5000
 
-\title{A linear-size quantum Fourier transform at exponential accuracy}
+\title{Optimal Approximate Quantum Fourier Transform}
 \author{Antonio Anna Mele}
 \affiliation{Dahlem Center for Complex Quantum Systems, Freie Universit\"at Berlin, 14195 Berlin, Germany}
 \author{Jens Eisert}
@@ -100,9 +100,9 @@
 \begin{abstract}
 \normalsize
 \noindent\textbf{Abstract.}
-We approximate the $n$-qubit quantum Fourier transform to diamond-norm
-error~$\eps$ using a unitary circuit of $O(n+\log(1/\eps))$ Hadamard,
-$T$ and CNOT gates.
+We show that the optimal gate count for approximating the $n$-qubit
+quantum Fourier transform to diamond-norm error $\eps$ with a unitary
+circuit over $\{H,T,\CNOT\}$ is $\Theta(n+\log(1/\eps))$.
 \end{abstract}
 \maketitle
 
@@ -124,12 +124,15 @@ human-curated draft.\par
 We have not reviewed this manuscript.
 We asked the model to explain how the new construction works,
 but we have not checked the proofs.\par
+\noindent\textcolor{qftdisclosureheading}{\textit{Formal verification.}}
+The $O(n+\log(1/\eps))$ gate upper bound for the QFT and the controlled QFT has been verified in
+\href{https://github.com/AntMele/linear-qft/tree/main/measurement-free/lean}{Lean~4}.\par
 \noindent\textcolor{qftdisclosureheading}{\textit{Companion manuscript.}}
-On October~10, 2026, GPT-6 Astra found the linear-size adaptive QFT
-circuit with inverse-polynomial error described in Ref.~\cite{MEB26Adaptive},
-and we subsequently worked through the proof, simplified the construction
-and curated the exposition. We expect that paper to appear on arXiv
-the same day this manuscript appears~on~Hexagon.\par
+In our companion paper~\cite{MEB26Adaptive}, submitted to arXiv,
+we present the linear-size adaptive QFT circuit with inverse-polynomial
+error that GPT-6 Astra found on October~10, 2026.
+We subsequently worked through the proof, simplified the construction
+and curated the exposition.\par
 \end{minipage}}\par
 
 \section{Introduction}\label{sec:intro}\label{sec:results}
@@ -144,8 +147,10 @@ these states into the circuit and use the measurement outcomes
 to determine which corrections to apply.
 
 In this work, we show that a unitary Clifford+$T$ circuit with
-$O(n)$ gates suffices even for diamond-norm error $2^{-n}$. This
-also answers a question of Zhou~\cite[p.~10]{Zhou26} on the
+$O(n)$ gates suffices even for diamond-norm error $2^{-n}$.
+More generally, we determine the optimal gate count up to constant
+factors as a function of both $n$ and the error $\eps$.
+Our construction also answers a question of Zhou~\cite[p.~10]{Zhou26} on the
 existence of a polynomial-time uniform family of linear-size
 unitary circuits for constant error.
 
@@ -170,17 +175,20 @@ that appends the $w$ auxiliary qubits. All logarithms are binary
 unless denoted by $\ln$, and $\soft$ suppresses polylogarithmic
 factors.
 
-\Needspace{12\baselineskip}
-\begin{theorem}[Approximate quantum Fourier transform]\label{thm:main}
-For every $n\ge1$ and $0<\eps<1$, there is a unitary circuit $W$
-over $\{H,T,\CNOT\}$ that uses no measurements and requires
+\Needspace{15\baselineskip}
+\begin{theorem}[Optimal approximate QFT]\label{thm:main}
+For $n\ge4$ and $0<\eps<1$, the optimal gate count for approximating
+the $n$-qubit QFT to diamond-norm error at most $\eps$ with a
+unitary circuit over $\{H,T,\CNOT\}$ is
 \begin{equation}\label{eq:costs}
- O\bigl(n+\log(1/\eps)\bigr)\ \text{gates}
- \quad\text{and}\quad
- O\bigl(\log(2n/\eps)\bigr)\ \text{auxiliary qubits}.
+ \Theta\bigl(n+\log(1/\eps)\bigr).
 \end{equation}
-The circuit and the channel $\widetilde{\Fcal}_n$ obtained by
-discarding the auxiliary qubits satisfy
+The lower bound holds even if we allow arbitrarily many auxiliary
+qubits initialized to zero and discard them at the end.
+
+We achieve this gate count with a circuit $W$ using only
+$O(\log(2n/\eps))$ auxiliary qubits. The circuit and the channel
+$\widetilde{\Fcal}_n$ obtained by discarding these qubits satisfy
 \begin{equation}\label{eq:main-joint}
  \opnorm{WJ-JF_{2^n}}\le\eps/2,
  \qquad
@@ -188,7 +196,8 @@ discarding the auxiliary qubits satisfy
 \end{equation}
 Given $n$ and $\lceil\log(1/\eps)\rceil$, a deterministic classical
 algorithm outputs the gate list in $\soft(n+\log(1/\eps))$ bit
-operations. The same bounds hold for the controlled QFT.
+operations. The upper bounds hold for all $n\ge1$.
+The same results hold for the controlled QFT.
 \end{theorem}
 
 The first bound in Eq.~\eqref{eq:main-joint} controls the error
@@ -197,20 +206,16 @@ zero. It also fixes the phase of the transform, which matters
 when we control the circuit. The second bound controls the error
 on the data even when the input is entangled with another system.
 
-For $\eps=2^{-cn}$ with any fixed $c>0$, the gate count is $O(n)$.
-To see that this is optimal, consider the input $\ket{0^n}$. The
-QFT maps it to $\ket+^{\otimes n}$, where $\ket+=(\ket0+\ket1)/\sqrt2$.
-Since each gate acts on at most two qubits, a circuit with fewer
-than $n/2$ gates leaves at least one input qubit in $\ket0$.
-On this qubit alone the trace-norm distance is
-$\tnorm{\ket0\!\bra0-\ket+\!\bra+}=\sqrt2$, which already exceeds
-$\eps$. We make no optimality claim for the dependence on $\eps$
-at fixed $n$.
+In particular, the optimal gate count is linear in $n$ for
+$\eps=2^{-cn}$ with any fixed $c>0$ and logarithmic in $1/\eps$
+for any fixed $n\ge4$. For $n\le3$ we can implement the QFT
+exactly, since all controlled phases in the textbook circuit
+are controlled powers of $T$ (Appendix~\ref{app:auxiliary}).
 
 \subsection{Proof overview}\label{sec:proof-overview}
 
 As in Ref.~\cite{MEB26Adaptive}, we divide the input into blocks
-and couple only neighboring blocks. Our proof consists of two steps.
+and couple only neighboring blocks. Our construction consists of two steps.
 
 \begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=7pt,topsep=7pt,parsep=3pt]
 \item \textbf{Reducing the QFT to shorter transforms
@@ -257,6 +262,13 @@ We generate the circuit on $P$ qubits only once and reuse its gate
 list for every pair of blocks. This gives the quasilinear classical
 cost, including the time to write out the full circuit.
 
+The lower bound in $\eps$ already follows by considering one output
+qubit. For $n\ge4$, the QFT on input $\ket{2^{n-4}}$ prepares the
+least significant qubit in $(\ket0+e^{i\pi/8}\ket1)/\sqrt2$.
+In Appendix~\ref{app:lower}, we show that preparing even this one
+qubit to trace distance at most $\eps/2$ requires
+$\Omega(\log(1/\eps))$ $T$ gates as $\eps$ tends to zero.
+
 The \hyperref[sec:guide]{guide to the appendices} lists the
 technical proofs and indicates where we use each construction.
 
@@ -283,8 +295,8 @@ adaptive circuit and generating the full gate list in the unitary circuit.}
 Circuit & Diamond-norm error & Quantum operations & Auxiliary qubits & Classical bit operations\\
 \midrule
 Adaptive~\cite{MEB26Adaptive} & $n^{-c}$ & $O(n)$ & $O(\log^2 n)$ & $O(n\log n)$\\
-Unitary (this work) & $n^{-c}$ & $O(n)$ & $O(\log n)$ & $O(n\log n)$\\
-Unitary (this work) & $2^{-n}$ & $O(n)$ & $O(n)$ & $\soft(n)$\\
+Unitary (this work) & $n^{-c}$ & $\Theta(n)$ & $O(\log n)$ & $O(n\log n)$\\
+Unitary (this work) & $2^{-n}$ & $\Theta(n)$ & $O(n)$ & $\soft(n)$\\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -395,7 +407,7 @@ control each elementary gate exactly at constant cost
 \subsection{Coherent averages}\label{sec:errors}
 
 How can we average two circuits without making a measurement?
-We prepare an auxiliary qubit in $\ket+$, apply $U_0$ or $U_1$
+We prepare an auxiliary qubit in $\ket+\coloneqq(\ket0+\ket1)/\sqrt2$, apply $U_0$ or $U_1$
 according to its value and apply a Hadamard to it. On input
 $\ket\psi$ we obtain
 \[
@@ -1062,7 +1074,7 @@ circuit. Here we vary the arguments of the product phases while
 keeping their total phase unchanged. Indeed, for $m$ pairs of
 $s$-bit words the ideal phase is
 \[
-  \prod_{i=1}^{m} \exp(2\pi i x_i y_i/2^s)
+  \prod_{j=1}^{m} \exp(2\pi i x_j y_j/2^s)
        =\exp(2\pi i x^{\mathsf T}y/2^s).
 \]
 Consider just two pairs. Replacing $x_1$ by $x_1+x_2$ and $y_2$
@@ -1074,8 +1086,8 @@ We first treat products at a width $s$ small enough to simulate
 the circuit for one pair classically. We take $s$ to be a small
 constant multiple of $\log P$ and introduce auxiliary pairs so
 that we can vary all the original pairs at once while preserving
-the inner product. Let $N_{\rm pair}=\Theta(P/s)$ be the total
-number of pairs, including the auxiliary ones.
+the inner product. Let $N_{\rm pair}=\Theta(P/s)$ count the
+original pairs together with these auxiliary pairs.
 
 Write $f_i$ for the ratio of the zero-block amplitude on pair $i$
 to the ideal phase, and $\mu$ for the mean of this ratio over a
@@ -1088,10 +1100,10 @@ of pairs, write
   \prod_{i=1}^{N_{\rm pair}} f_i
    = \prod_{i=1}^{N_{\rm pair}}\bigl(\mu+(f_i-\mu)\bigr).
 \]
-Each $f_i-\mu$ has mean zero. We construct a signed average
-that cancels every term involving between one and
-$\lfloor\delta N_{\rm pair}\rfloor$ such factors, for a fixed
-$\delta>0$, and keeps the constant term up to a known factor.
+Each $f_i-\mu$ has mean zero. We construct a signed average that
+preserves the constant term up to a known factor and cancels all
+nonconstant terms in which at most a fixed positive fraction of
+the $N_{\rm pair}$ factors are of the form $f_i-\mu$.
 Every other term contains $\Omega(P/s)$ factors of size
 $2^{-\Omega(s)}$. Even after summing over all choices of these
 factors, their total contribution is at most
@@ -1246,6 +1258,16 @@ Controlling each gate costs only a constant factor
 (Appendix~\ref{app:auxiliary}). On control zero the circuit acts
 as the identity, and on control one it acts as $W$. The joint
 error is thus precisely the one in Eq.~\eqref{eq:main-diamond}.
+
+\paragraph*{Lower bound.}
+Let $n\ge4$ and consider any unitary circuit over $\{H,T,\CNOT\}$
+that approximates the QFT or the controlled QFT to diamond-norm
+error at most $\eps$. In Appendix~\ref{app:lower}, we show that
+its gate count $g$ satisfies
+\begin{equation}\label{eq:gate-lower}
+ g\ge\max\{n,\,n+\log(1/\eps)-5\}.
+\end{equation}
+This gives the matching $\Omega(n+\log(1/\eps))$ lower bound.
 \end{proof}
 
 At inverse-polynomial accuracy, generating $W_P$ takes only
@@ -1259,9 +1281,10 @@ gives $O(n\log^k(2n))$ bit operations for the entire construction.
 
 \section*{Acknowledgments}\label{sec:ack}
 
-We thank Robin Kothari, Daniel Miller, and Rolando Somma for
-stimulating discussions. A.A.M. and L.B. acknowledge support from BMFTR
-through PhoQuant, QPIC, Hybrid++, QR.N, PASQUOPS, and QSolid, from BMWK
+We thank Robin Kothari, Daniel Miller, Raul Jayant Rao, and
+Rolando Somma for stimulating discussions. A.A.M. and L.B. acknowledge
+support from BMFTR through PhoQuant, QPIC, Hybrid++, QR.N, PASQUOPS,
+and QSolid, from BMWK
 through EniQmA, and from DFG through CRC~183. They also acknowledge support
 from the EU Quantum Flagship through PasQuans2 and Millenion, Munich Quantum
 Valley, Berlin Quantum, and the European Research Council through the
@@ -1277,7 +1300,7 @@ Advanced Grant DebuQC. A.A.M. also acknowledges a
 \bibitem{MEB26Adaptive}
 Antonio A. Mele, Jens Eisert, and Lennart Bittel.
 \newblock Approximate quantum Fourier transform with linear gate complexity.
-\newblock Manuscript, 2026.
+\newblock Submitted to arXiv, 2026.
 
 \bibitem{Zhou26}
 Kangyun Zhou.
@@ -1483,15 +1506,21 @@ Martijn Brehm, Yuval Ishai, and Nicolas Resch.
 \newblock In \emph{7th Conference on Information-Theoretic Cryptography}, 2026.
 \newblock \href{https://doi.org/10.4230/LIPIcs.ITC.2026.8}{doi:10.4230/LIPIcs.ITC.2026.8}.
 
+\bibitem{GKMR13}
+David Gosset, Vadym Kliuchnikov, Michele Mosca, and Vincent Russo.
+\newblock An algorithm for the $T$-count.
+\newblock 2013. \href{https://arxiv.org/abs/1308.4134}{arXiv:1308.4134}.
+
 \end{thebibliography}
 
-\Needspace{21\baselineskip}
+\Needspace{23\baselineskip}
 \section*{Guide to the appendices}\label{sec:guide}
 
-Appendices~\ref{app:auxiliary}--\ref{sec:shortproof} give the
-proofs deferred from the main text. The remaining appendices
-construct the circuits used in these proofs. The following table
-indicates where each construction enters the argument.
+Appendices~\ref{app:auxiliary}--\ref{sec:shortproof} prove the
+lemmas used in the construction.
+Appendices~\ref{app:decoder}--\ref{app:inverse} implement the circuits
+used in these proofs. Appendix~\ref{app:lower} proves the gate lower
+bound independently of the construction.
 
 \begin{center}
 \small
@@ -1514,6 +1543,8 @@ Appendix & Construction or estimate & Used in & Page\\
 \ref{app:taylor} & Phase corrections by Taylor expansion & Section~\ref{sec:correction} and Appendix~\ref{app:seed} & \pageref{app:taylor}\\
 \ref{app:strips} & Small phases left by splitting a product & Appendix~\ref{sec:signed} & \pageref{app:strips}\\
 \ref{app:inverse} & Inverse powers and inverse overlap & Appendices~\ref{sec:signed} and~\ref{sec:shortproof} & \pageref{app:inverse}\\
+\midrule
+\ref{app:lower} & Lower bound on the gate count & Theorem~\ref{thm:main} & \pageref{app:lower}\\
 \bottomrule
 \end{tabular*}
 \end{center}
@@ -1856,8 +1887,8 @@ In the norm induced by the operator norm on matrices, each test
 $A\mapsto P_i A P_j$ has norm at most one. The same holds for
 tests on shifted bits. There are at most $3P^2$ terms, each
 with coefficient of modulus at most $2\pi 2^{-q/2-2}$.
-Put $d=\lceil P/\log P\rceil$ and
-$\eta=6\pi P^2 2^{-q/2}$. For every contraction $A$ we have
+Let $d=\Theta(P/\log P)$ be the degree of the Taylor polynomial
+and put $\eta=6\pi P^2 2^{-q/2}$. For every contraction $A$ we have
 \begin{align*}
  \opnorm{\exp(i\mathcal L)(A)-\sum_{k=0}^d
                        \frac{(i\mathcal L)^k(A)}{k!}}
@@ -2211,10 +2242,10 @@ lemma to implement all the remainders together.
 Let $P$ be a sufficiently large power of two and $p=\log P$.
 Given a positive integer $h=\Theta(p)$, put $\theta=2\pi 2^{-h}$.
 Consider $M=O(P/p)$ pairs of binary fractions in $[0,1)$, each
-of specified width $O(p)$. Write $z_i$ for the product of the
-two fractions in pair $i$. We can implement the diagonal phase
+of specified width $O(p)$. Write $z_j$ for the product of the
+two fractions in pair $j$. We can implement the diagonal phase
 \begin{equation}\label{eq:strip-phase}
-                  \prod_{i=1}^{M}\exp(i\theta z_i)
+                  \prod_{j=1}^{M}\exp(i\theta z_j)
 \end{equation}
 with joint error $2^{-\Omega(P)}$ using $O(P)$ gates and
 auxiliary qubits. The circuit can be generated deterministically
@@ -2865,18 +2896,19 @@ We now know which bits to flip at each scale, but writing a
 length-$L$ string for every $\Delta_u$ would cost $\Theta(tL)$
 bits. Instead we reconstruct the original errors by undoing the
 rounds, keeping at most one position per bucket per color between
-successive steps. On the event $A_t=\varnothing$, we have
-$E_t=\varnothing$, so
+successive steps. On the event $A_t=\varnothing$, we reconstruct
+$E_0$ starting from the empty list,
 \[
- E_{t-1}=E_t\mathbin{\triangle}\Delta_t=\Delta_t,\qquad
+ E_t=\varnothing,\qquad
  E_{s'-1}=E_{s'}\mathbin{\triangle}\Delta_{s'}
- \quad(s'=t-1,\ldots,1).
+ \quad(s'=t,\ldots,1).
 \]
-Each entry of $E_{s'}$ descends from a scale-$(s'+1)$ bucket
-to the child containing it, preserving its color. At the first
-step this list is empty. Adding $\Delta_{s'}$ now gives at most
-two entries per bucket. Cancel pairs naming the same position,
-including across colors. The remaining records represent $E_{s'-1}$.
+The first step gives $E_{t-1}=\Delta_t$. For $s'<t$, we move each
+entry of $E_{s'}$ from its scale-$(s'+1)$ bucket to the child
+containing it, preserving its color. Adding $\Delta_{s'}$ then
+gives at most two entries per bucket. We cancel pairs naming the
+same position, including across colors. The remaining records
+represent $E_{s'-1}$.
 
 To return to one entry per bucket, compute counts and locators of
 these records in all scale-$s'$ buckets. At each scale $u=s',\ldots,t$
@@ -6009,8 +6041,9 @@ For each selected pair choose a degree with $p$ fair bits. Every
 retained degree fits since $3DK<P$ for sufficiently large $P$.
 Check the total count before copying records. Apply the local
 circuit for $H$ only on unselected pairs, on separate work
-registers. For each selected pair use the comparison tests
-for $z_i^j$ and include $i^j$ for the degrees in~\eqref{eq:strip-high}.
+registers. For a selected pair with product $z$ and degree $j$,
+use the comparison tests for $z^j$ and include the phase $i^j$
+when~\eqref{eq:strip-high} applies.
 
 \paragraph*{Digits of the fixed constants.}
 Compute each of $U_j,V,W_r$ to absolute error $O(2^{-P})$
@@ -6604,6 +6637,108 @@ is $O(Kq)=O(P)$ gates and auxiliary qubits in addition to the batch.
 We can generate the wiring with polylogarithmic overhead per gate,
 giving $\soft(P)$ classical bit operations in total. This proves
 Lemma~\ref{lem:inverse-loss}.
+\end{proof}
+
+\clearpage
+\section{Lower bound on the gate count}\label{app:lower}
+
+\begin{proof}[Proof of Eq.~\eqref{eq:gate-lower}]
+Let $n\ge4$ and let $W$ approximate the QFT to diamond-norm error
+at most $\eps<1$ using $g$ gates from $\{H,T,\CNOT\}$.
+For the controlled QFT we initialize the control to $\ket1$ in both tests.
+
+\paragraph*{A test on one output qubit.}
+For $x\coloneqq 2^{n-4}$, the ratio of the amplitudes of $\ket{2j+1}$
+and $\ket{2j}$ in $F_{2^n}\ket x$ is $e^{2\pi ix/2^n}$ for every $j$
+by Eq.~\eqref{eq:qft}. Thus the least significant qubit is in the state
+\[
+ \ket f\coloneqq\frac{\ket0+e^{2\pi i x/2^n}\ket1}{\sqrt2}
+ =\frac{\ket0+e^{i\pi/8}\ket1}{\sqrt2}.
+\]
+Let $P$ project onto the orthogonal complement of $\ket f$ on
+this qubit and act as the identity elsewhere. We will show that
+\begin{equation}\label{eq:lower-test}
+ 2^{n-g-6}\le q\coloneqq\|PWJ\ket x\|^2\le\eps/2 .
+\end{equation}
+The probability $q$ is at most $\eps/2$ since the ideal probability
+is zero and the trace distance on this input is at most $\eps/2$.
+Taking logarithms gives $g\ge n+\log(1/\eps)-5$.
+For joint error at most $\eps/2$, we have
+$q=\|P(WJ-JF_{2^n})\ket x\|^2\le\eps^2/4$,
+giving the stronger bound $g\ge n+2\log(1/\eps)-4$.
+
+\paragraph*{Counting the gates that affect the test.}
+We mark each Hadamard on its wire and each CNOT on its target
+wire. Every data wire must have at least one mark. Indeed, on
+input $\ket{0^n}$ an unmarked data wire remains in $\ket0$,
+whereas the QFT outputs $\ket+^{\otimes n}$. Measuring this wire
+in the computational basis would give a probability difference
+of $1/2>\eps/2$. Thus the number $s$ of marks satisfies $g\ge s\ge n$.
+
+On each wire we combine the $T$ gates between consecutive marks
+into one power of $T$, since a $T$ gate on the control commutes
+with a CNOT. To compute $q$ we can omit all $T$ gates before the
+first mark on each wire, including all those on unmarked wires,
+since they contribute only a global phase on the basis input.
+On every wire except the one we test, we can also move the $T$
+gates after the last mark to the end and omit them since they
+commute with $P$.
+
+Let $k$ count the remaining odd powers of $T$. Then
+\begin{equation}\label{eq:lower-count}
+ k\le g-s,\qquad k\le s-n+1,\qquad\text{hence}\qquad 2k\le g-n+1 .
+\end{equation}
+Indeed, each odd power uses at least one of the $g-s$ gates of type
+$T$. For the second inequality, a wire with $d\ge1$ marks has $d-1$
+intervals between consecutive marks. Summing over the marked wires
+gives at most $s-n$ intervals, plus the final interval on the tested wire.
+
+\paragraph*{Lower bound on the error.}
+To bound $q$ we choose an observable with eigenstate $\ket f$
+and coefficients in $\Z[\sqrt2]$. Since $\tan(\pi/8)=\sqrt2-1$,
+we can write it in terms of the Pauli matrices $X,Y$ as
+\[
+ A\coloneqq X+(\sqrt2-1)Y=\sqrt D\,(I-2P),
+ \qquad D\coloneqq 4-2\sqrt2 .
+\]
+Thus the expectation $r$ of $A$ on the actual output is
+$r=\sqrt D(1-2q)$. For $z=a+b\sqrt2$ with $a,b\in\mathbb Q$,
+write $z'\coloneqq a-b\sqrt2$ and $N(z)\coloneqq zz'=a^2-2b^2$.
+We claim that
+\begin{equation}\label{eq:lower-conjugate}
+ (\sqrt2)^k r\in\Z[\sqrt2],\qquad (r')^2\le D'=4+2\sqrt2 .
+\end{equation}
+To prove the first claim, we propagate $A$ backwards through the
+circuit in the Pauli basis~\cite[Secs.~2.3 and 4]{GKMR13}.
+Clifford gates, including even powers of $T$, permute signed
+Pauli strings. Each odd power sends $X,Y$ to combinations
+$(\pm X\pm Y)/\sqrt2$ and fixes $I,Z$. Thus each of the $k$ odd
+powers contributes at most one factor of $\sqrt2$ to the denominator,
+and every Pauli string has expectation $0$ or $\pm1$ on a basis input.
+
+For the second claim, replacing $\sqrt2$ by $-\sqrt2$ in the
+Pauli coefficients negates both combinations, which amounts to
+replacing each odd power $T^j$ by $ZT^j$. Hence $r'$ is the
+expectation of $X-(\sqrt2+1)Y$ on the output of this modified
+circuit. Its absolute value is at most the operator norm
+$\sqrt{4+2\sqrt2}$ of this observable.
+
+To bound $D-r^2$ away from zero, we use that
+$z\coloneqq 2^k(D-r^2)$ belongs to $\Z[\sqrt2]$ by
+Eq.~\eqref{eq:lower-conjugate}. Moreover, $D\ne r^2$ since
+$N(D)=8$ whereas $N(r^2)=N(r)^2$ is a rational square.
+Thus $N(z)$ is a nonzero integer, and
+\[
+\begin{aligned}
+ q&\ge q(1-q)=\frac{D-r^2}{4D}\\
+  &\ge\frac{(D-r^2)(D'-(r')^2)}{4DD'}=\frac{N(z)}{32\cdot4^k}\\
+  &\ge\frac{1}{32\cdot4^k}\ge 2^{n-g-6}.
+\end{aligned}
+\]
+In the first line we use $r=\sqrt D(1-2q)$. In the second we multiply
+by $1-(r')^2/D'$, which lies in $[0,1]$ by Eq.~\eqref{eq:lower-conjugate}.
+In the last line we use that $N(z)$ is a positive integer and apply
+Eq.~\eqref{eq:lower-count}. This proves Eq.~\eqref{eq:lower-test}.
 \end{proof}
 
 \end{document}
