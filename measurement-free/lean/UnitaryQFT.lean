@@ -1,3 +1,11 @@
+import UnitaryQFT.Aligned.Average
+import UnitaryQFT.Aligned.Copies
+import UnitaryQFT.Aligned.Flags
+import UnitaryQFT.Aligned.Groups
+import UnitaryQFT.Aligned.Parameters
+import UnitaryQFT.Aligned.Plan
+import UnitaryQFT.Aligned.Ready
+import UnitaryQFT.Aligned.Route
 import UnitaryQFT.Amplifier.Borrow
 import UnitaryQFT.Amplifier.Cuts
 import UnitaryQFT.Amplifier.Digits

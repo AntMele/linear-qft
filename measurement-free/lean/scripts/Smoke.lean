@@ -1,3 +1,4 @@
+import UnitaryQFT.Aligned.Ready
 import UnitaryQFT.Quotients.Generate
 import UnitaryQFT.Circle.Average
 import UnitaryQFT.Multiplicity.Generate
@@ -332,6 +333,18 @@ private def quotientChecks : IO Unit := do
   check "no remainder comparison is needed for the reciprocal of four"
     ((Wired.Quotients.entry 5 3).2.val == 0)
 
+private def windowChecks : IO Unit := do
+  let part := fun (k i : ℕ) => (List.finRange 4).map fun j =>
+    Wired.Aligned.live (p:=5) (d:=2) (true,↑i,↑k,()) j
+  check "ten queries use two full records and two slots in the last one"
+    (part 10 0 == [true,true,true,true] && part 10 1 == part 10 0 &&
+      part 10 2 == [true,true,false,false])
+  check "an exact multiple of the record size leaves the final record idle"
+    (part 8 2 == [false,false,false,false])
+  check "an empty group has no live requests" (part 0 0 == part 8 2)
+  check "the largest five bit count fits into eight four slot records"
+    ((Wired.Aligned.copiesOf (p:=5) 2 31).val == 8 && part 31 7 == [true,true,true,false])
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -617,3 +630,4 @@ def main : IO Unit := do
   multiplicityChecks
   piChecks
   quotientChecks
+  windowChecks
