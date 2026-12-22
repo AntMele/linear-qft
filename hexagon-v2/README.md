@@ -66,6 +66,10 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **From draws to coefficients.** [Lookup.sorting](lean/HexagonV2/Lookup/Sort.lean) checks a sorting network by verifying its layers in parallel. [Factorial.checker](lean/HexagonV2/Factorial/Checker.lean) also checks comparisons that cross row boundaries. [Degrees.sampler](lean/HexagonV2/Degrees/Sampler.lean) samples the two list lengths. [Expansion.contribution_avg](lean/HexagonV2/Expansion/Weight.lean) computes the exact mean for fixed lengths and a valid route. [Expansion.approximates](lean/HexagonV2/Expansion/Series.lean) proves the aggregate scalar error bound including the two cutoffs.
 
+**Routing and bit queries.** [Transport.family](lean/HexagonV2/Transport/Family.lean) replicates a group once per row it needs. [Lookup.batch_reading](lean/HexagonV2/Lookup/Batch.lean) verifies the local and remote addresses together. [Ports.reads_table](lean/HexagonV2/Ports/Read.lean) identifies the bit each query reads after routing, and [Ports.table_price](lean/HexagonV2/Ports/Remote.lean) bounds the number of specified bits. [Ports.available](lean/HexagonV2/Parameters/Available.lean) proves that the required capacities fit simultaneously.
+
+**Correction coefficients.** [Atoms.family](lean/HexagonV2/Atoms/Family.lean) expresses the omitted phase as an exponential of bit products. [Pay.error](lean/HexagonV2/Pay/Test.lean) bounds the error in the probability assigned to a coefficient. [Pay.approve_cost](lean/HexagonV2/Pay/Cost.lean) counts the gates and depth of this comparison.
+
 **Scope.** The unconditional gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). A scheduled realization of the small phase correction and a complexity proof for the complete classical generator are separate obligations.
 
 ## Reproduce the checks

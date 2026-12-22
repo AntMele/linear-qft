@@ -149,3 +149,17 @@ run_cmd do
 #print axioms HexagonV2.Expansion.approximates
 #print axioms HexagonV2.Expansion.contribution_avg
 #print axioms HexagonV2.Degrees.sampler
+#print axioms HexagonV2.Transport.family
+#print axioms HexagonV2.Transport.batch_cost
+#print axioms HexagonV2.Ports.available
+#print axioms HexagonV2.Pay.approve_cost
+#print axioms HexagonV2.Pay.error
+#print axioms HexagonV2.Atoms.family
+#print axioms HexagonV2.Ports.weight_lower
+#print axioms HexagonV2.Lookup.batch_reading
+#print axioms HexagonV2.Ports.banks
+#print axioms HexagonV2.Ports.payload_cost
+#print axioms HexagonV2.Ports.heads_cost
+#print axioms HexagonV2.Ports.table_price
+#print axioms HexagonV2.Ports.over_limit
+#print axioms HexagonV2.Ports.reads_table
