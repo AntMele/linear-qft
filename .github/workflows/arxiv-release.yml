@@ -146,16 +146,24 @@ jobs:
             sleep 5
           done
           exit 1
-      - name: Retire this one-time workflow
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT repos/AntMele/linear-qft/actions/workflows/arxiv-release.yml/disable
       - name: Check manuscript links without credentials
         run: |
           set -euo pipefail
+          # Read the pinned Lean revision from the current manuscript.
+          raw=https://raw.githubusercontent.com/AntMele/linear-qft/main
+          proof=$(curl -qfsSL --max-time 15 --retry 2 "$raw/measurement-free/paper/main.tex" \
+            | grep -Eo 'blob/[0-9a-f]{40}/measurement-free/lean/UnitaryQFT/Precision/LowerBound\.lean')
+          test -n "$proof"
           for path in tree/main/adaptive blob/main/adaptive/prove2me/Bridge/Main.lean \
               blob/main/adaptive/docs/ProofMap.md \
+              blob/main/measurement-free/paper/measurement-free-qft.pdf \
+              blob/main/measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean "$proof" \
+              blob/19d112363127d246774275b257e10dd301dfdc98/measurement-free/paper/measurement-free-qft.pdf \
               blob/5a56c4a671f82f78fe8bc205bd7204b2152c2d97/measurement-free/paper/measurement-free-qft.pdf; do
             curl -qfsSL --max-time 15 --retry 2 -o /dev/null "https://github.com/AntMele/linear-qft/$path"
             echo "Public: $path"
           done
+      - name: Retire this one-time workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT repos/AntMele/linear-qft/actions/workflows/arxiv-release.yml/disable
