@@ -116,3 +116,12 @@ run_cmd do
 #print axioms HexagonV2.Arrange.split_carry
 #print axioms HexagonV2.Arrange.output_move
 #print axioms HexagonV2.Arrange.overlap_layer
+#print axioms HexagonV2.Physical.Builds.dilate
+#print axioms HexagonV2.Physical.Builds.normalize
+#print axioms HexagonV2.Frame.window_bank
+#print axioms HexagonV2.Frame.restricted_layer
+#print axioms HexagonV2.Frame.remove_offsets
+#print axioms HexagonV2.Frame.one_block
+#print axioms HexagonV2.Frame.all_widths
+#print axioms HexagonV2.Frame.plain_lists
+#print axioms HexagonV2.Frame.successive
