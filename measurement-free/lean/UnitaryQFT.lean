@@ -100,6 +100,10 @@ import UnitaryQFT.Calibration.Scalar
 import UnitaryQFT.Calibration.Storage
 import UnitaryQFT.Calibration.Twirl
 import UnitaryQFT.Calibration.Word
+import UnitaryQFT.Circle.Active
+import UnitaryQFT.Circle.Average
+import UnitaryQFT.Circle.Digits
+import UnitaryQFT.Circle.Lookup
 import UnitaryQFT.Circuit.Alphabet
 import UnitaryQFT.Circuit.Amplify
 import UnitaryQFT.Circuit.Controlled
@@ -635,6 +639,16 @@ import UnitaryQFT.Phases.Projection
 import UnitaryQFT.Phases.Tail
 import UnitaryQFT.Phases.Weights
 import UnitaryQFT.Phases.Wiring
+import UnitaryQFT.PiTable.Arc
+import UnitaryQFT.PiTable.Bounds
+import UnitaryQFT.PiTable.Compute
+import UnitaryQFT.PiTable.Divide
+import UnitaryQFT.PiTable.DivideCost
+import UnitaryQFT.PiTable.Node
+import UnitaryQFT.PiTable.Tail
+import UnitaryQFT.PiTable.Time
+import UnitaryQFT.PiTable.Tree
+import UnitaryQFT.PiTable.TreeCost
 import UnitaryQFT.Pivots.Binary
 import UnitaryQFT.Pivots.Bounds
 import UnitaryQFT.Pivots.Change

@@ -1,3 +1,4 @@
+import UnitaryQFT.Circle.Average
 import UnitaryQFT.Multiplicity.Generate
 import UnitaryQFT.Tiles.Finish
 import UnitaryQFT.Crossing.Normalize
@@ -309,6 +310,12 @@ private def multiplicityChecks : IO Unit := do
   check "a multiplicity lookup returns zero beyond the list"
     (Wired.Multiplicity.pick ((![1,3,7] : Wired.Multiplicity.ListOf 3 3),answer) 2 == (0 : LinearQFT.Word 3))
 
+private def piChecks : IO Unit := do
+  let piWords := (List.range 4).map fun i => (PiTable.compute i).out
+  check "the shared table starts with the digits of pi over four" (piWords == [1,3,12,200])
+  check "the first five bits of pi over four are 11001" ((List.finRange 5).map (fun i => Wired.Circle.digit (p:=3) i.val) == [true,true,false,false,true])
+  check "reciprocal square root division rounds down" ((PiTable.divide 4 5 7 12).out == 2925 && (PiTable.divide 4 0 7 12).out == 0)
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -592,3 +599,4 @@ def main : IO Unit := do
   crossingChecks
   tileChecks
   multiplicityChecks
+  piChecks
