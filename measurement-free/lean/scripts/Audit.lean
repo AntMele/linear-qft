@@ -328,6 +328,11 @@ example : ∃ C : ℕ, ∀ n : ℕ, 0 < n →
 #print axioms UnitaryQFT.Preprocessing.Schedule.correct
 #print axioms UnitaryQFT.Preprocessing.Schedule.deliver_correct
 #print axioms UnitaryQFT.Preprocessing.Schedule.repeated_calls
+#print axioms UnitaryQFT.Preprocessing.Wired.Gaps.masks_avg
+#print axioms UnitaryQFT.Preprocessing.Wired.Gaps.code
+#print axioms UnitaryQFT.Preprocessing.Wired.Lottery.label_avg
+#print axioms UnitaryQFT.Preprocessing.Wired.Lottery.trial_avg
+#print axioms UnitaryQFT.Preprocessing.Wired.Lottery.weighted
 #print axioms UnitaryQFT.Preprocessing.Wired.Drawing.localPhase
 #print axioms UnitaryQFT.Preprocessing.Wired.Drawing.basic
 #print axioms UnitaryQFT.Preprocessing.Wired.Drawing.dyadic

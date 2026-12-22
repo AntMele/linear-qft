@@ -50,7 +50,7 @@ Together these estimates give a [linear circuit for the product phase](UnitaryQF
 | Signed product batches and sparse record routing | [Outer](UnitaryQFT/Outer/) · [Compact](UnitaryQFT/Compact/) · [Replicate](UnitaryQFT/Replicate/) · [Ordered replies](UnitaryQFT/Gather/) |
 | Sorting and reading the inverse-power tables | [Order](UnitaryQFT/Order/) · [Select](UnitaryQFT/Select/) · [Digits](UnitaryQFT/Digits/) |
 | Coherent inverse powers and the corrected product batch | [Sampling](UnitaryQFT/Sampling/) · [Unary](UnitaryQFT/Unary/) · [Slot](UnitaryQFT/Slot/) · [Correction](UnitaryQFT/Correction/) |
-| Short products and coherent Taylor approximation | [Inner](UnitaryQFT/Inner/) · [Series](UnitaryQFT/Series/) · [Small](UnitaryQFT/Small/) · [Small phases](UnitaryQFT/Strips/) · [Local circuits](UnitaryQFT/Drawing/) |
+| Short products and coherent Taylor approximation | [Inner](UnitaryQFT/Inner/) · [Series](UnitaryQFT/Series/) · [Small](UnitaryQFT/Small/) · [Small phases](UnitaryQFT/Strips/) · [Local circuits](UnitaryQFT/Drawing/) · [Row selection](UnitaryQFT/Gaps/) · [Sample weights](UnitaryQFT/Lottery/) |
 | Product and Fourier seed generation and calibration | [SeedMaker](UnitaryQFT/SeedMaker/) · [Bootstrap](UnitaryQFT/Bootstrap/) · [Calibration](UnitaryQFT/Calibration/) |
 | Final calibration, overlapping blocks and controlled output lists | [Amplifier](UnitaryQFT/Amplifier/) · [Listing](UnitaryQFT/Listing/) |
 | Subword transforms and their normalization | [Layer](UnitaryQFT/Layer/) |

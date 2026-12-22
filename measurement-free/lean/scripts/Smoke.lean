@@ -1,3 +1,4 @@
+import UnitaryQFT.Gaps.Generate
 import UnitaryQFT.Drawing.Fixed
 import UnitaryQFT.Gather.Generate
 import UnitaryQFT.Strips.Tickets
@@ -166,6 +167,18 @@ private def drawChecks : IO Unit := do
       !(Wired.Drawing.link smaller larger).2.2.1 && (Wired.Drawing.link larger smaller).2.2.1)
   check "the record preserves the long-coefficient flag"
     ((Wired.Drawing.link smaller larger).2.2.2 && (Wired.Drawing.link larger smaller).2.2.2)
+
+private def gapChecks : IO Unit := do
+  let gaps : Wired.Gaps.Source 5 3 := (1,![7,1,7,1,7])
+  let firstMask := Wired.Gaps.run gaps
+  check "the counter only reloads at a selected row"
+    (firstMask.1 == 0 && (List.finRange 5).map firstMask.2 == [false,true,false,true,false])
+  check "the last distance must end exactly at the boundary"
+    ((Wired.Gaps.run (m:=5) (w:=3) (1,![7,1,7,2,7])).1 == 1)
+  check "the empty mask selects no rows"
+    (Wired.Gaps.pop (Wired.Gaps.run (m:=5) (w:=3) (5,![2,2,2,2,2])).2 == 0)
+  check "the tape computes the same marks and final counter"
+    (Wired.Gaps.result (Wired.Gaps.tape gaps) == firstMask)
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -461,3 +474,4 @@ def main : IO Unit := do
   copyChecks
   stripChecks
   drawChecks
+  gapChecks

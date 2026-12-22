@@ -414,6 +414,11 @@ import UnitaryQFT.Frontier.RealRootSign
 import UnitaryQFT.Frontier.RealStable
 import UnitaryQFT.Frontier.Spectral
 import UnitaryQFT.Frontier.SpectralTwoLift
+import UnitaryQFT.Gaps.Generate
+import UnitaryQFT.Gaps.Masks
+import UnitaryQFT.Gaps.Sequential
+import UnitaryQFT.Gaps.Tape
+import UnitaryQFT.Gaps.Weights
 import UnitaryQFT.Gather.Budget
 import UnitaryQFT.Gather.Collect
 import UnitaryQFT.Gather.Generate
@@ -514,6 +519,14 @@ import UnitaryQFT.Logic.Slot
 import UnitaryQFT.Logic.Stack
 import UnitaryQFT.Logic.Sums
 import UnitaryQFT.Logic.Use
+import UnitaryQFT.Lottery.Average
+import UnitaryQFT.Lottery.Batch
+import UnitaryQFT.Lottery.Budget
+import UnitaryQFT.Lottery.Distribution
+import UnitaryQFT.Lottery.Labels
+import UnitaryQFT.Lottery.Payment
+import UnitaryQFT.Lottery.Samples
+import UnitaryQFT.Lottery.Shape
 import UnitaryQFT.Main
 import UnitaryQFT.Order.Answer
 import UnitaryQFT.Order.Compare
