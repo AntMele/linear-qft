@@ -1,3 +1,4 @@
+import UnitaryQFT.Payment.Ratio
 import UnitaryQFT.Distant.Generate
 import UnitaryQFT.Probes.Effect
 import UnitaryQFT.BitPairs.Bound
@@ -406,6 +407,17 @@ private def windowReadChecks : IO Unit := do
   check "only the requested prefix of distant slots contributes"
     (Wired.Probes.active z == 2 && Wired.Probes.debit z == 9)
 
+private def paymentChecks : IO Unit := do
+  let runCoin := Wired.Payment.coin (p:=1)
+  check "the retained three bits exclude the all-zero word"
+    (!runCoin 2 2 (0,0) && runCoin 2 2 (1,1))
+  check "credit is subtracted before testing the low bits"
+    (runCoin 3 6 (7,8) && !runCoin 3 6 (7,4))
+  check "a negative charge is rejected"
+    (!runCoin 5 4 (1,0))
+  check "the zero prefix can end at the last available bit"
+    (runCoin 3 96 (1,0) && !runCoin 3 97 (1,0))
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -679,3 +691,4 @@ def main : IO Unit := do
   tableChecks
   assemblyChecks
   windowReadChecks
+  paymentChecks
