@@ -21,6 +21,7 @@ import HexagonV2.CheckCost.Budget
 import HexagonV2.Boost.Normalize
 import HexagonV2.PassCost.Family
 import HexagonV2.Words.List
+import HexagonV2.Arrange.Layer
 
 /-!
 # Hexagon v2

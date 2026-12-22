@@ -109,3 +109,10 @@ run_cmd do
 #print axioms HexagonV2.Words.short_batches
 #print axioms HexagonV2.Physical.Approx.printed
 #print axioms HexagonV2.Words.printed_batches
+#print axioms HexagonV2.Scan.cost
+#print axioms HexagonV2.Scan.inplace
+#print axioms HexagonV2.Arrange.undo
+#print axioms HexagonV2.Arrange.input_move
+#print axioms HexagonV2.Arrange.split_carry
+#print axioms HexagonV2.Arrange.output_move
+#print axioms HexagonV2.Arrange.overlap_layer
