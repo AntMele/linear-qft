@@ -43,7 +43,7 @@ def Ingredients.device (p : Ingredients I s) (r : ℕ) : Device (ListWord I s) :
 
 def Ingredients.budget (p : Ingredients I s) (q C : ℕ) : Prop :=
   Fintype.card p.J ≤ C * Fintype.card I ∧
-  Batch.Both p.E (C * Fintype.card I) ∧ p.a ≤ C*q ∧ p.gates.length ≤ C*q
+  HexagonV2.Network.Certificate p.E C ∧ p.a ≤ C*q ∧ p.gates.length ≤ C*q
 
 private theorem scale_tests {q C K r : ℕ} (hc : 0 < C) (hq : 0 < q)
     (hk : 0 < K) (hn : K ≤ 2^q) (hr : r ≤ 8*q*K) :
@@ -87,8 +87,7 @@ theorem short_transforms :
       _ ≤ c*(2*q+ℓ) := Nat.mul_le_mul_left _ (Nat.add_le_add_right hq _)
       _ = c*(2+60*C)*q := by unfold ℓ; ring
       _ ≤ _ := Nat.mul_le_mul_right _ (Nat.le_add_left _ _)
-  refine ⟨⟨J,E,t,a,gs⟩,⟨hj.trans (Nat.mul_le_mul_right _ hL),hb.mono
-    (Nat.mul_le_mul_right _ hL),hw.trans hl,hg.trans hl⟩,?_⟩
+  refine ⟨⟨J,E,t,a,gs⟩,⟨hj.trans (Nat.mul_le_mul_right _ hL),hb.mono hL,hw.trans hl,hg.trans hl⟩,?_⟩
   exact complete ht hi hu hk hm
 
 end HexagonV2.Erase

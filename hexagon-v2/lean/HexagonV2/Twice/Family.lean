@@ -32,7 +32,7 @@ theorem batch_phases :
     ∃ C c : ℕ, 0 < C ∧ ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I],
       ∃ (J : Type) (_ : Fintype J) (_ : DecidableEq J) (E : Matrix J I ℤ) (t : ℕ),
       Fintype.card J ≤ C * Fintype.card I ∧
-      Batch.Both E (C * Fintype.card I) ∧
+      HexagonV2.Network.Certificate E C ∧
       ∀ (s ℓ r : ℕ), 0 < s → C ≤ ℓ → 4*Fintype.card I ≤ 2^ℓ →
       2*r+8 ≤ ℓ*Fintype.card I / C →
       ∃ (a : ℕ) (gs : List (Gate (s+a))),

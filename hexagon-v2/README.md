@@ -38,6 +38,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Scheduling the word preparations.** [merge](lean/HexagonV2/Schedule/Merge.lean) interleaves disjoint physical gate lists and preserves the exact matrix. [array](lean/HexagonV2/Schedule/Array.lean) gives the tensor product at the maximum row depth. For the very same batches as above, [scheduled_seeds](lean/HexagonV2/Schedule/Family.lean) proves that each parallel bank of word preparations or inverses has $O(P)$ gates and wires and $O(\log P)$ depth. This counts gates on the data and probe rows separately from the shared arithmetic.
 
+**Arithmetic stages.** [staged_encoder](lean/HexagonV2/Network/Family.lean) and [Certificate.both](lean/HexagonV2/Network/Length.lean) give the encoder and its transpose at most $7\lceil\log_2 K\rceil+2$ bounded-degree stages on $K$ words, with $O(K)$ word slots overall. These are word operations. The degree bound comes from the same graph as the distance proof.
+
 **Scope.** The gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). The finite-gate implementation and resource bounds of the new parallel circuit, its successive-block variant and the classical generation time still require separate proofs.
 
 ## Reproduce the checks

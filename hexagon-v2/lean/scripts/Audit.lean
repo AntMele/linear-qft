@@ -72,3 +72,5 @@ run_cmd do
 #print axioms HexagonV2.Schedule.merge
 #print axioms HexagonV2.Schedule.array
 #print axioms HexagonV2.Schedule.scheduled_seeds
+#print axioms HexagonV2.Network.staged_encoder
+#print axioms HexagonV2.Network.Certificate.both

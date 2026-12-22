@@ -1,4 +1,4 @@
-import UnitaryQFT.Phases.Encoder
+import HexagonV2.Network.Family
 import HexagonV2.Overlap.Fourier
 
 /-!
@@ -60,9 +60,9 @@ theorem codes :
     ∃ (δ : ℝ) (C : ℕ), 0 < δ ∧ ∀ (I : Type) [Fintype I] [Nonempty I],
       ∃ (J : Type) (_ : Fintype J) (E : Matrix J I ℤ) (t : ℕ),
       Fintype.card J ≤ C * Fintype.card I ∧
-      Batch.Both E (C * Fintype.card I) ∧
+      HexagonV2.Network.Certificate E C ∧
       δ * Fintype.card I ≤ (t:ℝ)+1 ∧ ∀ s, separates E s t := by
-  obtain ⟨η,C,hη,h⟩ := Batch.linear_encoder
+  obtain ⟨η,C,hη,h⟩ := HexagonV2.Network.staged_encoder
   refine ⟨η/4,C,by positivity,?_⟩
   intro I _ _
   obtain ⟨J,f,E,hc,hb,hd⟩ := h I

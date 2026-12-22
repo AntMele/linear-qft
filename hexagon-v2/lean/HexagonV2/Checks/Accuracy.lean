@@ -52,7 +52,7 @@ theorem check_family :
     ∃ C : ℕ, 0 < C ∧ ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I],
       ∃ (J : Type) (_ : Fintype J) (_ : DecidableEq J) (E : Matrix J I ℤ) (t : ℕ),
       Fintype.card J ≤ C * Fintype.card I ∧
-      Batch.Both E (C * Fintype.card I) ∧
+      HexagonV2.Network.Certificate E C ∧
       ∀ (s ℓ : ℕ), C ≤ ℓ → ∀ (B : Type) [Fintype B] [DecidableEq B]
       (b : B) (U : Sq (Word s × B)), IsIso U →
       Near (U * init _ b) (init _ b * qft s) (1/2^ℓ/2) →

@@ -9,6 +9,7 @@ import HexagonV2.Twice.Family
 import HexagonV2.Erase.Family
 import HexagonV2.Plug.Family
 import HexagonV2.Schedule.Family
+import HexagonV2.Network.Family
 
 /-!
 # Hexagon v2

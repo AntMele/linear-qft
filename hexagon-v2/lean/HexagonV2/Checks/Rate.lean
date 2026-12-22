@@ -45,7 +45,7 @@ theorem exponential_checks :
     ∃ C : ℕ, 0 < C ∧ ∀ (I : Type) [Fintype I] [Nonempty I],
       ∃ (J : Type) (_ : Fintype J) (_ : DecidableEq J) (E : Matrix J I ℤ) (t : ℕ),
       Fintype.card J ≤ C * Fintype.card I ∧
-      Batch.Both E (C * Fintype.card I) ∧ ∀ s ℓ : ℕ, C ≤ ℓ →
+      HexagonV2.Network.Certificate E C ∧ ∀ s ℓ : ℕ, C ≤ ℓ →
       ∀ (x y : I → Word s) (p : J → ℝ), (∀ j, p j ∈ Set.Icc (0:ℝ) 1) →
       (∀ j b, b ≠ truth (encode E x) (encode E y) j → probability (p j) b ≤ 1 / 2^ℓ) →
       |threshold t p - (if x = y then 1 else 0)| ≤ 1 / 2^(ℓ*Fintype.card I / C) := by
@@ -61,7 +61,7 @@ theorem exponential_checks :
   intro I _ _
   obtain ⟨J,f,E,t,hn,hb',ht,he⟩ := h I
   refine ⟨J,f,Classical.typeDecidableEq J,E,t,hn.trans (Nat.mul_le_mul_right _ hb),
-    hb'.mono (Nat.mul_le_mul_right _ hb),?_⟩
+    hb'.mono hb,?_⟩
   intro s ℓ hl x y p hp hw
   have hi : (1:ℝ)/2^ℓ ∈ Set.Icc (0:ℝ) 1 :=
     ⟨by positivity, one_div_le_one_div_of_le (by norm_num) (one_le_pow₀ (by norm_num)) |>.trans_eq (by simp)⟩
