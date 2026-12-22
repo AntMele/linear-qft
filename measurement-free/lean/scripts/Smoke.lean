@@ -1,3 +1,4 @@
+import UnitaryQFT.Strips.Tickets
 import UnitaryQFT.Replicate.Generate
 import UnitaryQFT.Layer.Generate
 import UnitaryQFT.Correction.Generate
@@ -128,6 +129,14 @@ private def copyChecks : IO Unit := do
   check "the two pairs return ranks zero and one and the odd row adds rank two"
     (((List.finRange 8).filter all.1).map all.2 ==
       [(2,false),(0,false),(0,true),(1,false),(1,true)])
+
+private def stripChecks : IO Unit := do
+  let eighth := (Wired.Strips.prepare 3 0).out
+  let imaginary := (Wired.Strips.prepare 2 0).out
+  check "the eighth turn has a smaller real increment than imaginary increment"
+    (eighth.main.re < 0 && eighth.main.im > -eighth.main.re)
+  check "the quarter turn has opposite real and imaginary increments"
+    (imaginary.main.im > 0 && imaginary.main.re == -imaginary.main.im)
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -421,3 +430,4 @@ def main : IO Unit := do
   inverseChecks
   fourierChecks
   copyChecks
+  stripChecks
