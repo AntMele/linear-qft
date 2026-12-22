@@ -19,7 +19,8 @@ variable {A B W : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
 variable {I : Type} [Fintype I] [DecidableEq I] {s : ℕ}
 
 
-variable [AddCommGroup A]
+open LinearQFT.Circuit
+variable [Reg A]
 
 def success (g : B → A) (v : A → Ket B) (x : A) :=
   ∑ i, if g i = x then ‖v x i‖^2 else 0
@@ -27,9 +28,9 @@ def success (g : B → A) (v : A → Ket B) (x : A) :=
 theorem erasure_entry {F : Sq A} (hF : IsIso F) (R : Sq (A × B)) (g : B → A)
     (b : B) (v : A → Ket B)
     (h : ∀ a i x, (R * (init A b * F)) (a,i) x = F a x * v x i) (x z : A) :
-    ∑ u, clear R (fun p => g p.2) ((z,b),0) ((u,b),x) * F u x =
+    ∑ u, clear R (fun p => g p.2) ((z,b),zeros A) ((u,b),x) * F u x =
       F z x * ↑(success g v x) := by
-  let M := (init (A × B) (0:A))ᴴ * clear R (fun p => g p.2) * init (A × B) x
+  let M := (init (A × B) (zeros A))ᴴ * clear R (fun p => g p.2) * init (A × B) x
   let P := (init A b)ᴴ * M * init A b
   let D := fun y => ((∑ i, if g i=x then ‖v y i‖^2 else 0 : ℝ) : ℂ)
   have he : Fᴴ * P * F = diagonal D := by
@@ -58,7 +59,11 @@ theorem erased (U : Sq (ListWord I s × B)) (b : B) (x z : ListWord I s) :
     ∑ u, clear (reader U) (fun p => p.2.1) ((z,0,b),0) ((u,0,b),x) * transform I s u x =
       transform I s z x * ↑(hit U b x) := by
   rw [← hit_eq]
-  exact erasure_entry transform_iso (reader U) Prod.fst (0,b) _
+  have hz : zeros (ListWord I s) = 0 := by
+    change zeros (I → Word s) = _
+    rw [zeros_array,zeros_word]
+    rfl
+  simpa only [hz] using erasure_entry transform_iso (reader U) Prod.fst (0,b) _
     (fun a i y => reads U b a y i) x z
 
 end HexagonV2.Erase

@@ -62,13 +62,18 @@ private theorem scale_tests {q C K r : ℕ} (hc : 0 < C) (hq : 0 < q)
     apply Nat.mul_le_mul_right
     nlinarith
 
-theorem short_transforms :
+/-- The same ingredients support any lower requested precision.
+We keep the seed estimate explicitly for the Fourier reader. -/
+theorem short_ingredients :
     ∃ c : ℕ, ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
       (q s r : ℕ), 0 < s → s ≤ 2*q → Fintype.card I ≤ 2^q →
       r ≤ 8*q*Fintype.card I →
       ∃ p : Ingredients I s, p.budget q c ∧
-        (p.device r).implements (transform I s) (1/2^r) ∧
-        Process.diamond (p.device r).channel (Process.single (transform I s)) ≤ 2*(1/2^r) := by
+        (∃ ℓ : ℕ, 4*Fintype.card I ≤ 2^ℓ ∧
+          Near (wordUnit p.gates * init (Word s) (0 : Word p.a))
+            (init _ (0 : Word p.a) * qft s) (1/2^ℓ/2)) ∧
+        ∀ j ≤ 2*r+7, (phaseDevice (fromProbes p.E p.threshold (0 : Word p.a)
+          (wordUnit p.gates)) 0 (wordUnit p.gates) j).implements (productPhase I s) (1/2^j) := by
   obtain ⟨C,hC,h⟩ := check_family
   obtain ⟨c,hc⟩ := word_tests
   let L := C+c*(2+60*C)
@@ -88,6 +93,22 @@ theorem short_transforms :
       _ = c*(2+60*C)*q := by unfold ℓ; ring
       _ ≤ _ := Nat.mul_le_mul_right _ (Nat.le_add_left _ _)
   refine ⟨⟨J,E,t,a,gs⟩,⟨hj.trans (Nat.mul_le_mul_right _ hL),hb.mono hL,hw.trans hl,hg.trans hl⟩,?_⟩
-  exact complete ht hi hu hk hm
+  refine ⟨⟨ℓ,hk,hu⟩,fun j hj => ?_⟩
+  exact phaseDevice_correct ht hi hu hk (by unfold ℓ; omega)
+
+theorem short_transforms :
+    ∃ c : ℕ, ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
+      (q s r : ℕ), 0 < s → s ≤ 2*q → Fintype.card I ≤ 2^q →
+      r ≤ 8*q*Fintype.card I →
+      ∃ p : Ingredients I s, p.budget q c ∧
+        (p.device r).implements (transform I s) (1/2^r) ∧
+        Process.diamond (p.device r).channel (Process.single (transform I s)) ≤ 2*(1/2^r) := by
+  obtain ⟨C,h⟩ := short_ingredients
+  refine ⟨C,?_⟩
+  intro I _ _ _ q s r hs hq hn hr
+  obtain ⟨p,hp,⟨ℓ,hk,hu⟩,ha⟩ := h I q s r hs hq hn hr
+  have he : (p.device r).implements (transform I s) (1/2^r) :=
+    withPhases_correct (wordUnit_iso p.gates) hu hk (ha (2*r+7) le_rfl)
+  exact ⟨p,hp,he,Device.diamond he⟩
 
 end HexagonV2.Erase

@@ -98,3 +98,6 @@ run_cmd do
 #print axioms HexagonV2.Arithmetic.ge_cost
 #print axioms HexagonV2.Boost.transport
 #print axioms HexagonV2.Boost.normalize
+#print axioms HexagonV2.Erase.erasure_entry
+#print axioms HexagonV2.PassCost.batchPhase_cost
+#print axioms HexagonV2.PassCost.product_phases
