@@ -25,7 +25,7 @@ For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))
 
 **Expected $T$-count.** [Theorem I.2](measurement-free/lean/UnitaryQFT/TCount/Optimal.lean#L48) proves that $\Theta(n+\log(1/\varepsilon))$ $T$ gates are necessary in expectation and sufficient on every run. The [lower bound](measurement-free/lean/UnitaryQFT/TCount/) allows free Clifford gates, auxiliary qubits in stabilizer states, Pauli measurements and classical feedforward. It holds even for a uniformly random basis input.
 
-**Classical preprocessing.** [A deterministic search](measurement-free/lean/UnitaryQFT/Classical/Uniform.lean) outputs gate lists meeting these bounds. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](measurement-free/lean/ProofMap.md) and [build instructions](measurement-free/lean/#reproducing-the-checks).
+**Classical preprocessing.** [The circuit generator](measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean) produces both gate lists using the short transform of Lemma III.2. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](measurement-free/lean/ProofMap.md) and [build instructions](measurement-free/lean/#reproducing-the-checks).
 
 ## Reproducing the checks
 
