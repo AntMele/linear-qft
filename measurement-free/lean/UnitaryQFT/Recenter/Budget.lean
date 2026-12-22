@@ -45,13 +45,13 @@ theorem upper (h : Ready p v a d) :
   omega
 
 theorem room (v : ℕ) :
-    ∃ N : ℕ, ∀ {s d p : ℕ} {a : Poly s}, N ≤ p → Ready p v a d → width s d p < 2^p := by
-  obtain ⟨A,hA⟩ := short 1 2 (by decide)
+    ∃ N : ℕ, ∀ {s d p : ℕ} {a : Poly s}, N ≤ p → Ready p v a d → width s d p * 2^s < 2^p := by
+  obtain ⟨A,hA⟩ := short 2 2 (by decide)
   refine ⟨(v+340)*A,fun {s d p} {a} hp h => ?_⟩
   apply lt_of_mul_lt_mul_right _ (Nat.zero_le (p+1))
   calc
-    _ ≤ (v+340)*(p+1)*2^s*(p+1) := Nat.mul_le_mul_right _ (upper h)
-    _ = (v+340)*((2^s)^1*(p+1)^2) := by ring
+    _ ≤ (v+340)*(p+1)*2^s*2^s*(p+1) := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (upper h))
+    _ = (v+340)*((2^s)^2*(p+1)^2) := by ring
     _ ≤ (v+340)*(A*2^p) := Nat.mul_le_mul_left _ (hA (order h))
     _ < 2^p*(p+1) := by
       rw [←mul_assoc,mul_comm _ (p+1)]

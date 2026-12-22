@@ -38,6 +38,7 @@ theorem loss_eq (a : Poly s) (d p : ℕ) :
 
 structure Implements (r : Block) (u : Gaussian) (a : Poly s) (d p : ℕ) : Prop where
   length : r.fractional < 2^p
+  packed : r.fractional * 2^s < 2^p
   table : ∀ j < 2^s, ‖r.entry j‖ ≤ 1/4
   short : ‖u.val (2^p)‖ ≤ 1/4
   centered : 1-eval a d = Inverse.recentered (2^p) (2^s-1) r.entry (t s p)
@@ -46,12 +47,13 @@ structure Implements (r : Block) (u : Gaussian) (a : Poly s) (d p : ℕ) : Prop 
   powers : ∀ m : ℕ, m ≤ 2^p → ‖1/(eval a d)^m - 1/(1-r.loss s p u)^m‖ ≤ 12*m/2^(2^p)
 
 theorem build_correct {a : Poly s} (h : Ready p v a d) (hs : 2 ≤ s)
-    (hw : width s d p < 2^p) :
+    (hw : width s d p * 2^s < 2^p) :
     Implements (build a d p).out (long s p).out a d p := by
-  refine ⟨?_,?_,long_small hs (by have := order h; omega),?_,?_,?_,?_⟩
+  have hw' : denom s d p * 2^s < 2^p :=
+    lt_of_le_of_lt (Nat.mul_le_mul_right _ (by have := lower s d p;omega)) hw
+  refine ⟨?_,hw',?_,long_small hs (by have := order h; omega),?_,?_,?_,?_⟩
   · change denom s d p < _
-    have := lower s d p
-    omega
+    exact lt_of_le_of_lt (Nat.le_mul_of_pos_right _ (by positivity)) hw'
   · intro j hj
     rw [entry_eq _ _ _ hj]
     exact normalized h hs j
