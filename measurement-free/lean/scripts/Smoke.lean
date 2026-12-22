@@ -1,3 +1,4 @@
+import UnitaryQFT.Banks.Generate
 import UnitaryQFT.Words.Generate
 import UnitaryQFT.Routing.Generate
 import UnitaryQFT.Gaps.Generate
@@ -215,6 +216,21 @@ private def wordChecks : IO Unit := do
     | .inl false, .inr (i,.inl j), .inr (k,.inr l) =>
       i.val == 1 && j.val == 0 && k.val == 0 && l.val == 0
     | _, _, _ => false)
+
+private def bankChecks : IO Unit := do
+  let sl := Wired.Banks.slots 3 1 true
+  let sr := Wired.Banks.slots 3 1 false
+  let i : Fin 2 × (Fin 3 ⊕ Fin 3) := (0, .inl 1)
+  check "the first input word becomes the least significant output word"
+    ((sl i).val == 10 && (sr i).val == 1)
+  check "the control after the last word is padded with zero"
+    (match Wired.Banks.successor 3 1 (1,(2 : Fin 3)) with
+     | .inl false => true
+     | _ => false)
+  check "the odd layer copies the high half starting with the second pair"
+    (match Wired.Banks.tagPins 6 2 (0,(1 : Fin 3)) with
+     | .inr (z,.inl h) => z.val == 1 && h.val == 4
+     | _ => false)
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -513,3 +529,4 @@ def main : IO Unit := do
   gapChecks
   routingChecks
   wordChecks
+  bankChecks

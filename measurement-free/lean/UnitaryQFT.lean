@@ -34,6 +34,13 @@ import UnitaryQFT.Arithmetic.Gradient
 import UnitaryQFT.Arithmetic.Karatsuba
 import UnitaryQFT.Arithmetic.Phase
 import UnitaryQFT.Arithmetic.Precision
+import UnitaryQFT.Banks.Connect
+import UnitaryQFT.Banks.Generate
+import UnitaryQFT.Banks.Mark
+import UnitaryQFT.Banks.Order
+import UnitaryQFT.Banks.Pad
+import UnitaryQFT.Banks.Pins
+import UnitaryQFT.Banks.Scan
 import UnitaryQFT.BitPlans.Accept
 import UnitaryQFT.BitPlans.Addition
 import UnitaryQFT.BitPlans.Code
