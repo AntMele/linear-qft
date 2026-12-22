@@ -18,6 +18,7 @@ import HexagonV2.Arithmetic.Budget
 import HexagonV2.Arithmetic.Test
 import HexagonV2.Physical.Control
 import HexagonV2.CheckCost.Budget
+import HexagonV2.Boost.Normalize
 
 /-!
 # Hexagon v2

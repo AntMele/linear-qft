@@ -46,6 +46,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Testing all the labels coherently.** [coherent_budget](lean/HexagonV2/CheckCost/Budget.lean) gives $O(Kq)$ gates and auxiliary qubits in depth $O(q)$ for the full check controlled by a quantum register of proposed labels. This includes the transposed encoding, controlled subtractions, inverse word preparations, comparisons, threshold and uncomputation. [threshold_cost](lean/HexagonV2/Arithmetic/Threshold.lean) proves linear size and logarithmic depth for counting any number of flags.
 
+**Amplitude amplification.** [transport](lean/HexagonV2/Boost/Transport.lean) moves the reflection to the actual zero-initialized work register. [normalize](lean/HexagonV2/Boost/Normalize.lean) compiles the entire amplification step, including the global sign and the comparison against the supplied rounding threshold. [ge_cost](lean/HexagonV2/Arithmetic/CompareWord.lean) compares long words in linear size and logarithmic depth. Selecting the threshold in classical preprocessing is separate.
+
 **Scope.** The gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). The finite-gate implementation and resource bounds of the new parallel circuit, its successive-block variant and the classical generation time still require separate proofs.
 
 ## Reproduce the checks

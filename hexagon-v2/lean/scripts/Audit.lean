@@ -94,3 +94,7 @@ run_cmd do
 #print axioms HexagonV2.Arithmetic.kick_cost
 #print axioms HexagonV2.CheckCost.measured
 #print axioms HexagonV2.CheckCost.coherent_budget
+#print axioms HexagonV2.Arithmetic.comparison_cost
+#print axioms HexagonV2.Arithmetic.ge_cost
+#print axioms HexagonV2.Boost.transport
+#print axioms HexagonV2.Boost.normalize
