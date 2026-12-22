@@ -4,7 +4,7 @@ A Lean 4 and Mathlib formalization of *Approximate quantum Fourier transform wit
 
 This folder contains the Lean proofs for the **adaptive arXiv paper**.
 
-**Unitary companion.** [*Optimal Approximate Quantum Fourier Transform* (latest PDF)](https://github.com/AntMele/linear-qft/blob/main/measurement-free/paper/measurement-free-qft.pdf) is the revised version of *A linear-size quantum Fourier transform at exponential accuracy*. The [Hexagon paper](../measurement-free/) gives a circuit that attains exponential accuracy without measurements.
+**Unitary companion.** [*Optimal Approximate Quantum Fourier Transform*](https://hexagonmath.org/2612.05861) ([PDF](https://github.com/AntMele/linear-qft/blob/main/measurement-free/paper/measurement-free-qft.pdf)) is the revised version of *A linear-size quantum Fourier transform at exponential accuracy*. The [unitary circuit](../measurement-free/) achieves exponentially small error without measurements.
 
 **[Check the entire adaptive proof](#verification)** · [Proof map](docs/ProofMap.md) · [Clifford+T compilation](prove2me/)
 

@@ -1,6 +1,6 @@
 # Unitary QFT · Lean 4 proofs
 
-[Paper](../paper/measurement-free-qft.pdf) · [LaTeX source](../paper/main.tex) · [Proof map](ProofMap.md) · [Source folders](#source-folders) · [Build instructions](#reproducing-the-checks)
+[Hexagon 2612.05861](https://hexagonmath.org/2612.05861) · [PDF](../paper/measurement-free-qft.pdf) · [LaTeX source](../paper/main.tex) · [Proof map](ProofMap.md) · [Source folders](#source-folders) · [Build instructions](#reproducing-the-checks)
 
 **Lean proves the optimal gate count for the QFT and the controlled QFT.** For $n\ge4$ and $0<\varepsilon<1$, [`optimal_precision`](UnitaryQFT/Precision/LowerBound.lean#L100) gives matching upper and lower bounds of order $n+\log(1/\varepsilon)$. At diamond error $2^{-n}$, [`optimal_exponential`](UnitaryQFT/Paper/Linear.lean) gives a single constant $C$ such that at most $Cn$ gates and $Cn$ auxiliary qubits suffice for all $n\ge1$. Each transform requires at least $n$ gates over the stated alphabet. [`optimal_rate`](UnitaryQFT/Paper/Linear.lean) extends this to $2^{-cn}$ for any fixed $c>0$. The proofs use only Lean’s standard axioms.
 
