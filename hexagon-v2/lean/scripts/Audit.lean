@@ -86,3 +86,11 @@ run_cmd do
 #print axioms HexagonV2.Arithmetic.compress_value
 #print axioms HexagonV2.Arithmetic.compile
 #print axioms HexagonV2.Arithmetic.encoder_budget
+#print axioms HexagonV2.Arithmetic.plus_total
+#print axioms HexagonV2.Arithmetic.tree
+#print axioms HexagonV2.Arithmetic.threshold_cost
+#print axioms HexagonV2.Arithmetic.unequal_cost
+#print axioms HexagonV2.Physical.Computes.act
+#print axioms HexagonV2.Arithmetic.kick_cost
+#print axioms HexagonV2.CheckCost.measured
+#print axioms HexagonV2.CheckCost.coherent_budget
