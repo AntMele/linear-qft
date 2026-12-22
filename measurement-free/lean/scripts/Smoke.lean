@@ -1,3 +1,4 @@
+import UnitaryQFT.Drawing.Fixed
 import UnitaryQFT.Gather.Generate
 import UnitaryQFT.Strips.Tickets
 import UnitaryQFT.Replicate.Generate
@@ -148,6 +149,23 @@ private def stripChecks : IO Unit := do
     (eighth.main.re < 0 && eighth.main.im > -eighth.main.re)
   check "the quarter turn has opposite real and imaginary increments"
     (imaginary.main.im > 0 && imaginary.main.re == -imaginary.main.im)
+
+private def drawChecks : IO Unit := do
+  let pair : Wired.Strips.Grid 2 2 := (3,3)
+  let right : Fin 3 → Wired.Strips.Grid 2 2 := ![(0,1),(1,0),(2,2)]
+  let tie : Fin 3 → Wired.Strips.Grid 2 2 := ![(0,1),(0,1),(1,2)]
+  let outside : Fin 3 → Wired.Strips.Grid 2 2 := ![(0,1),(1,1),(2,3)]
+  check "the rectangle accepts strictly increasing points"
+    (Wired.Drawing.check (pair,right))
+  check "equal keys and points on the excluded top edge are rejected"
+    (!Wired.Drawing.check (pair,tie) && !Wired.Drawing.check (pair,outside))
+  let larger := Wired.Drawing.single (7 : LinearQFT.Word 3) false
+  let smaller := Wired.Drawing.single (2 : LinearQFT.Word 3) true
+  check "the largest possible key has a distinct upper endpoint"
+    ((Wired.Drawing.link smaller larger).2.1.val == 8 &&
+      !(Wired.Drawing.link smaller larger).2.2.1 && (Wired.Drawing.link larger smaller).2.2.1)
+  check "the record preserves the long-coefficient flag"
+    ((Wired.Drawing.link smaller larger).2.2.2 && (Wired.Drawing.link larger smaller).2.2.2)
 
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
@@ -442,3 +460,4 @@ def main : IO Unit := do
   fourierChecks
   copyChecks
   stripChecks
+  drawChecks

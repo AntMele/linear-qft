@@ -273,6 +273,15 @@ import UnitaryQFT.Digits.Requests
 import UnitaryQFT.Digits.Signed
 import UnitaryQFT.Digits.Table
 import UnitaryQFT.Digits.Verified
+import UnitaryQFT.Drawing.Choose
+import UnitaryQFT.Drawing.Diagonal
+import UnitaryQFT.Drawing.Dyadic
+import UnitaryQFT.Drawing.Factor
+import UnitaryQFT.Drawing.Fixed
+import UnitaryQFT.Drawing.List
+import UnitaryQFT.Drawing.Merge
+import UnitaryQFT.Drawing.Points
+import UnitaryQFT.Drawing.Range
 import UnitaryQFT.Encoder.Choose
 import UnitaryQFT.Encoder.Codes
 import UnitaryQFT.Encoder.Fold
