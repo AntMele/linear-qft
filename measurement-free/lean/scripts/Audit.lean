@@ -540,6 +540,23 @@ example : ∃ C : ℕ, ∀ n : ℕ, 0 < n →
 #print axioms UnitaryQFT.controlled_precision_joint_lower
 #print axioms UnitaryQFT.either_precision_joint
 #print axioms UnitaryQFT.optimal_precision
+#print axioms UnitaryQFT.TCount.Four.excess_check
+#print axioms UnitaryQFT.TCount.Protocol.forced
+#print axioms UnitaryQFT.TCount.Protocol.lower
+#print axioms UnitaryQFT.TCount.pauli_measure
+#print axioms UnitaryQFT.TCount.Tdag_paid
+#print axioms UnitaryQFT.TCount.Protocol.expected_lower
+#print axioms UnitaryQFT.TCount.Protocol.worst_le_of_cap
+#print axioms UnitaryQFT.TCount.Protocol.expected_le_worst
+#print axioms UnitaryQFT.optimal_adaptive_T
+
+-- Check the joint statement for both transforms, with no synthesis premises.
+open UnitaryQFT LinearQFT in
+example : ∃ C : ℕ, ∀ n : ℕ, 4 ≤ n → ∀ ε : ℝ, 0 < ε → ε < 1 →
+    Both n ε (C * (n + precision ε)) (C * (precision ε + Nat.clog 2 (2*n))) ∧
+    GateLower (qft n) ε (n + precision ε) ∧
+    GateLower (ctrl (qft n)) ε (n + precision ε) :=
+  optimal_precision
 #print axioms UnitaryQFT.Preprocessing.Wired.Layer.transform_close
 #print axioms UnitaryQFT.Preprocessing.Wired.Layer.group_size
 #print axioms UnitaryQFT.Preprocessing.Wired.Layer.computed
@@ -756,3 +773,14 @@ example :
       Meets (plain n m) (plainWires n) (qft n) ε ∧
       Meets (controlled n m) (controlledWires n) (ctrl (qft n)) ε :=
   Generate.uniform
+
+-- The lower bound also covers protocols with unbounded stopping times.
+open UnitaryQFT LinearQFT in
+open scoped ENNReal in
+example {n : ℕ} (hn : 4 ≤ n) {ε : ℝ} (hε : 0 < ε) (he : ε < 1)
+    {ι : Type} (P : TCount.Protocol n ι)
+    (hd : Process.diamond P.channel (fourierChannel n) ≤ ε) :
+    (↑(n + ⌈Real.logb 2 (1/ε)⌉₊ : ℕ) : ℝ≥0∞) ≤ TCount.constant * P.expected ∧
+    P.expected ≤ P.worst := by
+  obtain ⟨_,h⟩ := optimal_adaptive_T
+  exact (h n hn ε hε he).2.2 ι P hd

@@ -36,7 +36,7 @@ theorem optimal_exponential :
   refine ⟨C,fun n hn => ⟨h n hn,fun _ _ => either_lower ?_⟩⟩
   exact (div_lt_one (by positivity)).mpr (one_lt_pow₀ (by norm_num) hn.ne')
 
-/-- The paragraph following Theorem I.1. The constant may depend on c,
+/-- A consequence of Theorem I.1. The constant may depend on c,
 but is independent of the number of input qubits. -/
 theorem optimal_rate (c : ℝ) (hc : 0 < c) :
     ∃ C : ℕ, ∀ n : ℕ, 0 < n →
