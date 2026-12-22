@@ -1,3 +1,4 @@
+import UnitaryQFT.Printer.GraphBank
 import UnitaryQFT.Printer.Threshold
 import UnitaryQFT.Sandwich.Algorithm
 import UnitaryQFT.Payment.Ratio
@@ -727,3 +728,10 @@ def main : IO Unit := do
   paymentChecks
   sandwichChecks
   printerChecks
+
+  let testTable : LinearQFT.BitMachine.Machine := ⟨1,0,fun _ => .stop⟩
+  let testReader : Wired.Encoder.Reader := ⟨1,testTable⟩
+  let bank := Wired.Printer.withGraph testReader (fun i j => i*64+j)
+  check "the graph reader and the numerical table use disjoint addresses"
+    (bank 16 (1024*7+1023) == (Wired.Encoder.neighbor testReader 0
+      ⟨7,by change 7 < 8;decide⟩ 1023).val && bank 17 2 == 514)
