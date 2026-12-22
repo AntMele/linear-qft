@@ -40,3 +40,11 @@ run_cmd do
 #print axioms HexagonV2.Overlap.input
 #print axioms HexagonV2.Overlap.output
 #print axioms HexagonV2.Overlap.phase_identity
+#print axioms HexagonV2.Overlap.corrected_entry
+#print axioms HexagonV2.Overlap.loss_bound
+#print axioms HexagonV2.Overlap.erase_target
+#print axioms HexagonV2.Correction.generator
+#print axioms HexagonV2.Correction.polynomial_error
+#print axioms HexagonV2.Correction.onePass_block
+#print axioms HexagonV2.Correction.accuracy
+#print axioms HexagonV2.Correction.overlapping_accuracy

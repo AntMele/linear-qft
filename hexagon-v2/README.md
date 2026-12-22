@@ -21,8 +21,14 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 * [Coordinates](lean/HexagonV2/Overlap/Coordinates.lean) proves that preparing the overlapping words and recombining the outputs are bijections on the entire computational basis.
 * [Phase](lean/HexagonV2/Overlap/Phase.lean) proves the exact correction identity for any number of words, including signed high digits and modular offsets.
+* [Circuit](lean/HexagonV2/Overlap/Circuit.lean) proves that, after the entrywise correction, the product of short transforms is the desired QFT tensored with the offset transforms.
+* [Tail](lean/HexagonV2/Overlap/Tail.lean) and [Erase](lean/HexagonV2/Overlap/Erase.lean) bound the discarded frequency mass and show why the remaining factor is independent of the input.
+* [Generator](lean/HexagonV2/Correction/Generator.lean) and [Budget](lean/HexagonV2/Correction/Budget.lean) express the missing phase through Boolean tests and bound the truncation error directly in operator norm.
+* [Block](lean/HexagonV2/Correction/Block.lean) and [Normalize](lean/HexagonV2/Correction/Normalize.lean) compute the block of one pass and analyze the rounded acceptance probability and one amplification step.
 
-**Scope.** The gate upper bound above uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). The proofs for the new overlapping-word circuit are in progress. A simultaneous linear-size and logarithmic-depth implementation, its successive-block variant and the classical generation time still require separate proofs.
+**Accuracy of the ideal circuit.** [overlapping_accuracy](lean/HexagonV2/Correction/Parameters.lean) constructs the matrices and proves joint error at most $2^{-P/4}/2$ and diamond error at most $2^{-P/4}$ for $P=2^\ell$ and $\ell\ge16$. The initial isometry, unitary, partial trace and target QFT are explicit. This step uses ideal short transforms and a normalized superposition of monomials.
+
+**Scope.** The gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). The finite-gate implementation and resource bounds of the new parallel circuit, its successive-block variant and the classical generation time still require separate proofs.
 
 ## Reproduce the checks
 

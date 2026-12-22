@@ -2,6 +2,8 @@ import HexagonV2.Gates.Optimal
 import HexagonV2.Gates.Adaptive
 import HexagonV2.Depth.Continuous
 import HexagonV2.Overlap.Phase
+import HexagonV2.Correction.Accuracy
+import HexagonV2.Correction.Parameters
 
 /-!
 # Hexagon v2
