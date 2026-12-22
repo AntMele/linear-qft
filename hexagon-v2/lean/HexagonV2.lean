@@ -29,6 +29,8 @@ import HexagonV2.Arithmetic.Total
 import HexagonV2.Marks.Probability
 import HexagonV2.Factorial.Cut
 import HexagonV2.Factorial.Cost
+import HexagonV2.Factorial.Checker
+import HexagonV2.Degrees.Sampler
 
 /-!
 # Hexagon v2

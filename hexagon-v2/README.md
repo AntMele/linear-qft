@@ -64,6 +64,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Factorial weights.** [Factorial.manuscript](lean/HexagonV2/Factorial/Trial.lean) proves the strict-order probability and geometric correction in the manuscript. [Factorial.error](lean/HexagonV2/Factorial/Cut.lean) bounds the joint truncation error for the implementation with wider random keys. [Factorial.local_cost](lean/HexagonV2/Factorial/Cost.lean) counts the gates and depth of the comparisons within each row.
 
+**From draws to coefficients.** [Lookup.sorting](lean/HexagonV2/Lookup/Sort.lean) checks a sorting network by verifying its layers in parallel. [Factorial.checker](lean/HexagonV2/Factorial/Checker.lean) also checks comparisons that cross row boundaries. [Degrees.sampler](lean/HexagonV2/Degrees/Sampler.lean) samples the two list lengths. [Expansion.contribution_avg](lean/HexagonV2/Expansion/Weight.lean) computes the exact mean for fixed lengths and a valid route. [Expansion.approximates](lean/HexagonV2/Expansion/Series.lean) proves the aggregate scalar error bound including the two cutoffs.
+
 **Scope.** The unconditional gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). A scheduled realization of the small phase correction and a complexity proof for the complete classical generator are separate obligations.
 
 ## Reproduce the checks

@@ -143,3 +143,9 @@ run_cmd do
 #print axioms HexagonV2.Factorial.error
 #print axioms HexagonV2.Factorial.local_cost
 #print axioms HexagonV2.Factorial.link_cost
+#print axioms HexagonV2.Lookup.sorting
+#print axioms HexagonV2.Factorial.avg_ok
+#print axioms HexagonV2.Factorial.checker
+#print axioms HexagonV2.Expansion.approximates
+#print axioms HexagonV2.Expansion.contribution_avg
+#print axioms HexagonV2.Degrees.sampler
