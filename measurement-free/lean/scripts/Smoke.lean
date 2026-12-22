@@ -1,3 +1,4 @@
+import UnitaryQFT.Printer.AllLayers
 import UnitaryQFT.Printer.PrintRefinement
 import UnitaryQFT.Printer.LayerProgram
 import UnitaryQFT.Printer.GraphBank
@@ -483,6 +484,20 @@ private def seedPageChecks : IO Unit := do
   check "the encoder reserves consecutive subarrays for each larger level"
     ((List.range 4).map (Wired.Encoder.extent portReader) == [2,12,52,212])
 
+private def taggedChecks : IO Unit := do
+  let residues := Wired.Pivots.Route.modulo (n:=5) (m:=2) (d:=3) (by decide) (by decide)
+  check "the last slot of the shorter residue class is empty"
+    (residues.find 0 2 == some 4 && residues.find 1 2 == none &&
+      residues.send 3 == 1 && residues.rank 3 == 1)
+  let chooseRow (i : Fin 3) := UnitaryQFT.Encoding.sendRow i (7 : Fin 8)
+  check "the three tagged addresses recover their row and tag"
+    ((List.finRange 3).all fun j => Wired.Pivots.tri (Fin 8) (chooseRow j) == (j,7))
+  let tagged := residues.tripled
+  check "the tag wraps from the third group to the first, using only the lower row"
+    (tagged.send (.inr (.inr 3)) == (0,true,1) &&
+      tagged.find (0,true,1) 1 == some (.inr (.inr 3)) &&
+      tagged.find (0,false,1) 1 == none)
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -768,3 +783,4 @@ def main : IO Unit := do
       ⟨7,by change 7 < 8;decide⟩ 1023).val && bank 17 2 == 514)
   pageChecks
   seedPageChecks
+  taggedChecks
