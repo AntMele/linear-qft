@@ -1,3 +1,4 @@
+import UnitaryQFT.Printer.Threshold
 import UnitaryQFT.Sandwich.Algorithm
 import UnitaryQFT.Payment.Ratio
 import UnitaryQFT.Distant.Generate
@@ -435,6 +436,21 @@ private def sandwichChecks : IO Unit := do
     (!Wired.Omitted.prefixTest (p:=1) false 0 0 (1,0) &&
      Wired.Omitted.prefixTest (p:=1) true 0 0 (1,0))
 
+private def printerChecks : IO Unit := do
+  let runPrinter (p : Wired.Printer.Prog) := p.run (fun i j => 10*i+j) (.num 4)
+  let r := runPrinter (.range .input (.single (.right .input)))
+  check "the address printer visits a four-wire register in order"
+    (r.out.list.map (fun x => x.val) == [0,1,2,3])
+  let tab := runPrinter (.op .read (.lit 3) (.lit 6))
+  check "the printer reads a table entry using both coordinates" (tab.out.val == 36)
+  let step : Wired.Printer.Prog := .op .add (.left (.right .input)) (.right (.right .input))
+  let total := runPrinter (.loop .input (.lit 0) step)
+  check "iteration keeps the preceding result and advances the index" (total.out.val == 6)
+  let short := runPrinter (.op .mul (.lit 2) (.lit 2))
+  let long := runPrinter (.op .mul (.lit 65536) (.lit 65536))
+  check "arithmetic accounts for the operand and output lengths"
+    (decide (short.cost < long.cost) && long.out.val == 4294967296)
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -710,3 +726,4 @@ def main : IO Unit := do
   windowReadChecks
   paymentChecks
   sandwichChecks
+  printerChecks
