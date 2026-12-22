@@ -49,6 +49,14 @@ import UnitaryQFT.Banks.Order
 import UnitaryQFT.Banks.Pad
 import UnitaryQFT.Banks.Pins
 import UnitaryQFT.Banks.Scan
+import UnitaryQFT.BitPairs.All
+import UnitaryQFT.BitPairs.Bound
+import UnitaryQFT.BitPairs.Family
+import UnitaryQFT.BitPairs.Indices
+import UnitaryQFT.BitPairs.Labels
+import UnitaryQFT.BitPairs.Reindex
+import UnitaryQFT.BitPairs.Scale
+import UnitaryQFT.BitPairs.Windows
 import UnitaryQFT.BitPlans.Accept
 import UnitaryQFT.BitPlans.Addition
 import UnitaryQFT.BitPlans.Code

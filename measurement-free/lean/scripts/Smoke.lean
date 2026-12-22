@@ -1,3 +1,4 @@
+import UnitaryQFT.BitPairs.Bound
 import UnitaryQFT.Aligned.Ready
 import UnitaryQFT.Quotients.Generate
 import UnitaryQFT.Circle.Average
@@ -345,6 +346,15 @@ private def windowChecks : IO Unit := do
   check "the largest five bit count fits into eight four slot records"
     ((Wired.Aligned.copiesOf (p:=5) 2 31).val == 8 && part 31 7 == [true,true,true,false])
 
+private def pairChecks : IO Unit := do
+  let skippedAt := Wired.BitPairs.skipped 4 3
+  check "the first omitted phase follows the retained half word"
+    (skippedAt 6 && !skippedAt 5)
+  check "the next input word starts a new interval"
+    (!Wired.BitPairs.skipped 4 4 9 && Wired.BitPairs.skipped 4 4 10)
+  check "the last bit of the first word has omitted exponent four"
+    (Wired.BitPairs.exponent 3 6 == 4)
+
 def main : IO Unit := do
   check "one-qubit Fourier transform" ((plainData 1).accept 8 (a := 0) [.H 0])
   check "reject the identity" (! (plainData 1).accept 1 (a := 0) [])
@@ -631,3 +641,4 @@ def main : IO Unit := do
   piChecks
   quotientChecks
   windowChecks
+  pairChecks
