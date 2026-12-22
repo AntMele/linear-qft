@@ -1,4 +1,4 @@
-# A linear-size quantum Fourier transform at exponential accuracy
+# Optimal Approximate Quantum Fourier Transform
 
 **Antonio Anna Mele, Jens Eisert and Lennart Bittel**
 
@@ -6,7 +6,7 @@ This folder contains the **measurement-free Hexagon paper**, Lean 4 proofs of th
 
 [Paper (PDF)](paper/measurement-free-qft.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](lean/) · [Proof map](lean/ProofMap.md) · [Numerical checks](checks/)
 
-We show that the quantum Fourier transform on $n$ qubits can be implemented with **$\Theta(n)$ gates and no measurements** at diamond norm error $2^{-n}$. The circuit uses only Hadamard, $T$ and CNOT gates. The same bounds hold for the controlled QFT.
+For $n\ge4$ and $0<\varepsilon<1$, the optimal gate count for approximating the $n$-qubit quantum Fourier transform to diamond-norm error at most $\varepsilon$ is **$\Theta(n+\log(1/\varepsilon))$** over Hadamard, $T$ and CNOT gates without measurements. The same bounds hold for the controlled QFT.
 
 ## Resource bounds in the paper
 
@@ -16,9 +16,11 @@ We count the classical bit operations needed to generate the entire gate list, i
 | --- | --- | --- | --- |
 | $2^{-n}$ | $\Theta(n)$ | $O(n)$ | $\widetilde O(n)$ |
 | $n^{-c}$ for fixed $c>0$ | $\Theta(n)$ | $O(\log n)$ | $O(n\log n)$ |
-| $0<\varepsilon<1$ | $O(n+\log(1/\varepsilon))$ | $O(\log(2n/\varepsilon))$ | $\widetilde O(n+\log(1/\varepsilon))$ |
+| $0<\varepsilon<1$, $n\ge4$ | $\Theta(n+\log(1/\varepsilon))$ | $O(\log(2n/\varepsilon))$ | $\widetilde O(n+\log(1/\varepsilon))$ |
 
 Here $\widetilde O$ suppresses polylogarithmic factors. A CNOT may act on any pair of qubits. The error bound holds even when the input is entangled with a reference.
+
+Appendix N proves the lower bound even with arbitrarily many zero-initialized auxiliary qubits that may be discarded. For $n\le3$, both transforms can be implemented exactly.
 
 ## How the construction works
 
@@ -28,9 +30,9 @@ Section I.A gives an overview of the proof, and Section I.B compares the two con
 
 ## Lean verification
 
-Lean proves the [gate, workspace and error bounds](lean/UnitaryQFT/Paper/Linear.lean) for the QFT and controlled QFT without additional hypotheses. At diamond error $2^{-n}$ each transform needs at least $n$ gates over the stated alphabet, and $O(n)$ gates and auxiliary qubits suffice.
+Lean verifies the [optimal gate count](lean/UnitaryQFT/Precision/LowerBound.lean) $\Theta(n+\log(1/\varepsilon))$ for the QFT and controlled QFT when $n\ge4$ and $0<\varepsilon<1$. The lower bound allows arbitrarily many discarded auxiliary qubits. The [upper bound](lean/UnitaryQFT/Paper/Linear.lean) uses $O(\log(2n/\varepsilon))$ auxiliary qubits and holds for all $n\ge1$.
 
-For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. [A deterministic search](lean/UnitaryQFT/Classical/Uniform.lean) outputs gate lists meeting these bounds. **The quasilinear classical running time in Theorem I.1 remains unverified.** See the [proof map](lean/ProofMap.md) and [build instructions](lean/#reproducing-the-checks).
+[A deterministic search](lean/UnitaryQFT/Classical/Uniform.lean) outputs gate lists meeting these bounds. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](lean/ProofMap.md) and [build instructions](lean/#reproducing-the-checks).
 
 ## Reproducing the paper and checks
 
