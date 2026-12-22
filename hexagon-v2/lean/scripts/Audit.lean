@@ -66,3 +66,6 @@ run_cmd do
 #print axioms HexagonV2.Erase.batch_QFT
 #print axioms HexagonV2.Erase.complete
 #print axioms HexagonV2.Erase.short_transforms
+#print axioms HexagonV2.Plug.factor
+#print axioms HexagonV2.Plug.pass_correct
+#print axioms HexagonV2.Plug.batch_overlap

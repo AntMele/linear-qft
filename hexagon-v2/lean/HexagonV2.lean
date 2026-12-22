@@ -7,6 +7,7 @@ import HexagonV2.Correction.Parameters
 import HexagonV2.Checks.Seeds
 import HexagonV2.Twice.Family
 import HexagonV2.Erase.Family
+import HexagonV2.Plug.Family
 
 /-!
 # Hexagon v2

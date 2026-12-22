@@ -34,6 +34,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Short transforms.** [Reader](lean/HexagonV2/Erase/Reader.lean), [Twirl](lean/HexagonV2/Erase/Twirl.lean) and [Replace](lean/HexagonV2/Erase/Replace.lean) analyze input erasure, averaging over shifts and both approximate product phases. For $K$ words of $s\le 2q$ bits, [short_transforms](lean/HexagonV2/Erase/Family.lean) constructs the batch unitary and proves joint error at most $2^{-r}$ and diamond error at most $2^{1-r}$ whenever $1\le K\le 2^q$ and $r\le 8qK$. Each seed has $O(q)$ gates and the encoding and its transpose use $O(K)$ word additions.
 
+**Overlapping circuit with approximate batches.** [Select](lean/HexagonV2/Plug/Select.lean) factors the selected operations into input tests, one shared layer and output tests. [Pass](lean/HexagonV2/Plug/Pass.lean) charges three batch errors. [batch_overlap](lean/HexagonV2/Plug/Family.lean) composes the short transforms, correction and final amplification and proves joint error at most $2^{-P/4}/2$ and diamond error at most $2^{-P/4}$ for $P=2^\ell$, $\ell\ge16$. This calculation still uses an ideal preparation of the correction terms.
+
 **Scope.** The gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). The finite-gate implementation and resource bounds of the new parallel circuit, its successive-block variant and the classical generation time still require separate proofs.
 
 ## Reproduce the checks
