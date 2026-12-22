@@ -14,6 +14,7 @@ import HexagonV2.Physical.Rows
 import HexagonV2.Physical.Uncompute
 import HexagonV2.Physical.Tables
 import HexagonV2.Physical.Selection
+import HexagonV2.Arithmetic.Budget
 
 /-!
 # Hexagon v2

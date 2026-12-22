@@ -42,6 +42,8 @@ The [minimum](lean/HexagonV2/Gates/Minimum.lean) is over all finite gate lists w
 
 **Reversible logic.** [Builds.list](lean/HexagonV2/Physical/List.lean) extracts a gate list with bounds on length, auxiliary qubits and depth. [Builds.rows](lean/HexagonV2/Physical/Rows.lean) accounts for private workspace when running disjoint circuits in parallel. [Computes.clean](lean/HexagonV2/Physical/Uncompute.lean) copies the answer once and reverses the entire calculation. [table_budget](lean/HexagonV2/Physical/Tables.lean) proves a common constant depth for any number of independent truth tables of fixed arity.
 
+**The encoder and its transpose.** [encoder_budget](lean/HexagonV2/Arithmetic/Budget.lean) compiles both linear maps into reversible computations using $O(Kq)$ gates and work qubits in depth $O(q)$ for $K\le 2^q$ words of at most $2q$ bits. [Matching](lean/HexagonV2/Arithmetic/Matching.lean) splits every fixed-degree layer into disjoint copies. [Carry](lean/HexagonV2/Arithmetic/Carry.lean) keeps sums in two words until one final carry propagation. [Compile](lean/HexagonV2/Arithmetic/Compile.lean) applies these bounds to the full recursive program.
+
 **Scope.** The gate upper bound in the table uses the [existing serial generator](../measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean). The finite-gate implementation and resource bounds of the new parallel circuit, its successive-block variant and the classical generation time still require separate proofs.
 
 ## Reproduce the checks

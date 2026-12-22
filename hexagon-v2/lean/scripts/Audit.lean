@@ -83,3 +83,6 @@ run_cmd do
 #print axioms HexagonV2.Physical.Computes.asMove
 #print axioms HexagonV2.Physical.table_budget
 #print axioms HexagonV2.Physical.Pick.cells
+#print axioms HexagonV2.Arithmetic.compress_value
+#print axioms HexagonV2.Arithmetic.compile
+#print axioms HexagonV2.Arithmetic.encoder_budget
