@@ -137,39 +137,21 @@ and curated the exposition.\par
 
 \section{Introduction}\label{sec:intro}\label{sec:results}
 
-In our companion paper~\cite{MEB26Adaptive}, we show that $O(n)$
-elementary quantum operations suffice to approximate the $n$-qubit
-quantum Fourier transform (QFT) to any fixed inverse-polynomial
-accuracy in diamond norm. Measurements enter the construction
-in two places. We first measure a set of checks to correct
-imperfect copies of small Fourier Choi states. We then inject
-these states into the circuit and use the measurement outcomes
-to determine which corrections to apply.
-
-In this work, we show that a unitary Clifford+$T$ circuit with
-$O(n)$ gates suffices even for diamond-norm error $2^{-n}$.
-More generally, we determine the optimal gate count up to constant
-factors as a function of both $n$ and the error $\eps$.
-Our construction also answers a question of Zhou~\cite[p.~10]{Zhou26} on the
-existence of a polynomial-time uniform family of linear-size
-unitary circuits for constant error.
-
-The difference between inverse-polynomial and exponential accuracy
-is already apparent in the textbook QFT circuit~\cite{NC10},
-used, for instance, in period
-finding~\cite{Shor97} and phase estimation~\cite{Kit95}. Keeping
-only the largest $O(\log n)$ controlled phase rotations per qubit
-suffices for inverse-polynomial accuracy~\cite{Cop94}. Indeed, the sum of the
-omitted angles per qubit decreases exponentially with the number
-of rotations we keep. For error $2^{-n}$ this estimate would
-require keeping all $\Theta(n^2)$ gates.
-
-We denote the QFT and its associated channel by
+We denote the $n$-qubit quantum Fourier transform (QFT) and its
+associated channel by
 \begin{equation}\label{eq:qft}
  F_{2^n}\ket{x}\coloneqq 2^{-n/2}
  \sum_{y=0}^{2^n-1}e^{2\pi ixy/2^n}\ket y,
  \qquad \Fcal_n(\rho)\coloneqq F_{2^n}\rho F_{2^n}^\dagger .
 \end{equation}
+We consider unitary circuits over $\{H,T,\CNOT\}$ with any number of auxiliary qubits initialized to zero.
+\begin{center}
+\emph{What is the optimal gate complexity of approximating the QFT
+to diamond-norm error $\eps$?}
+\end{center}
+In this work, we show that the optimal gate count is
+$\Theta(n+\log(1/\eps))$ and hence linear in $n$ even for $\eps=2^{-n}$.
+
 We write $J\ket\psi\coloneqq\ket\psi\ket{0^w}$ for the isometry
 that appends the $w$ auxiliary qubits. All logarithms are binary
 unless denoted by $\ln$, and $\soft$ suppresses polylogarithmic
@@ -311,6 +293,12 @@ this simpler circuit to be more practical in that regime, given
 the large constants in the unitary construction.
 
 \paragraph*{Gate complexity.}
+In the textbook QFT circuit~\cite{NC10}, used in period
+finding~\cite{Shor97} and phase estimation~\cite{Kit95}, keeping the
+largest $O(\log n)$ controlled phase rotations per qubit suffices
+for inverse-polynomial error~\cite{Cop94}. At error $2^{-n}$ the
+same estimate retains $\Theta(n^2)$ gates.
+
 Cleve and Watrous~\cite{CW00} used integer multiplication to
 implement the phase coupling two parts of a register. Ahokas,
 Cleve and Hales~\cite{ACH03} showed how to exploit the limited
@@ -323,7 +311,9 @@ Zhou~\cite[Theorem~1]{Zhou26} obtained a polynomial-time uniform
 Clifford+$T$ circuit with $O_\delta(n(\log\log n)^{1/2+\delta})$
 gates for any fixed $\delta>0$ at constant or inverse-polynomial
 error, including the preparation and uncomputation of the
-phase-gradient state.
+phase-gradient state. Theorem~\ref{thm:main} answers Zhou's
+question~\cite[p.~10]{Zhou26} of whether a polynomial-time uniform
+family of linear-size unitary circuits suffices for constant error.
 
 For the exact transform, Kayal et al.~\cite{KMPS26} use amplitude
 amplification as in Ref.~\cite{MZ04}. Kahanamoku-Meyer and
@@ -1302,11 +1292,6 @@ Antonio A. Mele, Jens Eisert, and Lennart Bittel.
 \newblock Approximate quantum Fourier transform with linear gate complexity.
 \newblock Submitted to arXiv, 2026.
 
-\bibitem{Zhou26}
-Kangyun Zhou.
-\newblock Uniform quantum Fourier transforms from fast integer multiplication.
-\newblock 2026. \href{https://hexagonmath.org/pdf/2611.01104v1}{Hexagon:2611.01104v1}.
-
 \bibitem{NC10}
 Michael A. Nielsen and Isaac L. Chuang.
 \newblock \emph{Quantum Computation and Quantum Information}.
@@ -1358,6 +1343,11 @@ Chandrima Kayal, Rajat Mittal, Manaswi Paraashar, and Nitin Saurabh.
 OpenAI.
 \newblock The logarithmic exponent of integer multiplication on tapes.
 \newblock \href{https://github.com/openai/math/blob/main/preprints/The-logarithmic-exponent-of-integer-multiplication-on-tapes-November-24-2026/paper.pdf}{Preprint}, 24 November 2026.
+
+\bibitem{Zhou26}
+Kangyun Zhou.
+\newblock Uniform quantum Fourier transforms from fast integer multiplication.
+\newblock 2026. \href{https://hexagonmath.org/pdf/2611.01104v1}{Hexagon:2611.01104v1}.
 
 \bibitem{MZ04}
 Michele Mosca and Christof Zalka.
