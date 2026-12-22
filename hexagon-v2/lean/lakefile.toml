@@ -1,0 +1,10 @@
+name = "hexagonV2"
+version = "0.1.0"
+defaultTargets = ["HexagonV2"]
+
+[[require]]
+name = "unitaryQFT"
+path = "../../measurement-free/lean"
+
+[[lean_lib]]
+name = "HexagonV2"

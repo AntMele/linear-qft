@@ -1,0 +1,42 @@
+import HexagonV2
+import Lean.Util.CollectAxioms
+
+/-!
+Check every project declaration, including private helpers in the
+transitive imports. Only Lean's standard foundational axioms may occur.
+-/
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let mut count := 0
+  let mut files := 0
+  let mut localFiles := 0
+  let mut state : CollectAxioms.State := {}
+  for mod in env.header.moduleNames do
+    if (`HexagonV2).isPrefixOf mod || (`UnitaryQFT).isPrefixOf mod ||
+        (`LinearQFT).isPrefixOf mod then
+      files := files + 1
+      if (`HexagonV2).isPrefixOf mod then localFiles := localFiles + 1
+      let some i := env.getModuleIdx? mod | throwError "Module missing: {mod}"
+      for decl in env.header.moduleData[i.toNat]!.constants do
+        let (_, newState) := ((CollectAxioms.collect decl.name).run env).run state
+        state := newState
+        count := count + 1
+  unless localFiles > 1 do throwError "No proof modules imported"
+  let allowed := #[`propext, `Classical.choice, `Quot.sound]
+  for ax in state.axioms do
+    unless allowed.contains ax do throwError "Unexpected axiom: {ax}"
+  logInfo m!"Checked {count} declarations in {files} modules ({localFiles} in HexagonV2)."
+  logInfo m!"Axioms: {state.axioms}"
+
+#print axioms HexagonV2.gate_count
+#print axioms HexagonV2.serial_generator
+#print axioms HexagonV2.exponential_accuracy
+#print axioms HexagonV2.expected_T
+#print axioms HexagonV2.arbitrary_lower
+#print axioms HexagonV2.continuous_lower
+#print axioms HexagonV2.ordinary_depth
+#print axioms HexagonV2.controlled_depth
+#print axioms HexagonV2.Overlap.input
+#print axioms HexagonV2.Overlap.output
+#print axioms HexagonV2.Overlap.phase_identity

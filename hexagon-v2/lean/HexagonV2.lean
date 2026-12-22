@@ -1,0 +1,13 @@
+import HexagonV2.Gates.Optimal
+import HexagonV2.Gates.Adaptive
+import HexagonV2.Depth.Continuous
+import HexagonV2.Overlap.Phase
+
+/-!
+# Hexagon v2
+
+The public entry points are `HexagonV2.gate_count`,
+`HexagonV2.serial_generator`, `HexagonV2.expected_T`,
+`HexagonV2.continuous_lower`, `HexagonV2.ordinary_depth`
+and `HexagonV2.controlled_depth`.
+-/
