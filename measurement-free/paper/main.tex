@@ -94,17 +94,17 @@
 \makeatletter
 \appdef\frontmatter@authorformat{\textit{Contributed by}\enspace}
 \def\frontmatter@preabstractspace{9pt}
-\def\frontmatter@abstractwidth{480pt}
-\newcommand{\disclosurewidth}{444pt}
+\def\frontmatter@abstractwidth{444pt}
+\newcommand{\disclosurewidth}{\frontmatter@abstractwidth}
 \makeatother
 
 \begin{abstract}
 \normalsize
-\advance\rightskip by 0pt plus 1em\relax
 \noindent\textbf{Abstract.}
-We give a unitary circuit that approximates the \mbox{$n$-qubit} quantum Fourier
-transform to diamond-norm error $\eps$ using $\Theta(n+\log(1/\eps))$
-Hadamard, $T$ and CNOT gates, and prove that this scaling is optimal.
+We establish the optimal gate complexity $\Theta(n+\log(1/\eps))$ of
+approximating the \mbox{$n$-qubit} \mbox{quantum Fourier transform} to
+diamond-norm error $\eps$ by constructing a unitary circuit
+over~$\{H,T,\CNOT\}$ and proving a matching lower bound.
 \end{abstract}
 \maketitle
 
