@@ -4,3 +4,8 @@
 /adaptive/**/lean-toolchain text eol=lf
 /adaptive/**/*.lean text eol=lf
 /adaptive/**/*.patch text eol=lf
+/hexagon-v2/lean/scripts/*.sh text eol=lf
+/hexagon-v2/lean/lean-toolchain text eol=lf
+/hexagon-v2/paper/*.tex -text
+/hexagon-v2/paper/*.bib -text
+/hexagon-v2/paper/*.pdf -text

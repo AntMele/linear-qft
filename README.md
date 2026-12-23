@@ -2,60 +2,50 @@
 
 **Antonio Anna Mele, Jens Eisert and Lennart Bittel**
 
-> **Optimal Approximate Quantum Fourier Transform** · [Hexagon 2612.05861](https://hexagonmath.org/2612.05861) · [PDF](https://github.com/AntMele/linear-qft/blob/main/measurement-free/paper/measurement-free-qft.pdf)
->
-> This is the revised version of *A linear-size quantum Fourier transform at exponential accuracy*, cited as Ref. [48] in the adaptive paper.
->
-> The companion paper now includes the [**matching lower bound**](measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean#L100) (Appendix N). For $n\ge4$ and $0<\varepsilon<1$, the optimal gate count for approximating the $n$-qubit QFT to diamond-norm error $\varepsilon$ with a unitary circuit over $\lbrace H,T,\mathrm{CNOT}\rbrace$ is $\Theta(n+\log(1/\varepsilon))$. [Theorem I.2](measurement-free/lean/UnitaryQFT/TCount/Optimal.lean#L48) gives the same scaling for the expected $T$-count even with adaptive measurements (Appendix O).
+## Optimal Approximate Quantum Fourier Transform
 
-We study how many elementary gates are needed to approximate the quantum Fourier transform on $n$ qubits. The two papers give different constructions.
+[**Hexagon 2612.05861v2**](https://hexagonmath.org/2612.05861v2) · [PDF](hexagon-v2/paper/optimal-qft.pdf) · [LaTeX](hexagon-v2/paper/main.tex) · [Lean 4](hexagon-v2/lean/) · [Numerical checks](hexagon-v2/checks/) · [BibTeX](hexagon-v2/paper/citation.bib)
 
-| Paper | Circuit | Diamond-norm error | Materials |
-| --- | --- | --- | --- |
-| **arXiv** · [*Approximate quantum Fourier transform with linear gate complexity*](adaptive/) | Adaptive, with measurements and classical feedforward | Inverse polynomial in $n$ | [Lean proofs](adaptive/) · [Compilation theorem on Prove2Me](https://prove2.me/theorems/94621996-4c34-4d52-873a-955d017a8c30) |
-| **[Hexagon](https://hexagonmath.org/2612.05861)** · [*Optimal Approximate Quantum Fourier Transform* (PDF)](https://github.com/AntMele/linear-qft/blob/main/measurement-free/paper/measurement-free-qft.pdf) | Unitary, without intermediate measurements | $0<\varepsilon<1$ | [Overview](measurement-free/) · [LaTeX source](measurement-free/paper/main.tex) · [Lean circuit proofs](measurement-free/lean/) · [Numerical checks](measurement-free/checks/) |
+For diamond-norm error $2^{-n}$, a single unitary circuit achieves **linear gate count and logarithmic depth**. More generally, let $N=n+\lceil\log_2(1/\varepsilon)\rceil$ for $0<\varepsilon<1$. Over Hadamard, $T$ and CNOT gates, the optimal gate count is $\Theta(N)$ and the optimal depth is $\Theta(\log N)$ for $n\ge 4$. The same bounds hold for the controlled QFT.
 
-## Lean verification
+The [v2 overview](hexagon-v2/) explains both implementations and links each result to its Lean proof. Lean verifies the simultaneous gate and depth bounds, the alternative with fewer auxiliary qubits and the optimal expected $T$-count with measurements. The quasilinear classical preprocessing bound has a written proof in the paper and remains open in the formalization.
 
-**Adaptive QFT.** Lean verifies [Theorem I.1](adaptive/) and [the compilation of the scheduled QFT into a linear number of Clifford+T gates](adaptive/prove2me/). [Check both proofs with one command](#adaptive-qft).
+## Approximate quantum Fourier transform with linear gate complexity
 
-**Unitary QFT.** Lean proves the [gate, workspace and error bounds](measurement-free/lean/UnitaryQFT/Paper/Linear.lean) for the QFT and controlled QFT without additional hypotheses. At diamond error $2^{-n}$ each transform needs at least $n$ gates over Hadamard, $T$ and CNOT, and $O(n)$ gates and auxiliary qubits suffice.
+[**arXiv 2612.35432**](https://arxiv.org/abs/2612.35432) · [PDF](https://arxiv.org/pdf/2612.35432) · [Lean 4](adaptive/) · [Proof guide](adaptive/docs/ProofMap.md) · [Clifford+$T$ compilation](adaptive/prove2me/) · [Prove2Me](https://prove2.me/theorems/94621996-4c34-4d52-873a-955d017a8c30)
 
-For arbitrary $0<\varepsilon<1$, the same result gives $O(n+\log(1/\varepsilon))$ gates and $O(\log(2n/\varepsilon))$ auxiliary qubits. For $n\ge4$, [Appendix N](measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean#L100) gives a matching lower bound.
+With intermediate measurements and classical feedforward, the adaptive circuit uses $\Theta(n)$ quantum operations and $O(\log^2 n)$ auxiliary qubits at any fixed inverse-polynomial accuracy. Its classical controller uses $O(n\log n)$ bit operations.
 
-**Expected $T$-count.** [Theorem I.2](measurement-free/lean/UnitaryQFT/TCount/Optimal.lean#L48) proves that $\Theta(n+\log(1/\varepsilon))$ $T$ gates are necessary in expectation and sufficient on every run. The [lower bound](measurement-free/lean/UnitaryQFT/TCount/) allows free Clifford gates, auxiliary qubits in stabilizer states, Pauli measurements and classical feedforward. It holds even for a uniformly random basis input.
+## Repository guide
 
-**Classical preprocessing.** [The circuit generator](measurement-free/lean/UnitaryQFT/Sandwich/Algorithm.lean) produces both gate lists using the short transform of Lemma III.2. The quasilinear classical running time in Theorem I.1 remains unverified in Lean. See the [proof map](measurement-free/lean/ProofMap.md) and [build instructions](measurement-free/lean/#reproducing-the-checks).
+| Folder | Contents |
+| --- | --- |
+| [hexagon-v2](hexagon-v2/) | Current unitary manuscript, formal proofs and numerical checks |
+| [adaptive](adaptive/) | Adaptive QFT proofs, including the Clifford+$T$ compilation |
+| [measurement-free](measurement-free/) | [Hexagon v1](https://hexagonmath.org/2612.05861v1), its checks and the Lean library imported by v2 |
 
 ## Reproducing the checks
 
-### Adaptive QFT
+Clone the entire repository. The Lean projects use relative paths to share proofs. The first run needs internet access and [Elan](https://github.com/leanprover/elan#installation) to install the pinned toolchains and dependencies. Run the commands below from the repository root.
 
-From the root of a full clone, run
+### Unitary QFT
+
+```sh
+(cd hexagon-v2/lean && lake exe cache get && ./scripts/check.sh)
+```
+
+The [v2 checker](hexagon-v2/lean/scripts/check.sh) builds the proofs, audits axiom dependencies, replays the proofs in Lean’s kernel and runs a one-qubit example. With Python 3 and NumPy, run the [19 finite checks](hexagon-v2/checks/) separately.
+
+```sh
+python3 -B hexagon-v2/checks/run_all.py
+```
+
+The [v1 build instructions](measurement-free/lean/#reproducing-the-checks) remain available for reproducing the earlier proofs.
+
+### Adaptive QFT
 
 ```sh
 ./check-adaptive.sh
 ```
 
-You need [Elan](https://github.com/leanprover/elan#installation), Bash, Git, Python 3, curl and tar. On Windows, use WSL. The first run needs internet access to install the pinned Lean versions and fetch the dependencies.
-
-The [script](check-adaptive.sh) runs two checks in order.
-
-1. **Theorem I.1** · Lean 4.24.0 builds the [adaptive proof](adaptive/#verification), audits the axioms of every project declaration and replays the proofs in the kernel.
-2. **Section V** · Lean 4.33.1 checks the [Clifford+T compilation proof](adaptive/prove2me/#reproduce-the-check), including the gate count, diamond-norm error and axiom dependencies.
-
-The script stops at the first failure. A successful run ends with `All adaptive QFT checks passed.` You can run the same command again to reuse the local caches.
-
-### Unitary QFT
-
-The [unitary proof](measurement-free/lean/#reproducing-the-checks) imports the [adaptive library](adaptive/#verification). From the repository root, run the following command to check both bounds in [`optimal_precision`](measurement-free/lean/UnitaryQFT/Precision/LowerBound.lean#L100) and the [adaptive $T$-count in Theorem I.2](measurement-free/lean/UnitaryQFT/TCount/Optimal.lean#L48).
-
-```sh
-(cd measurement-free/lean && lake exe cache get && ./scripts/check.sh)
-```
-
-For the numerical checks, run the following from the repository root with Python 3.10 or later and NumPy installed.
-
-```sh
-python3 measurement-free/checks/run_all.py
-```
+The [adaptive checker](check-adaptive.sh) needs Bash, Git, Python 3, curl and tar. On Windows, use WSL. It checks [Theorem I.1](adaptive/#verification) with Lean 4.24.0 and the [Section V compilation](adaptive/prove2me/#reproduce-the-check) with Lean 4.33.1. A successful run ends with `All adaptive QFT checks passed.`

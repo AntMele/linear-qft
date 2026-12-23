@@ -1,10 +1,10 @@
 # Adaptive QFT · Lean formalization
 
-A Lean 4 and Mathlib formalization of *Approximate quantum Fourier transform with linear gate complexity* by Antonio A. Mele, Jens Eisert and Lennart Bittel.
+[**Approximate quantum Fourier transform with linear gate complexity**](https://arxiv.org/abs/2612.35432) · [PDF](https://arxiv.org/pdf/2612.35432)
 
-This folder contains the Lean proofs for the **adaptive arXiv paper**.
+This folder contains the Lean 4 proofs for the adaptive QFT by Antonio Anna Mele, Jens Eisert and Lennart Bittel.
 
-**Unitary companion.** [*Optimal Approximate Quantum Fourier Transform*](https://hexagonmath.org/2612.05861) ([PDF](https://github.com/AntMele/linear-qft/blob/main/measurement-free/paper/measurement-free-qft.pdf)) is the revised version of *A linear-size quantum Fourier transform at exponential accuracy*. The [unitary circuit](../measurement-free/) achieves exponentially small error without measurements.
+**Unitary companion.** In [Optimal Approximate Quantum Fourier Transform](https://hexagonmath.org/2612.05861v2), a unitary circuit achieves linear size and logarithmic depth at diamond-norm error $2^{-n}$. See the [Hexagon v2 paper](../hexagon-v2/paper/optimal-qft.pdf) and its [Lean proofs](../hexagon-v2/lean/).
 
 **[Check the entire adaptive proof](#verification)** · [Proof map](docs/ProofMap.md) · [Clifford+T compilation](prove2me/)
 

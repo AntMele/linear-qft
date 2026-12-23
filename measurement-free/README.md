@@ -1,10 +1,12 @@
-# Optimal Approximate Quantum Fourier Transform
+# Optimal Approximate Quantum Fourier Transform · Hexagon v1
+
+> **Current version** · [Hexagon v2](https://hexagonmath.org/2612.05861v2) · [PDF](../hexagon-v2/paper/optimal-qft.pdf) · [Lean proofs](../hexagon-v2/lean/)
 
 **Antonio Anna Mele, Jens Eisert and Lennart Bittel**
 
-This folder contains the unitary QFT manuscript, Lean 4 proofs of the circuit bounds and numerical checks.
+This folder preserves the first version of the paper, its numerical checks and the Lean 4 library used by both versions.
 
-[Hexagon 2612.05861](https://hexagonmath.org/2612.05861) · [PDF](paper/measurement-free-qft.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](lean/) · [Proof map](lean/ProofMap.md) · [Numerical checks](checks/)
+[Hexagon 2612.05861v1](https://hexagonmath.org/2612.05861v1) · [PDF](paper/measurement-free-qft.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](lean/) · [Proof map](lean/ProofMap.md) · [Numerical checks](checks/)
 
 For $n\ge4$ and $0<\varepsilon<1$, the [optimal gate count](lean/UnitaryQFT/Precision/LowerBound.lean#L100) for approximating the $n$-qubit quantum Fourier transform to diamond-norm error at most $\varepsilon$ is **$\Theta(n+\log(1/\varepsilon))$** over Hadamard, $T$ and CNOT gates without measurements. The same bounds hold for the controlled QFT.
 

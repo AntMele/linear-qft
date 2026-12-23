@@ -45,6 +45,13 @@ import HexagonV2.Ports.Remote
 import HexagonV2.Ports.Read
 import HexagonV2.Construction
 import HexagonV2.Main
+import HexagonV2.Simultaneous.Main
+import HexagonV2.Printing.Sharp
+import HexagonV2.Uniform.Output
+import HexagonV2.Continuous.Free
+import HexagonV2.Calibration.Accuracy
+import HexagonV2.Calibration.Ratios
+import HexagonV2.WordSeeds.Charges
 
 /-!
 # Hexagon v2
@@ -52,5 +59,7 @@ import HexagonV2.Main
 Start with `HexagonV2.optimal_qft` and `HexagonV2.optimal_resources`
 for simultaneous size and depth. `HexagonV2.constructions` also
 gives the alternative with reusable workspace. The other main results
-are `HexagonV2.continuous_lower` and `HexagonV2.expected_T`.
+are `HexagonV2.continuous_optimal` and `HexagonV2.expected_T`.
+See `HexagonV2.Uniform.optimal` for executable witnesses and
+`HexagonV2.Printing.optimal_output` for the binary format.
 -/
