@@ -1,0 +1,2620 @@
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\documentclass[aps,pra,a4paper,onecolumn,notitlepage,nofootinbib,superscriptaddress,floatfix,10pt]{revtex4-2}
+
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{aliascnt,booktabs,array}
+\usepackage[shortlabels]{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage{needspace}
+\usepackage{microtype}
+\definecolor{qftblue}{HTML}{08519C}
+\definecolor{qftcite}{HTML}{006B5E}
+\definecolor{qfturl}{HTML}{694399}
+\definecolor{qftdisclosure}{HTML}{28235C}
+\definecolor{qftdisclosureheading}{HTML}{4935F5}
+
+\usepackage[pdfpagelabels,setpagesize]{hyperref}
+\hypersetup{
+ colorlinks=true,
+ linkcolor=qftblue,
+ citecolor=qftcite,
+ urlcolor=qfturl,
+ pdftitle={Optimal Approximate Quantum Fourier Transform},
+ pdfauthor={Antonio Anna Mele, Jens Eisert, and Lennart Bittel},
+ pdfsubject={Optimal gate complexity of unitary quantum Fourier transforms at arbitrary precision}
+}
+\usepackage{bookmark}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\crefname{section}{Section}{Sections}
+\crefname{subsection}{Section}{Sections}
+\crefname{appendix}{Appendix}{Appendices}
+\Crefname{appendix}{Appendix}{Appendices}
+
+% Shared typography, wires, and stage colors for all circuit figures.
+\tikzset{
+ qft wire/.style={line width=0.55pt},
+ qft classical/.style={densely dashed,-{Latex[length=1.4mm]},line width=0.5pt},
+ qft gate/.style={draw,fill=white,minimum height=0.48cm,inner sep=2.5pt},
+ qft stage/.style={font=\small\bfseries,align=center},
+ qft blue/.style={draw=blue!55!black,fill=blue!3,rounded corners=2pt},
+ qft orange/.style={draw=orange!65!black,fill=orange!7,rounded corners=2pt},
+ qft green/.style={draw=green!40!black,fill=green!4,rounded corners=2pt}
+}
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{lemma}{theorem}\newtheorem{lemma}[lemma]{Lemma}\aliascntresetthe{lemma}
+\crefname{lemma}{Lemma}{Lemmas}\Crefname{lemma}{Lemma}{Lemmas}
+% Notation used in the text and circuit diagrams.
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\braket}[1]{\langle #1\rangle}
+\newcommand{\ketp}{\ket{+}}
+\newcommand{\CNOT}{\mathrm{CNOT}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\e}{\mathrm e}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\deq}{\coloneqq}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\T}{\mathbb T}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\dT}[1]{\left\|#1\right\|_{\T}}
+\newcommand{\prep}[1]{p_{\mathrm{prep}}(#1)}
+\newcommand{\ketf}[2]{\ket{f^{(#1)}_{#2}}}
+\newcommand{\block}[1]{[#1]_0}
+\newcommand{\appref}[1]{Appendix~\ref{#1}}
+\newcommand{\partproof}[2]{\Needspace{4\baselineskip}\subsection{#1}\label{#2}}
+\newcommand{\rate}{2^{-\Omega(P)}}
+\newcommand{\soft}{\widetilde O}
+\newcommand{\para}[1]{\par\addvspace{2pt}\noindent\textbf{#1.}\enspace\ignorespaces}
+\colorlet{ink}{black!87}
+\colorlet{accent}{qftblue}
+\colorlet{teal}{qftcite}
+
+\addtolength{\textheight}{40pt}
+\begin{document}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=5000
+\widowpenalty=5000
+\displaywidowpenalty=5000
+
+\title{Optimal Approximate Quantum Fourier Transform}
+\author{Antonio Anna Mele}
+\affiliation{Dahlem Center for Complex Quantum Systems, Freie Universit\"at Berlin, 14195 Berlin, Germany}
+\author{Jens Eisert}
+\affiliation{Dahlem Center for Complex Quantum Systems, Freie Universit\"at Berlin, 14195 Berlin, Germany}
+\author{Lennart Bittel}
+\affiliation{Dahlem Center for Complex Quantum Systems, Freie Universit\"at Berlin, 14195 Berlin, Germany}
+\date{\today}
+
+% Keep the contributor label separate from the names in the metadata.
+\makeatletter
+\appdef\frontmatter@authorformat{\textit{Contributed by}\enspace}
+\def\frontmatter@preabstractspace{9pt}
+\def\frontmatter@abstractwidth{444pt}
+\newcommand{\disclosurewidth}{\frontmatter@abstractwidth}
+\makeatother
+
+\begin{abstract}
+\normalsize
+\noindent\textbf{Abstract.}
+We show that the $n$-qubit quantum Fourier transform can be approximated
+to diamond-norm error $\eps$ by a unitary circuit over $\{H,T,\CNOT\}$ of
+optimal size $\Theta(n+\log(1/\eps))$ and optimal depth
+$\Theta\bigl(\log(n+\log(1/\eps))\bigr)$.
+\end{abstract}
+\maketitle
+
+\vspace*{-8pt}
+\noindent\makebox[\linewidth][c]{%
+\begin{minipage}{\disclosurewidth}
+{\color{black!32}\hrule height .35pt}
+\vspace{6pt}
+\footnotesize\color{qftdisclosure}
+\setlength{\parskip}{4pt}
+\noindent\textcolor{qftdisclosureheading}{\textit{AI disclosure.}}
+In December 2026, we gave GPT-6.3 Astra a draft of our companion
+paper~\cite{adaptive} and asked for a linear-size unitary QFT with exponentially
+small error. The model found the initial construction. We asked AI to
+simplify it, derive the depth bounds and write this manuscript, including
+the proofs, in the style of the draft we had edited ourselves.\par
+\noindent\textcolor{qftdisclosureheading}{\textit{Human understanding assessment.}}
+We have not reviewed this manuscript.
+We asked the model to explain how the new construction works,
+but we have not checked the proofs.\par
+\noindent\textcolor{qftdisclosureheading}{\textit{Formal verification.}}
+We asked GPT-6.3 Astra to verify our gate and depth complexity results in Lean~4.
+The Lean files are available in our
+\href{https://github.com/AntMele/linear-qft/tree/main/hexagon-v2}{GitHub repository}.\par
+\noindent\textcolor{qftdisclosureheading}{\textit{Companion manuscript.}}
+In Ref.~\cite{adaptive} we present the linear-size adaptive QFT with
+inverse-polynomial error that GPT-6 Astra found on October~10, 2026.
+We worked through that proof, simplified the construction and curated
+the exposition.\par
+\end{minipage}}\par
+
+\section{Introduction}\label{sec:main}
+The $n$-qubit quantum Fourier transform (QFT) and the corresponding channel are given by
+\begin{equation}\label{eq:qft}
+ F_{2^n}\ket{x}\deq 2^{-n/2}
+ \sum_{y=0}^{2^n-1}e^{2\pi ixy/2^n}\ket y,
+ \qquad \mathcal F_n(\rho)\deq F_{2^n}\rho F_{2^n}^\dagger ,
+\end{equation}
+where $0\le x<2^n$ and $\rho$ is an $n$-qubit state. We count gates
+in unitary Clifford+$T$ circuits over $\{H,T,\CNOT\}$. Here $H$ is the Hadamard
+gate, $T\deq\operatorname{diag}(1,e^{i\pi/4})$ and a CNOT can act on any
+pair of qubits. Gates in the same layer act on disjoint qubits.
+A diamond-norm error of at most $\eps$ changes the probability of any
+measurement event by at most $\eps/2$, even with a reference system.
+\begin{center}
+\emph{What are the optimal gate count and depth for approximating the QFT
+to diamond-norm error $\eps$?}
+\end{center}
+In this work, we show that even for $\eps=2^{-n}$ we can attain linear size
+and logarithmic depth simultaneously. More generally, we determine both
+optima as functions of $n$ and $\eps$.
+
+\begin{theorem}[Optimal gate count and depth]\label{thm:main}
+Let $0<\eps<1$. For $n\ge4$, the minimum gate count and depth of a unitary
+circuit over $\{H,T,\CNOT\}$ that approximates the $n$-qubit QFT to
+diamond-norm error at most $\eps$ are, respectively,
+\begin{equation}\label{eq:size}
+ \Theta\bigl(n+\log(1/\eps)\bigr)
+ \qquad\text{and}\qquad
+ \Theta\bigl(\log(n+\log(1/\eps))\bigr).
+\end{equation}
+We attain both bounds simultaneously using $O(n+\log(1/\eps))$
+auxiliary qubits. Alternatively, we attain the same gate count with
+$O(\log(2n/\eps))$ auxiliary qubits in depth $O(n+\log(1/\eps))$.
+
+Both circuits work for all $n\ge1$. Let $J$ append the auxiliary qubits
+in $\ket0$ and let $\widetilde{\mathcal F}_n$ apply either circuit $U$
+and discard these qubits. Then
+\begin{equation}\label{eq:guarantee}
+ \|\widetilde{\mathcal F}_n-\mathcal F_n\|_\diamond\le\eps,
+ \qquad
+ \|UJ-JF_{2^n}\|_{\op}\le\eps/2 .
+\end{equation}
+Given $n$ and $\lceil\log(1/\eps)\rceil$, we can generate either gate list
+deterministically in $\soft(n+\log(1/\eps))$ classical bit operations.
+The same bounds hold for the controlled QFT.
+\end{theorem}
+All logarithms are to base two and $\soft$ suppresses polylogarithmic factors.
+The lower bounds allow arbitrarily many auxiliary qubits initialized to $\ket0$.
+For $\log(1/\eps)=O(n)$, linear size and logarithmic depth remain optimal
+even with arbitrary two-qubit gates and free one-qubit gates (\appref{app:lower}).
+
+We next allow measurements and classical feedforward and count only
+the $T$ gates. Since their number can depend on the measurement
+outcomes, we minimize the expected count in the worst case over inputs.
+
+\begin{theorem}[Optimal expected $T$-count]\label{thm:tcount}
+For $n\ge4$ and $0<\eps<1$, the optimal expected $T$-count of an adaptive
+Clifford+$T$ circuit approximating the QFT to diamond-norm error $\eps$
+is $\Theta(n+\log(1/\eps))$. The lower bound holds even on average over
+uniformly random basis inputs.
+\end{theorem}
+We prove Theorem~\ref{thm:main} in Section~\ref{sec:block} and
+Theorem~\ref{thm:tcount} in \appref{app:tcount}, where we specify the adaptive model.
+
+\section{Related works}\label{sec:related}
+
+\para{Omitting small rotations}
+The usual circuit for the exact QFT contains $n$ Hadamards and
+$n(n-1)/2$ controlled phase rotations, followed by a reversal of the qubits.
+Coppersmith~\cite{Cop94} observed that we can omit the smallest rotations.
+For each qubit, the rotations coupling it to later qubits have angles
+$2\pi/2^j$ with $j=2,3,\ldots$. For $1\le b\le n$, those with $j>b$
+sum to at most $2\pi\,2^{-b}$. Omitting them gives operator-norm error
+at most $2\pi n\,2^{-b}$ and diamond-norm error at most twice as large.
+Taking $b=\min\{n,\lceil\log(4\pi n/\eps)\rceil\}$ thus gives
+$O(n\log(n/\eps))$ gates if each retained rotation counts as one gate.
+
+\para{Depth and auxiliary qubits}
+Cleve and Watrous~\cite[Theorems~1 and~4]{cw} achieved the same gate
+count in depth $O(\log n+\log\log(2/\eps))$ and proved an
+$\Omega(\log n)$ depth lower bound for sufficiently small constant error.
+For inverse-polynomial error, Hales~\cite{Hales02} reduced the number of
+auxiliary qubits to $O(n)$ at logarithmic depth.
+Kahanamoku-Meyer et al.~\cite{km} showed that at this depth we can
+dispense with auxiliary qubits if we average the squared Euclidean error
+over the inputs in any orthonormal basis. They also gave a randomized
+circuit with $O(n/\log n)$ auxiliary qubits and inverse-polynomial
+diamond-norm error~\cite[Sec.~2.1 and Theorem~4]{km}.
+Our parallel circuit achieves logarithmic depth with $O(n)$ gates
+even for $\eps=2^{-n}$, when the cutoff above retains all rotations.
+
+\para{Gate count and classical preprocessing}
+Cleve and Watrous~\cite{cw} implemented the phase coupling between
+two blocks by multiplying the integers they represent.
+Ahokas, Cleve and Hales~\cite{ACH03} observed that for inverse-polynomial
+error it suffices to multiply their $O(\log n)$ leading bits.
+Using fast multiplication, Kayal et al.~\cite{KMPS26} obtained
+$O(n\log\log n)$ gates at this accuracy, counting exact rotations
+as single gates. For any fixed $\delta>0$, Zhou~\cite[Theorem~1]{zhou}
+gave a polynomial-time algorithm for generating a unitary Clifford+$T$
+circuit of size $O_\delta(n(\log\log n)^{1/2+\delta})$.
+For constant error, Zhou left open whether a polynomial-time algorithm
+can generate such a circuit with only $O(n)$ gates~\cite[p.~10]{zhou}.
+By Theorem~\ref{thm:main}, we can generate the entire gate list
+deterministically in $\soft(n)$ bit operations even when $\eps=2^{-n}$.
+
+\para{Exact synthesis of a truncation}
+Dong and Fan~\cite[Theorem~1.2]{DF26} proved that, under the
+variable-count version of the weak counting exponential time hypothesis,
+synthesizing the unitary with cutoff $b$ \emph{exactly} requires
+$\Omega(n\sqrt{\log b})$ two-qubit gates, even with free one-qubit gates.
+For $b=n$ this applies to the exact QFT, and already for
+$b=\Theta(\log n)$ the bound is superlinear.
+In our problem we prescribe only the accuracy, leaving us free to
+choose the approximating unitary. In Section~\ref{sec:block} we use
+this freedom to approximate the individual block transforms as well.
+
+\para{Measurements and $T$ gates}
+For inverse-polynomial error, Nam, Su and Maslov~\cite{NSM20} used
+measurements and a reusable phase gradient state to achieve
+$O(n\log n)$ $T$ gates. Park and Ahn~\cite{PA25} reduced the leading
+constant. In our companion paper~\cite{adaptive}, we prepare and
+jointly correct small Fourier Choi states using $O(n)$ elementary quantum
+operations and $O(\log^2 n)$ auxiliary qubits at the same accuracy.
+The adaptive circuit retains its linear gate count after compilation
+into Clifford+$T$~\cite{adaptive,ztk}.
+Here we correct the phases coherently. By Theorem~\ref{thm:tcount},
+even an adaptive circuit needs $\Omega(n+\log(1/\eps))$ $T$ gates
+in expectation.
+
+\section{Two implementations of the QFT}\label{sec:block}
+Both circuits use the same subroutine to transform overlapping pairs of
+short words in parallel. Applying it once to the whole input minimizes
+depth. Applying it to successive blocks lets us reuse the auxiliary qubits.
+
+Write $\e(t)\deq e^{2\pi i t}$ and $\ketp=(\ket0+\ket1)/\sqrt2$.
+We say that $U$ implements $V$ with \emph{joint error} $\eta$ if
+$\|UJ-JV\|_{\op}\le\eta$, where $J$ appends the auxiliary qubits in
+$\ket0$. This also fixes the global phase, as required for the controlled QFT.
+
+\begin{lemma}[QFT on one block]\label{lem:accurate}
+For every sufficiently large power of two $P$, we can implement $F_{2^P}$
+with joint error $2^{-\Omega(P)}$ using $O(P)$ gates, $O(P)$ auxiliary
+qubits and $O(\log P)$ depth. We can generate the circuit deterministically
+in polynomial time.
+\end{lemma}
+
+We prove Lemma~\ref{lem:accurate} in Sections~\ref{sec:parallel}
+and~\ref{sec:accurate}. In \appref{a:fast}--\ref{a:loss} we modify the
+subroutine to reduce the preprocessing time to $\soft(P)$.
+For $1\le a\le P$ we can pad an $a$-qubit input on the right with zeros, since
+$F_{2^P}\ket{2^{P-a}x}=\ketp^{\otimes(P-a)}\otimes F_{2^a}\ket{x}$.
+We erase the extra $\ketp$ states with Hadamards and permute the wires.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+To minimize depth, round a sufficiently large multiple of
+$n+\lceil\log(1/\eps)\rceil$ up to a power of two $P$. One call to
+Lemma~\ref{lem:accurate} then gives joint error at most $\eps/2$
+in depth $O(\log(n+\log(1/\eps)))$.
+
+\para{Reusing the auxiliary qubits}
+To apply the same subroutine to smaller blocks, we first split the exact
+QFT between the first $a$ qubits and the remaining $c$ qubits. Write
+$F^{(a)}\deq F_{2^a}$ and let $\Pi$ exchange the output registers. Then
+\begin{equation}\label{eq:split}
+ F^{(a+c)}=\Pi(I\otimes F^{(c)})D_{a,c}(F^{(a)}\otimes I),
+ \qquad D_{a,c}\ket{u,v}\deq\e(uv/2^{a+c})\ket{u,v}.
+\end{equation}
+Indeed, for input $2^c x+v$ and output $2^a y+u$, Eq.~\eqref{eq:qft} gives
+\[
+ \bra{2^a y+u}F^{(a+c)}\ket{2^c x+v}
+ =2^{-(a+c)/2}\e\left(\frac{xu}{2^a}+\frac{uv}{2^{a+c}}+\frac{vy}{2^c}\right).
+\]
+The integer $xy$ drops out, leaving the two Fourier phases and the coupling between them.
+
+Round a sufficiently large multiple of $\log(2n)+\lceil\log(1/\eps)\rceil$
+up to a power of two $w$. Append zeros on the right to form $L=\lceil n/w\rceil$
+blocks of $w$ qubits. Iterating Eq.~\eqref{eq:split} couples each transformed
+block to all later blocks. As in Ref.~\cite{adaptive}, we retain only the
+coupling to the next block (Figure~\ref{fig:serial}). Each transform and
+its following coupling together require just two calls, since Eq.~\eqref{eq:split} gives
+\[
+ D_{w,w}(F^{(w)}\otimes I)=(I\otimes F^{(w)\dagger})\Pi^\dagger F^{(2w)} .
+\]
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.38cm,y=.61cm,font=\small,
+ f/.style={qft blue,minimum height=5mm,minimum width=9mm},
+ d/.style={qft green,minimum height=10.4mm,minimum width=10.1mm}]
+\foreach \i in {1,2,3,4}{
+ \draw[ink!76] (0,-\i) node[left] {$A_{\i}$} -- (7.85,-\i);
+ \node[f] at (2*\i-1.25,-\i){$\widehat F_{\i}$};
+}
+\foreach \i/\j in {1/2,2/3,3/4}{
+ \node[d] at (2*\i-.25,-\i-.5){$\widehat D_{\i\j}$};}
+\draw[ink!76] (7.85,-1)--(8.15,-1) (7.85,-2)--(8.15,-2) (7.85,-3)--(8.15,-3) (7.85,-4)--(8.15,-4);
+\node[draw=ink!75,fill=ink!3,minimum height=22.5mm,minimum width=17mm,align=center] at (8.55,-2.5) {Reverse\\blocks};
+\foreach \i/\j in {1/4,2/3,3/2,4/1}{
+ \draw[ink!76] (9.17,-\i)--(9.54,-\i) node[right] {$A_{\j}$};}
+\end{tikzpicture}
+\caption{\textbf{Four successive blocks.} $\widehat F_i$ transforms block $A_i$
+and $\widehat D_{ij}$ applies $D_{w,w}$ of Eq.~\eqref{eq:split} to $A_i,A_j$.
+We reverse the block order, preserving the bit order within each block.}\label{fig:serial}
+\end{figure}
+
+\para{Approximation error}
+Let $V_w$ denote this circuit with exact transforms, including the final
+reversal and erasure of the padding. Let $U$ use Lemma~\ref{lem:accurate}
+with $P=2w$ and joint error $\eta=2^{-\Omega(w)}$ per call. Then
+\begin{equation}\label{eq:err}
+\begin{aligned}
+ \|\widetilde{\mathcal F}_n-\mathcal F_n\|_\diamond
+ &\le2\|UJ-JF_{2^n}\|_{\op}\\
+ &\le2\big(\|(U-V_w)J\|_{\op}+\|V_wJ-JF_{2^n}\|_{\op}\big)\\
+ &\le2\big((2L-1)\eta+(L-1)2\pi\,2^{-w}\big)\le\eps .
+\end{aligned}
+\end{equation}
+In the first line we compare the two isometries, allowing a reference
+system (\appref{a:tools}). In the second we separate the implementation
+and truncation errors. For the last line we count two calls per pair
+and one for the final block. Their errors add even for inverses and
+reused auxiliary qubits (\appref{a:tools}). Truncating $v/2^c$ to its first
+$w$ bits changes the angle $2\pi(u/2^w)(v/2^c)$ by at most $2\pi\,2^{-w}$,
+which also bounds the operator error since $|e^{it}-1|\le |t|$.
+
+\para{Cost}
+The $O(L)$ calls reuse $O(w)$ auxiliary qubits and take $O(Lw)$ gates
+in total, so the depth is also $O(Lw)$. Generating each call takes
+$\soft(w)$ bit operations, giving the claimed bounds since $Lw\le n+w$.
+For inverse-polynomial error we generate one $O(\log n)$-qubit circuit
+and reuse its gate list at different wire offsets. Writing the $O(n)$
+instructions of $O(\log n)$ bits each takes $O(n\log n)$ bit operations,
+or $O(n)$ time on a word RAM with $\Theta(\log n)$-bit words.
+Controlling either circuit preserves the bounds (\appref{a:tools}).
+We prove optimality in \appref{app:lower}.
+\end{proof}
+
+\section{Transforming overlapping words}\label{sec:parallel}
+In Figure~\ref{fig:serial} each block waits for the preceding one.
+To prove Lemma~\ref{lem:accurate}, we instead include the next word
+in each transform. This lets us run all transforms in parallel,
+provided we can combine the overlapping outputs and erase the extra registers.
+
+\para{The circuit}
+Let $q$ be the smallest power of two at least $C\log P$ for a sufficiently
+large constant $C\ge1024$. Divide the $P$-bit input $x$ into $g=P/q$
+words $x_1,\ldots,x_g$ of $q$ bits, most significant first. Put $M=2^q$ and $W=M^{7/8}$.
+For $i<g$ we prepare an offset register $d_i$ in the state
+$\ket\chi=W^{-1/2}\sum_{d=0}^{W-1}\ket d$.
+We reversibly replace $(x,d)$ by
+\[
+ s_i=(Mx_i+x_{i+1}+d_i)\bmod M^2,\qquad s_g=x_g.
+\]
+For $i<g$ the term $Mx_i+x_{i+1}$ is the concatenation of two adjacent words.
+We apply $F_{M^2}$ to each $s_i$ for $i<g$ and $F_M$ to $s_g$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.77cm,font=\small,
+ f/.style={qft blue,minimum height=5mm,minimum width=20mm},
+ h/.style={qft green,minimum height=5mm,minimum width=25mm}]
+\foreach \i/\j in {1/2,2/3}{
+ \draw[ink,->] (0,-\i) node[left] {$x_\i,d_\i$} --(2.1,-\i);
+ \node[h] at (3.4,-\i){add $x_\j$};
+ \draw[ink,->] (4.65,-\i) -- node[above,pos=.48]{$s_\i$}(6.55,-\i);
+ \node[f] at (7.55,-\i){$F_{M^2}$};
+ \draw[ink,->] (8.55,-\i)--(9.3,-\i) node[right]{$z_\i=w_\i+M k_\i$};
+ \draw[teal,->] (.52,-\j) --(1.47,-\i-.18) -- (2.12,-\i-.18);
+ \fill[teal] (.52,-\j) circle (1.55pt);
+}
+\draw[ink,->] (0,-3) node[left] {$x_3$} -- (4.65,-3) -- node[above,pos=.48]{$s_3$} (6.55,-3);
+\node[f] at (7.55,-3){$F_M$};
+\draw[ink,->] (8.55,-3)--(9.3,-3) node[right]{$z_3=w_3$};
+\end{tikzpicture}
+\caption{\textbf{Overlapping words.} We use the original values of $x_2,x_3$ in both additions. The three QFTs act on disjoint registers.}\label{fig:parallel}
+\end{figure}
+
+For $i<g$, write the output as $z_i=w_i+Mk_i$, where $w_i$ holds the low
+$q$ bits and $k_i$ the high $q$ bits, read as a signed integer in
+$[-M/2,M/2)$. Put $z_g=w_g$ for the last output. We keep the $k_i$ and set
+\begin{equation}\label{eq:y}
+ y=\left(\sum_{i=1}^g z_i M^{i-1}\right)\bmod M^g .
+\end{equation}
+For fixed $k$ this adds a known integer to $w_g\cdots w_1$ in base $M$.
+The input map is also reversible. Knowing $x_g$ lets us undo the last
+addition, recover $x_{g-1}$ and continue. A tree computes all the
+carries in parallel (\appref{a:tools}).
+
+\para{The missing phase}
+Let $A$ denote the circuit from $(x,d)$ to $(y,k)$, including both
+changes of variables. We want to implement
+$V=F_{2^P}\otimes F_M^{\otimes(g-1)}$, since this would leave each extra
+register in the known state $F_M\ket\chi$, independent of the input.
+Since the entries of $V$ and $A$ have the same modulus, we need only correct their phases.
+
+Let $\beta_i=\sum_{j=i+2}^g x_j/M^{j-i-1}$ denote the fraction of $x$
+following word $x_{i+1}$. In Figure~\ref{fig:parallel}, for example,
+$\beta_1=x_3/M$ and $\beta_2=0$. We obtain
+\begin{equation}\label{eq:phase}
+\begin{aligned}
+ \frac{\bra{y,k}V\ket{x,d}}{\bra{y,k}A\ket{x,d}}
+ &=\e\left(\frac{xy}{M^g}+\sum_{i<g}\frac{d_i k_i}{M}
+             -\frac{s_g z_g}{M}-\sum_{i<g}\frac{s_i z_i}{M^2}\right)\\
+ &=\e\left(\sum_{i<g}\left(\frac{(\beta_i-d_i)z_i}{M^2}
+                              +\frac{d_i k_i}{M}\right)\right)\\
+ &=\e\left(\sum_{i<g}\left(\frac{w_i(\beta_i-d_i)}{M^2}
+                              +\frac{k_i\beta_i}{M}\right)\right)
+ = \e(R).
+\end{aligned}
+\end{equation}
+In the first line we divide the two Fourier amplitudes. In the second
+we substitute Eq.~\eqref{eq:y}. The term with $z_g$ cancels, and for
+$i<g$ the fractional part of $x/M^{g-i+1}$ is
+$(Mx_i+x_{i+1}+\beta_i)/M^2$. In the last line we substitute $z_i=w_i+Mk_i$,
+so the terms in $d_i k_i$ cancel. We denote the remaining sum by $R$.
+
+\para{Why we add the offsets}
+With all offsets set to zero, each $k_i$ would be uniform under $V$
+and $k_i\beta_i/M$ could be of constant order. Preparing $\ket\chi$
+concentrates the output on small $|k_i|$.
+For $|k_i|<W$ both terms in parentheses have magnitude at most
+$W/M=M^{-1/8}$, since $d_i<W$ and $0\le\beta_i<1$.
+For one offset, the probability of falling outside this range under $V$ is
+\begin{equation}\label{eq:tail}
+ \Delta=\frac{1}{MW}\sum_{|k|\ge W}
+ \left|\sum_{d=0}^{W-1}\e(kd/M)\right|^2
+ \le\frac{M^2}{4W^3}=\frac14 M^{-5/8},
+\end{equation}
+where the geometric sum has modulus at most $M/(2|k|)$.
+We will correct the phase on $|k_i|<W$ and recover the amplitude
+lost by imposing this restriction.
+
+\section{Correcting the phases together}\label{sec:accurate}
+We first show how to implement all the short transforms in
+Figure~\ref{fig:parallel} by checking their Fourier labels together.
+
+\begin{lemma}[Short transforms]\label{lem:short}
+For $1\le a\le 2q$ we can apply $F_{2^a}$ to $O(P/q)$ words in parallel
+or apply the phase $\e(\sum_i x_i y_i/2^a)$ to as many pairs of words.
+Each circuit has joint error $\rate$ for the whole batch, uses $O(P)$ gates
+and auxiliary qubits in depth $O(\log P)$ and can be generated in polynomial time.
+\end{lemma}
+
+We give the idea here and the proof in \appref{a:batch}--\ref{a:binary}.
+
+\para{From phases to transforms}
+For $m=2^a$, we call $x$ the \emph{label} of the Fourier state $F_m\ket x$.
+Subtracting $y$ modulo $m$ from this state gives the phase we need,
+\[
+ S_y F_m\ket x=\frac1{\sqrt m}\sum_{z<m}\e(xz/m)\ket{z-y\bmod m}
+ =\e(xy/m) F_m\ket x .
+\]
+Conversely, applying this phase to a uniform superposition of $y$
+prepares $F_m\ket x$. To erase the old input $x$, we read the label
+coherently, XOR it into the input and undo the readout (Figure~\ref{fig:erase}).
+
+\para{Checking a batch}
+With $O(\log P)$ gates per word we can prepare a Fourier state to
+inverse-polynomial accuracy (\appref{a:width}). To detect even one
+wrong label among $K=\Theta(P/q)$ words, we compare $2K$ sums of the
+actual labels modulo $m$ with the same sums of the intended labels.
+We choose the sums so that $O(K)$ additions suffice and a change in
+any nonempty set of labels changes at least $\delta K$ sums for a
+constant $\delta>0$ (\appref{a:graph}). We accept if fewer than $\delta K/2$
+comparisons disagree. For fixed labels the comparisons err independently
+with probability at most $P^{-100}$ each (\appref{a:batch} and~\ref{a:width}), so
+\[
+ \Pr[\text{wrong decision}]\le\Pr[\text{at least }\delta K/2\text{ faulty comparisons}]
+ \le 2^{2K}(P^{-100})^{\delta K/2}=\rate .
+\]
+
+\para{Why we check twice}
+We flag rejection and undo the tests without measuring. We track the
+component in which all auxiliary qubits return to zero, given by the
+\emph{zero block} $\block U\deq J^\dagger UJ$ of a circuit $U$.
+
+Consider one pair of words and ideal checks. We prepare an approximation
+to $F_m\ket x$, subtract $y$, check for label $x$ and clean auxiliary qubits, then undo the preparation
+(Figure~\ref{fig:twice}). The zero block is $\e(xy/m)\prep x$, where the probability
+$\prep x$ of passing this check can still depend on $x$.
+
+Now run the first circuit on a uniform superposition of labels $u$ in
+place of $x$. Its overlap with $F_m\ket y$ and clean auxiliary qubits is
+\[
+ \frac1m\sum_{u<m}\e(-uy/m)\,\e(uy/m)\prep u
+ =\frac1m\sum_{u<m}\prep u\deq\mu .
+\]
+The phases cancel. We subtract $x$, check for label $y$ and clean
+auxiliary qubits, then undo this preparation. This gives $\mu^2\e(xy/m)$
+since the overlap enters twice. For $K$ pairs we remove the common
+factor $\mu^{2K}$ by amplification, computing $\mu$ by simulating one word.
+
+\para{The correction}
+We now finish the proof of Lemma~\ref{lem:accurate}. Assume the short
+transforms are ideal and flag rejection if any $|k_i|\ge W$. For the remaining outputs, the bound on $R$ gives only
+inverse-polynomial accuracy.
+To apply $\e(R)$, we expand the exponential in powers of $R$, write
+the words in binary and choose a monomial in superposition.
+For example, a product of two bits in $w_i d_i$ requires testing a bit of
+$d_i$ before $A$ and a bit of $w_i$ at the output of the short transform. Thus all terms share one
+call to $A$ (Figure~\ref{fig:term}). We reserve probability $7/8$ for
+the constant term. Since $W/M\le P^{-128}$, the remaining $1/8$ suffices
+for all other terms, including the choice of which bits to test.
+This gives the corrected matrix times $7/8$ in the zero block with
+operator error $\rate$ (\appref{a:small}).
+
+\para{Erasing the offsets}
+Write $F=F_{2^P}$ and let $\Pi_W$ project onto the frequencies $|k|<W$.
+We apply $F_M^\dagger$ to each $k_i$ and undo the preparation of each
+$\ket\chi$. Up to the preceding error, the zero block is
+\begin{equation}\label{eq:erase}
+ \frac78 F\big(\bra\chi F_M^\dagger\Pi_W F_M\ket\chi\big)^{g-1}
+ =\frac78(1-\Delta)^{g-1}F .
+\end{equation}
+Each offset contributes the same overlap, namely the retained probability in Eq.~\eqref{eq:tail}.
+
+\para{Returning the auxiliary qubits to zero}
+Since $g\Delta=o(1)$, the factor $z\deq\frac78(1-\Delta)^{g-1}$
+exceeds $1/2$. We compute $z$ to $P$ binary places in polynomial time
+by summing Eq.~\eqref{eq:tail}, since $M=2^q$ is polynomial in $P$.
+An additional test of acceptance probability $1/(2z)$, rounded to $P$ bits,
+reduces the zero block to $F/2$ up to error $\rate$. One amplification
+step~\cite{berry} then gives joint error $\rate$ (\appref{a:tools}).
+
+Amplification uses two calls to the circuit and one to its inverse.
+Replacing the ideal batches by Lemma~\ref{lem:short} adds only $\rate$
+error, since the reflections leave their workspace untouched.
+The number of batches is constant. Including the arithmetic and phase
+correction, we use $O(P)$ gates and auxiliary qubits in depth $O(\log P)$.
+This proves Lemma~\ref{lem:accurate}.\hfill$\square$
+
+\section*{Acknowledgments}\label{sec:ack}
+
+We thank Robin Kothari, Daniel Miller, Raul Jayant Rao, and
+Rolando Somma for stimulating discussions. A.A.M., L.B., and J.E. acknowledge
+support from BMFTR through PhoQuant, QPIC, Hybrid++, QR.N, PASQUOPS,
+and QSolid, from BMWK
+through EniQmA, and from DFG through CRC~183. They also acknowledge support
+from the EU Quantum Flagship through PasQuans2 and Millenion, Munich Quantum
+Valley, Berlin Quantum, and the European Research Council through the
+Advanced Grant DebuQC. A.A.M. also acknowledges a
+2025 Google PhD Fellowship and Anthropic's AI for Science program.
+
+% The bibliography is complete in this file. Skip REVTeX's automatic .bbl lookup.
+\makeatletter
+\let\auto@bib@innerbib\@empty
+\makeatother
+\begin{thebibliography}{99}
+
+\bibitem{adaptive}
+Antonio A. Mele, Jens Eisert, and Lennart Bittel.
+\newblock Approximate quantum Fourier transform with linear gate complexity.
+\newblock 2026. \href{https://arxiv.org/abs/2612.35432}{arXiv:2612.35432}.
+
+\bibitem{Cop94}
+Don Coppersmith.
+\newblock An approximate Fourier transform useful in quantum factoring.
+\newblock IBM Research Report RC19642, 1994.
+\newblock \href{https://arxiv.org/abs/quant-ph/0201067}{arXiv:quant-ph/0201067}, posted 2002.
+
+\bibitem{cw}
+Richard Cleve and John Watrous.
+\newblock Fast parallel circuits for the quantum Fourier transform.
+\newblock In \emph{Proceedings of the 41st Annual Symposium on Foundations of Computer Science}, pages 526--536, 2000.
+\newblock \href{https://arxiv.org/abs/quant-ph/0006004}{arXiv:quant-ph/0006004}.
+
+\bibitem{Hales02}
+Lisa R. Hales.
+\newblock The quantum Fourier transform and extensions of the Abelian hidden subgroup problem.
+\newblock Ph.D. thesis, University of California, Berkeley, 2002.
+\newblock \href{https://arxiv.org/abs/quant-ph/0212002}{arXiv:quant-ph/0212002}.
+
+\bibitem{km}
+Gregory D. Kahanamoku-Meyer, John Blue, Thiago Bergamaschi, Craig Gidney,
+and Isaac L. Chuang.
+\newblock \href{https://arxiv.org/abs/2505.00701}{arXiv:2505.00701}, 2025.
+
+\bibitem{ACH03}
+Graeme Ahokas, Richard Cleve, and Lisa Hales.
+\newblock The complexity of quantum Fourier transforms and integer multiplication.
+\newblock Extended abstract, ERATO Conference on Quantum Information Science, Kyoto, 2003.
+\newblock \href{https://cs.uwaterloo.ca/~cleve/pubs/2004EfficientQft.pdf}{PDF}.
+
+\bibitem{KMPS26}
+Chandrima Kayal, Rajat Mittal, Manaswi Paraashar, and Nitin Saurabh.
+\newblock Improved exact and approximate quantum Fourier transforms from multiplication.
+\newblock 2026. \href{https://arxiv.org/abs/2611.06341}{arXiv:2611.06341}.
+
+\bibitem{zhou}
+Kangyun Zhou.
+\newblock Uniform quantum Fourier transforms from fast integer multiplication.
+\newblock 2026. \href{https://hexagonmath.org/pdf/2611.01104v1}{Hexagon:2611.01104v1}.
+
+\bibitem{DF26}
+Ziyuan Dong and Xiang Fan.
+\newblock A conditional superlinear gate lower bound for the quantum Fourier transform.
+\newblock 2026. \href{https://arxiv.org/abs/2612.20597}{arXiv:2612.20597}.
+
+\bibitem{NSM20}
+Yunseong Nam, Yuan Su, and Dmitri Maslov.
+\newblock Approximate quantum Fourier transform with $O(n\log(n))$ $T$ gates.
+\newblock \emph{npj Quantum Information}, 6:26, 2020.
+\newblock \href{https://doi.org/10.1038/s41534-020-0257-5}{doi:10.1038/s41534-020-0257-5}.
+\newblock \href{https://arxiv.org/abs/1803.04933}{arXiv:1803.04933}.
+
+\bibitem{PA25}
+Byeongyong Park and Doyeol Ahn.
+\newblock Reducing $T$-count and $T$-depth in approximate quantum Fourier transform circuits.
+\newblock \emph{Scientific Reports}, 15:37199, 2025.
+\newblock \href{https://doi.org/10.1038/s41598-025-21087-2}{doi:10.1038/s41598-025-21087-2}.
+
+\bibitem{ztk}
+Chenyi Zhang, Xinyu Tan, Robin Kothari, David Gosset, and Craig Gidney.
+\newblock Quantum circuit compilation with constant overhead.
+\newblock 2026.
+\newblock \href{https://arxiv.org/abs/2609.39092}{arXiv:2609.39092}.
+
+\bibitem{berry}
+Dominic W. Berry, Andrew M. Childs, Richard Cleve, Robin Kothari, and Rolando D. Somma.
+\newblock Simulating Hamiltonian dynamics with a truncated Taylor series.
+\newblock \emph{Physical Review Letters}, 114:090502, 2015.
+\newblock \href{https://doi.org/10.1103/PhysRevLett.114.090502}{doi:10.1103/PhysRevLett.114.090502}.
+
+\bibitem{graph}
+Yali Aharon-Holzman, Michael Ilan, Assaf Reiner, and Amnon Ta-Shma.
+\newblock Full-rank constructions of explicit lossless expanders and good small-set qLTCs.
+\newblock 2026. \href{https://arxiv.org/abs/2611.02963}{arXiv:2611.02963}.
+
+\bibitem{spielman}
+Daniel A. Spielman.
+\newblock Linear-time encodable and decodable error-correcting codes.
+\newblock \emph{IEEE Transactions on Information Theory}, 42(6):1723--1731, 1996.
+\newblock \href{https://doi.org/10.1109/18.556668}{doi:10.1109/18.556668}.
+
+\bibitem{wills}
+Adam Wills, Ting-Chun Lin, Rachel Yun Zhang, and Min-Hsiu Hsieh.
+\newblock Linear-time encodable and decodable quantum error-correcting codes.
+\newblock 2026. \href{https://arxiv.org/abs/2603.04543}{arXiv:2603.04543}.
+
+\bibitem{kitaev}
+Alexei Yu. Kitaev.
+\newblock Quantum measurements and the Abelian Stabilizer Problem.
+\newblock 1995. \href{https://arxiv.org/abs/quant-ph/9511026}{arXiv:quant-ph/9511026}.
+
+\bibitem{batcher}
+Kenneth E. Batcher.
+\newblock Sorting networks and their applications.
+\newblock In \emph{AFIPS Spring Joint Computer Conference}, volume 32, pages 307--314, 1968.
+\newblock \href{https://doi.org/10.1145/1468075.1468121}{doi:10.1145/1468075.1468121}.
+
+\bibitem{hr}
+Justin Holmgren and Ron Rothblum.
+\newblock Linear-size Boolean circuits for multiselection.
+\newblock In \emph{39th Computational Complexity Conference}, 11:1--11:20, 2024.
+\newblock \href{https://doi.org/10.4230/LIPIcs.CCC.2024.11}{doi:10.4230/LIPIcs.CCC.2024.11}.
+
+\bibitem{bz}
+Richard P. Brent and Paul Zimmermann.
+\newblock \emph{Modern Computer Arithmetic}.
+\newblock Cambridge University Press, 2010. \href{https://arxiv.org/abs/1004.4710}{arXiv:1004.4710}.
+
+\bibitem{gkmr}
+David Gosset, Vadym Kliuchnikov, Michele Mosca, and Vincent Russo.
+\newblock An algorithm for the $T$-count.
+\newblock 2013. \href{https://arxiv.org/abs/1308.4134}{arXiv:1308.4134}.
+
+\bibitem{bchk}
+Michael Beverland, Earl Campbell, Mark Howard, and Vadym Kliuchnikov.
+\newblock Lower bounds on the non-Clifford resources for quantum computations.
+\newblock \emph{Quantum Science and Technology}, 5(3):035009, 2020.
+\newblock \href{https://arxiv.org/abs/1904.01124}{arXiv:1904.01124}.
+
+\bibitem{bg}
+Sergey Bravyi and David Gosset.
+\newblock Improved classical simulation of quantum circuits dominated by Clifford gates.
+\newblock \emph{Physical Review Letters}, 116:250501, 2016.
+\newblock \href{https://doi.org/10.1103/PhysRevLett.116.250501}{doi:10.1103/PhysRevLett.116.250501}.
+
+\bibitem{loh}
+Lorenzo Leone, Salvatore F.~E. Oliviero, and Alioscia Hamma.
+\newblock Stabilizer R\'enyi entropy.
+\newblock \emph{Physical Review Letters}, 128:050402, 2022.
+\newblock \href{https://doi.org/10.1103/PhysRevLett.128.050402}{doi:10.1103/PhysRevLett.128.050402}.
+\end{thebibliography}
+
+\appendix
+\section{Technical proofs}\label{app:all}
+\noindent
+We prove Lemma~\ref{lem:short} in Sections~\ref{a:batch}--\ref{a:binary},
+the phase correction in Sections~\ref{a:terms}--\ref{a:small}, the
+quasilinear preprocessing bound in Sections~\ref{a:fast}--\ref{a:loss}
+and the lower bounds in Sections~\ref{app:lower} and~\ref{app:tcount}.
+
+\partproof{Circuit identities and cost conventions}{a:tools}
+Throughout the construction $P$ is a sufficiently large power of two and
+$\lambda\deq\log P$. We say that a circuit has the \emph{batch cost}
+if it uses $O(P)$ gates and auxiliary qubits in depth $O(\lambda)$.
+
+\para{Zero blocks}
+If $\Pi$ projects onto acceptance, flagging rejection after $U$ and
+undoing $U$ gives $J^\dagger U^\dagger\Pi UJ$. Its diagonal entries
+are acceptance probabilities. Preparing a uniform control with Hadamards
+and undoing them after the controlled operation averages the zero blocks.
+Successive circuits with separate auxiliary registers multiply them.
+
+\para{Removing a common factor}
+Given a zero block within $\eta$ of $zV$ for $V$ unitary and $1/2\le z\le1$,
+we add a test that accepts a uniform $b$-bit integer below
+$2^b/(2z)$ rounded to the nearest integer. The resulting circuit $U$ has $Z=\block U=V/2+O(\eta+2^{-b})$
+in operator norm. With $D=I-2JJ^\dagger$, one amplification
+step~\cite{berry} gives $U_*=-UDU^\dagger DU$ and
+\begin{equation}\label{eq:cubic}
+\begin{aligned}
+ \|U_*J-JV\|_{\op}^2
+ &=\|2I-V^\dagger\block{U_*}-\block{U_*}^\dagger V\|_{\op}\\
+ &\le2\|3Z-4ZZ^\dagger Z-V\|_{\op}\\
+ &=O(\eta+2^{-b}).
+\end{aligned}
+\end{equation}
+In the first line we use $\|X\|_{\op}^2=\|X^\dagger X\|_{\op}$. In the second
+we expand the reflections to get $\block{U_*}=3Z-4ZZ^\dagger Z$.
+In the last we replace one factor at a time by $V/2$, using $\|Z\|_{\op}\le1$.
+
+For state preparation we use the input projector $\ket0\bra0$ and let
+$\Pi$ project onto the subspace with clean auxiliary qubits. With $v=\Pi U\ket0$
+the same expansion gives
+\[
+ -\Pi U(I-2\ket0\bra0)U^\dagger(I-2\Pi)U\ket0
+ =3v-4v(v^\dagger v)=(3-4\|v\|^2)v .
+\]
+We implement the global minus sign using $(XZ)^2=-I$ for Pauli $X,Z$.
+
+\para{Composing circuits}
+Multiplying $UJ-JV$ by $U^\dagger$ on the left and $V^\dagger$ on the
+right gives $JV^\dagger-U^\dagger J$, so inverses have the same joint
+error. Errors add under composition, since
+\[
+ \|U_2U_1J-JV_2V_1\|_{\op}
+ \le\|U_2(U_1J-JV_1)\|_{\op}+\|(U_2J-JV_2)V_1\|_{\op}
+ \le\textstyle\sum_{i=1}^2\|U_iJ-JV_i\|_{\op}.
+\]
+Taking $X_1=UJ$ and $X_2=JF_{2^n}$ tensored with the identity on any reference system,
+\[
+ \|X_1\rho X_1^\dagger-X_2\rho X_2^\dagger\|_1
+ \le \|(X_1-X_2)\rho X_1^\dagger\|_1+
+      \|X_2\rho(X_1-X_2)^\dagger\|_1
+ \le 2\|X_1-X_2\|_{\op}\|\rho\|_1 .
+\]
+Tracing out the workspace is contractive, proving the first line of Eq.~\eqref{eq:err}.
+
+\para{Reversible arithmetic}
+We save intermediate bits, copy the output and undo the computation.
+Bounded fan-in and fan-out give constant overhead. We obtain Toffoli
+by conjugating a controlled-controlled $Z$ by Hadamards on the target
+and implement the phase by
+$4abc=a+b+c-(a\oplus b)-(a\oplus c)-(b\oplus c)+(a\oplus b\oplus c)$.
+A binary tree computes all prefixes of constant-size maps by combining
+children on the way up and passing the preceding composition down.
+This gives linear size and logarithmic depth for addition, comparison
+and reflection about zero. To sum integers, reduce three bits of the
+same weight to their parity and carry until only two rows remain and
+add them. Each reduction saves one bit. Grouping equally long rows in
+triples gives logarithmic depth. Any wire permutation takes two layers of
+swaps since each cycle $i\mapsto i+1$ is the product of $i\mapsto-i$ and
+$i\mapsto1-i$ modulo its length.
+
+To invert Figure~\ref{fig:parallel}, set $h_g=s_g$, $c_g=0$.
+For $i<g$ write $s_i=Mh_i+l_i$ and recover the carry $c_i$ from
+\[
+ c_i=\id\{(h_{i+1}-c_{i+1})\bmod M>l_i\},\qquad
+ x_i=(h_i-c_i)\bmod M,\qquad d_i=(l_i-x_{i+1})\bmod M .
+\]
+Indeed, $x_{i+1}+d_i$ wraps precisely when $l_i<x_{i+1}$. Evaluate the
+first map at both possible inputs and compute all suffix compositions.
+We can thus erase the old registers in parallel. Equation~\eqref{eq:y}
+adds the unsigned high words shifted by one digit and subtracts their
+sign bits shifted by two, using two full-width additions.
+
+\para{The controlled QFT}
+Joint error controls the relative phase. A controlled CNOT is a Toffoli.
+For $T$, compute the AND, apply $T$ and uncompute. For $H$, use
+$H=VZV^\dagger$ with $V=T^2HTH$ and control only $Z$. In the parallel
+circuit distribute the control to all gates with a CNOT tree and undo
+the tree afterwards. In the successive circuit reuse the same control.
+Inverses replace $T$ by $T^7$. For $n\le3$ the standard QFT is exact
+in this gate set since all its phases are controlled powers of $T$.
+
+\partproof{Why we check the Fourier labels twice}{a:batch}
+We want to apply the phase $\e(x\cdot y/m)$ to two lists of $K$ words.
+We first show how two ideal checks give this phase up to a common factor.
+We allow any modulus $m\ge2$ for use in Section~\ref{a:fast}. For
+$z\in\Z_m^K$ write
+\[
+ \ketf m z\deq m^{-K/2}\sum_{x\in\Z_m^K}\e(z\cdot x/m)\ket x,\qquad
+ S_y\ket x\deq\ket{x-y\bmod m}.
+\]
+Thus $S_y\ketf m z=\e(z\cdot y/m)\ketf m z$. We extend modular permutations
+by the identity on invalid values of the target word.
+
+\para{The first check}
+Let $A_u$ prepare $\ket{\psi_u}$ and let $\Pi_u$ project onto Fourier
+label $u$ and zero in any specified auxiliary registers. In
+Figure~\ref{fig:twice} we obtain
+\begin{equation}\label{eq:first}
+ \bra{\psi_u}\Pi_u S_y\ket{\psi_u}
+ =\e(u\cdot y/m)\underbrace{\bra{\psi_u}\Pi_u\ket{\psi_u}}_{r_u}.
+\end{equation}
+Indeed, $\Pi_u S_y=\e(u\cdot y/m)\Pi_u$. The probability $r_u$ of passing
+the check can depend on $u$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.7cm,wire/.style={line width=.55pt,draw=ink!80},
+    box/.style={rectangle,draw=ink,fill=white,rounded corners=.9pt,inner sep=2pt,
+     minimum width=10mm,minimum height=5.1mm},tall/.style={box,minimum height=12mm},
+    pt/.style={circle,fill=ink,inner sep=1.5pt},font=\small]
+ \foreach \y/\inpt/\outpt in {2/{\ket{y}}/{\ket{y}},1/{\ket{u}}/{\ket{u}},0/{\ket{0}}/{\bra{0}}}{
+   \draw[wire] (0,\y) node[left] {$\inpt$} -- (11.4,\y) node[right] {$\outpt$};}
+ \draw[wire] (1.5,1) node[pt]{} -- (1.5,0) node[box,fill=accent!6] {$A_u$};
+ \node[above,font=\scriptsize] at (3.15,0) {$\ket{\psi_u}$};
+ \draw[wire] (4.4,2) node[pt]{} -- (4.4,0) node[box,fill=accent!6] {$-y$};
+ \draw[wire] (6.84,1) node[pt]{} -- (6.84,0) node[box,fill=teal!7] {check};
+ \draw[wire] (9.74,1) node[pt]{} -- (9.74,0) node[box,fill=accent!6] {$A_u^\dagger$};
+ \draw[wire] (5.43,-1) node[left] {$\ket0$} --(8.43,-1) node[right] {$\bra0$};
+ \draw[wire] (6.84,-.25) -- (6.84,-1) node[box,fill=teal!7] {flag};
+\end{tikzpicture}
+\caption{\textbf{Checking a Fourier label.} The bras select the zero block
+in Eq.~\eqref{eq:first}. For the second check we use this entire circuit
+to prepare the state tested in Eq.~\eqref{eq:second}.}\label{fig:twice}
+\end{figure}
+
+\para{The second check}
+With $y$ fixed, run the first circuit on a uniform superposition of labels
+$u$. Call its output $\ket{\Psi_y}$ and write $0$ for the whole first
+workspace. Use this preparation in Figure~\ref{fig:twice}, now subtracting
+$x$ and checking for $\ketf m y\ket0$. The new zero block is
+\begin{equation}\label{eq:second}
+\begin{aligned}
+ \bra{\Psi_y}(\ketf m y\bra{f_y^{(m)}}\otimes\ket0\bra0)S_x\ket{\Psi_y}
+ &= \e(x\cdot y/m)\,|\braket{f_y^{(m)},0|\Psi_y}|^2\\
+ &= \e(x\cdot y/m)\left|\frac1{m^K}\sum_u \e(-u\cdot y/m)\e(u\cdot y/m)r_u\right|^2\\
+ &= \e(x\cdot y/m)\left(\frac1{m^K}\sum_u r_u\right)^2 .
+\end{aligned}
+\end{equation}
+In the first line we apply Eq.~\eqref{eq:first} with label $y$. In the second
+we expand the Fourier bra and substitute the first zero block.
+The phases cancel, leaving a factor independent of $x$ and $y$.
+
+If each check approximates its projector to operator error $\eta$, the
+first changes the overlap by at most $\eta$ and its squared modulus by
+at most $2\eta$. The second adds at most $\eta$. This holds on superpositions
+since the circuit preserves $x,y$.
+
+\para{How to check a list}
+Take $K=\Theta(P/\lambda)$, padding by zero pairs as needed.
+Section~\ref{a:graph} gives a linear map $E$ over $\Z_m$ with $2K$ outputs
+such that distinct inputs differ on at least $\delta K$ outputs after
+encoding. We compare $Ez$ with $Eu$ on Fourier input $\ketf m z$ and
+proposed label $u$. Each single-word test accesses its label only by
+a subtraction or its inverse (Sections~\ref{a:width} and~\ref{a:local}).
+We combine the subtractions on the $2K$ probe values $v$ using
+\[
+ S_{E^{\mathsf T}v}\ketf m z
+ =\e(z\cdot E^{\mathsf T}v/m)\ketf m z
+ =\prod_i\e((Ez)_i v_i/m)\ketf m z .
+\]
+We undo the arithmetic after each subtraction. For fixed $z$, the phase
+factors over the probes, so independent probes stay independent.
+Accept when fewer than $\delta K/2$ comparisons disagree, flag rejection
+and undo the tests. The estimate in Section~\ref{sec:accurate} bounds the
+operator error by $\rate$ since the block is diagonal in the Fourier basis.
+Computing $E,E^{\mathsf T}$ and counting disagreements have the batch cost.
+
+\para{The scalar for a batch}
+Write $\prep y$ for the squared overlap of one preparation with $\ketf m y$
+and zero workspace, and put $\mu=m^{-1}\sum_{y<m}\prep y$. Independent
+preparations give $r_u=\prod_i \prep{u_i}$. Thus for a power of two $m$, Eq.~\eqref{eq:second} gives
+\begin{equation}\label{eq:batchscalar}
+ \left(\frac1{m^K}\sum_u\prod_i \prep{u_i}\right)^2
+ =\left(\frac1m\sum_{y<m}\prep y\right)^{2K}=\mu^{2K}.
+\end{equation}
+
+\partproof{From one word to a batch of short transforms}{a:width}
+We reduce Lemma~\ref{lem:short} to two operations on a single word.
+
+\begin{lemma}[One word]\label{l:seed}
+For every sufficiently large power of two $s$, we can implement the phase
+$\e(xv/2^s)$ with joint error $2^{-\Omega(s)}$ while preserving the two
+$s$-bit input registers in the computational basis.
+We can also read a label $u$ from $\ketf{2^s}u$ with probability $1-o(1)$,
+leaving that Fourier state unchanged. Each circuit uses $O(s)$ gates. We can generate it in $2^{O(s)}$
+bit operations and simulate it to $b$ binary places in
+$2^{O(s)}\operatorname{poly}(b)$ bit operations.
+\end{lemma}
+We prove Lemma~\ref{l:seed} in Section~\ref{a:seed}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:short}]
+It suffices to treat $s=2q$ and $N=2^s$. For shorter words we pad a
+transform as in Section~\ref{sec:block} or shift one input of a product
+phase by $s-a$ bits. Choose $C$ in Section~\ref{sec:parallel} large enough
+that the phase error of Lemma~\ref{l:seed} is at most $P^{-200}$.
+
+\para{The product phases}
+Applying the phase to $y$ and a uniform $x<N$ prepares $\ketf N y$
+with squared overlap $\prep y\ge1-P^{-100}$, including clean auxiliary qubits.
+To check that $\ketf N z$ has label $y$, prepare a uniform $x$, subtract
+$x$ from the Fourier state, apply the inverse phase at $(x,y)$ and undo
+the Hadamards. The amplitude for all the test qubits to return to zero is
+\[
+ b_z(y)=\frac1N\sum_{x<N}\e(xz/N)\e(-xy/N)+O(P^{-200})
+       =\id\{z=y\}+O(P^{-200}).
+\]
+The subtraction supplies the first phase and orthogonality gives the
+last equality. Thus the acceptance probability $|b_z(y)|^2$ has error at most $P^{-100}$.
+The two checks of Section~\ref{a:batch} now give the desired product
+phase up to error $\rate$ and a factor $\mu^{2K}=1-o(1)$.
+We remove this factor by Eq.~\eqref{eq:cubic}.
+
+\para{Erasing the input of a transform}
+The product phase takes $\ket x\ketp^{\otimes s}$ to $\ket x\ketf N x$.
+We now have to erase $x$ while preserving $\ketf N x$. Let $V$ read
+the Fourier label into an estimate register and let $p_x$ be the
+probability of a correct estimate. We XOR the estimate into $x$ and
+undo $V$. Projecting the old input onto zero keeps only correct estimates,
+so the amplitude of also clearing the reader is
+\[
+ \bra{f_x^{(N)},0} V^\dagger \Pi_x V\ket{f_x^{(N)},0}=p_x ,
+\]
+where $\Pi_x$ projects onto estimate $x$. The reader preserves the Fourier state.
+
+To remove the dependence on $x$, we first add a uniform shift $a$ modulo
+$N$ (Figure~\ref{fig:erase}, see also Ref.~\cite{km}). After erasure
+we undo $D_a\ket y=\e(ay/N)\ket y$ and the Hadamards on $a$. The zero
+block sends $\ket x$ to
+\begin{equation}\label{eq:reader}
+ \frac1N\sum_{a<N}p_{x+a}D_a^\dagger\ketf N{x+a}
+ =\left(\frac1N\sum_{u<N}p_u\right)\ketf N x
+ =\bar p\,\ketf N x .
+\end{equation}
+Indeed, $D_a^\dagger$ removes the shift from the Fourier label and $x+a$
+runs through all labels, giving their average success probability $\bar p$.
+We swap the output onto the input wires.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.67cm,wire/.style={line width=.55pt,draw=ink!80},
+    box/.style={rectangle,draw=ink,fill=white,rounded corners=.9pt,inner sep=2pt,
+     minimum width=7.6mm,minimum height=5.1mm},tall/.style={box,minimum height=11.6mm},
+    pt/.style={circle,fill=ink,inner sep=1.5pt},font=\small]
+ \foreach \y/\inpt/\outpt in {3/{\ket{0^s}}/{\bra{0^s}},2/{\ket{x}}/{\bra{0^s}},1/{\ketp^{\otimes s}}/{\text{output}},0/{\ket{0}}/{\bra{0}}}{
+   \draw[wire] (0,\y) node[left] {$\inpt$} -- (11.4,\y) node[right] {$\outpt$};}
+ \node[box] at (.6,3) {$H^{\otimes s}$};
+ \draw[wire] (2,3) node[pt]{} -- (2,2) node[box] {$+a$};
+ \node[above,font=\scriptsize] at (2,3) {$a$};
+ \node[above,font=\scriptsize] at (2.78,2.13) {$x+a$};
+ \node[tall,fill=accent!6] at (3.5,1.5) {$\mathcal D$};
+ \node[tall,fill=teal!6] at (5,.5) {$V$};
+ \draw[wire] (6.4,0) node[pt] {} -- (6.4,2) node[box] {$\oplus$};
+ \node[below,font=\scriptsize] at (6.4,-.01) {estimate};
+ \node[tall,fill=teal!6] at (7.8,.5) {$V^\dagger$};
+ \draw[wire] (9.3,3) node[pt]{} -- (9.3,1) node[box,fill=accent!6] {$D_a^\dagger$};
+ \node[box] at (10.72,3) {$H^{\otimes s}$};
+\end{tikzpicture}
+\caption{\textbf{Erasing the input coherently.} $\mathcal D$ applies the
+product phase, $V$ estimates the Fourier label and $\oplus$ erases
+$x+a$ on a correct estimate. We undo $V$ before removing the shift $a$.}\label{fig:erase}
+\end{figure}
+
+\para{Normalizing the batch}
+Although $\bar p=1-o(1)$, its $K$th power could be small. We therefore
+amplify each word first, choosing a dyadic $b$ within $P^{-200}$ of
+$1/(2\bar p)$. By Eq.~\eqref{eq:cubic} the zero block becomes $\gamma F_N$
+with $\gamma=3b\bar p-4(b\bar p)^3$.
+Since $1-\gamma=(1-2b\bar p)^2(1+b\bar p)=O(P^{-400})$, we have $\gamma^K=1-o(1)$,
+so we can amplify the whole batch using $1/(2\gamma^K)$ rounded to $P$
+places. This gives joint error $\rate$ for ideal product phases.
+Replacing the constant number of phase batches by their implementations
+on separate auxiliary registers adds only $\rate$ error.
+
+\para{Cost}
+Each single-word circuit uses $O(\lambda)$ gates. With $K=\Theta(P/\lambda)$
+words in parallel, all operations have the batch cost.
+We compute $\mu,\bar p$ by simulating the single-word circuits on all $N$
+labels. Both $N$ and the state-vector length $2^{O(s)}$ are polynomial
+in $P$. Thus $P$ places with $O(\lambda)$ guard bits suffice to compute
+both batch factors to error $2^{-P}$ in polynomial time.
+\end{proof}
+
+\partproof{One family of sums for words and for phases}{a:graph}
+The list check in Section~\ref{a:batch} needs $2K$ sums that reveal
+a change in even one of $K$ words. We prove that a constant fraction
+of the sums must change. Section~\ref{a:angles} uses the same sums on
+angles, with a different notion of distance.
+
+\para{The graph}
+We describe the sums by a bipartite graph. Its $l$ left vertices
+hold the inputs and each of its $l/t$ right vertices sums the inputs
+of its neighbors, where $t\in\{2,4\}$.
+
+The left and right degrees are $d$ and $td$, respectively, for a
+sufficiently large constant $d\ge4^{13}$ depending on $t$.
+Every set of $a\le\eta l$ left vertices has at least
+$(1-\xi)da$ neighbors for constants $\xi=1/32$ and $\eta>0$. Thus at most
+$2\xi da$ edges from the set go to a neighbor reached more than once.
+Indeed, a neighbor reached $b\ge2$ times accounts for $b-1\ge b/2$
+repeated edges.
+
+Ref.~\cite[Theorem~5.2 and Eq.~(4.1)]{graph} gives these graphs for
+$l=l_0\,8^i$, $i\ge0$, with neighbors computable in $\operatorname{polylog}l$
+time. The base size $l_0$ may depend on $t$. Taking one, two or four
+disjoint copies gives all $l_0\,2^j$ if we decrease $\eta$ by a factor of four.
+For $t=4$ define $H_l$ by summing the inputs at the neighbors of each right
+vertex. We use $t=2$ only for moving data in Section~\ref{a:route}.
+
+\para{The encoder}
+Take a base length $l_*$ among the allowed graph sizes and let $K=l_*4^J$. Starting with
+$E_{l_*}x=(x,0)$, define recursively~\cite{spielman,wills}
+\begin{equation}\label{eq:encode}
+ v=E_{l/4}(H_l x),\qquad E_lx=\big(x,v,H_l(v,0),0\big).
+\end{equation}
+The first $H_l$ reduces the length by a factor of four. We encode these
+sums recursively, pad the result $v$ from $l/2$ to $l$ entries and apply
+$H_l$ again to spread any remaining differences. We pad the output to $2l$.
+
+Write $\wt(x)$ for the number of nonzero words over $\Z_m$.
+If $\wt(x)\le\eta l$, then $\wt(H_l x)\ge (1-2\xi)d \wt(x)\ge4^{12}\wt(x)$, since each right
+vertex with just one nonzero input contributes a nonzero sum.
+For later use we state the argument for any weight that adds under
+concatenation. Suppose every nonzero input has weight at least $w_*$
+and, for some $\delta>0$,
+\[
+ \wt(H_l x)\ge4^{12}\wt(x)\qquad\text{when }\wt(x)<\delta l .
+\]
+Let $D_l$ be the minimum weight of $E_l x$ over nonzero inputs.
+For $l=l_*4^j$ with $j\ge1$ we have
+\begin{equation}\label{eq:distance}
+\begin{aligned}
+ D_l &\ge\min\{\delta l,\,4^{12}D_{l/4}\}\\
+     &\ge\min\{\delta l,\,4^{12}\delta l/4,\,4^{12j}w_*\}\\
+     &=\min\{\delta l,\,4^{12j}w_*\}.
+\end{aligned}
+\end{equation}
+For the first line, if $x$ or $v$ has weight at least $\delta l$, we
+are done since both appear in the output. Otherwise $H_lx\ne0$, so
+$\wt(v)\ge D_{l/4}$, and $H_l(v,0)$ has weight at least $4^{12}\wt(v)$.
+In the second line we use induction, starting with $D_{l_*}\ge w_*$.
+The middle term cannot be the smallest since $4^{12}/4>1$.
+
+For words take $l_*=l_0$, $w_*=1$ and choose a fixed dyadic
+$0<\delta\le\min(\eta,1/l_0)$. Thus any nonzero difference changes at
+least $\delta K$ encoded words. We round $K$ up to the next allowed
+length and pad with zero words.
+
+\para{Cost of the word sums}
+The encoder and its transpose use $O(K)$ additions in $O(\log K)$ layers.
+For the transpose, pass each sum's coefficient to both inputs, adding
+contributions at a common input. Passing reused values one level at a
+time bounds the fan-out, with total size $O(\sum_{j\ge0}K/4^j)=O(K)$.
+Delay reduction modulo $m$ until the end. Every sum has polynomially
+many terms, so $O(\lambda)$ bits suffice. Keep each integer as two
+strings, reducing triples to pairs as in Section~\ref{a:tools}. Each level
+now takes constant depth. The final addition costs $O(\lambda)$ gates per word. For the moduli we
+use, the reduction either keeps the low bits or uses the linear-size
+division in Section~\ref{a:local}. This gives the batch cost.
+
+\para{Rows of phases}
+For a power of two $r$ take $l_*=l_0 r^3$.
+In Section~\ref{a:angles} we need to process $r$ angles at a time.
+We can arrange the vertices in rows of length $r$ so that every output
+row sums cyclic shifts of input rows.
+
+Indeed, at level $b$ the group $G_b$ of order $2^{3b-4}$ acts on the
+graph by permutations that preserve the edges, and only the identity
+fixes a vertex~\cite[Definition~4.1 and Theorem~5.2]{graph}.
+We need an element of order $2^{b-2}$. Take the class of $1+4\mathrm i$
+in this group of quaternions modulo $2^b$, up to odd scalar factors.
+It belongs to $G_b$ since its norm is $17\equiv1\bmod8$.
+Squaring $x+y\mathrm i$ with $x$ odd and $y$ even replaces $y$ by $2xy$.
+Thus the imaginary part first vanishes modulo $2^b$ after $b-2$ squarings,
+which proves the order claim.
+
+The graph sizes grow by eight when $b$ increases by one.
+Multiplying the base size by $r^3$ therefore raises $b$ by $\log r$,
+so $2^{b-2}\ge r$ on every level, including the disjoint copies.
+Use the orbits of the cyclic subgroup of order $r$ as rows, in the order
+given by its generator. If one edge joins positions $i$ and $j$, the
+translated edges join $i+a$ and $j+a$ for all $a$ modulo $r$.
+These are precisely cyclic shifts. At each recursive call identify
+input and output rows in this order, padding only by whole rows.
+We list each orbit by applying the generator $r$ times.
+
+\partproof{Preparing and reading a Fourier label}{a:seed}
+\begin{proof}[Proof of Lemma~\ref{l:seed}]
+By Section~\ref{a:batch}, it suffices to prepare and read an $s$-bit
+Fourier label with probability $1-o(1)$ and to check a proposed label
+with error $2^{-\Omega(s)}$. Only the check needs exponential accuracy.
+
+For the first two tasks we use a binary code. Its encoder
+$Gx=(x,C_0x)$ appends parity checks to the $k$ bits of $x$.
+Section~\ref{a:binary} gives encoding and decoding circuits of size $O(k)$
+with the following guarantee for sufficiently large $k$. If each bit
+flips independently with probability at most $2^{-48}$, the error vector $e$
+satisfies
+\begin{equation}\label{eq:bin}
+ \Pr_e[\operatorname{Dec}(Gx+e)=x\text{ for every }x\in\F_2^k]\ge1-k^{-5}.
+\end{equation}
+Here we add bits modulo two. Replacing the XORs of the encoder by
+additions modulo $Q=2^m$ gives a map $\widetilde Gx=(x,Cx)$ with
+$C\bmod 2=C_0$. This map and its transpose cost $O(km)$ gates each.
+
+\para{Reading a list of short labels}
+We first recover $t\in\Z_Q^k$ from $\ketf Q t$. Subtracting
+$\widetilde G^{\mathsf T}r$ for a uniform list $r$ prepares
+$\ketf Q a$ with $a=\widetilde Gt$ on the register $r$ and preserves
+the original state (Section~\ref{a:batch}). Write $a[j]$ for the column
+of bits in position $j$, starting at $j=0$ on the right.
+
+Suppose we know the lower columns of $t$. They determine all incoming
+carries and hence the lower bits of $a$. By Eq.~\eqref{eq:qft}, the
+$(j+1)$st qubit from the left in $F_Q\ket{a_i}$ has state
+\[
+ \frac{\ket0+(-1)^{a_i[j]}\e((a_i\bmod 2^j)/2^{j+1})\ket1}{\sqrt2}.
+\]
+We undo the known phase to $w$ binary places and apply a Hadamard~\cite{kitaev}.
+For fixed large $w$ the error probability is at most
+$\sin^2(\pi 2^{-w})\le2^{-48}$. Conditional on a correct prefix the
+errors are independent since the Fourier state is a product.
+
+To decode the resulting column $a[j]+e$, run column $j$ of the encoder
+with zero inputs and the known carries, initially zero. Its output $b_j$
+is the contribution of the carries. Thus
+\[
+ \operatorname{Dec}(a[j]+e+b_j)
+ =\operatorname{Dec}(Gt[j]+e)=t[j]
+\]
+on the event in Eq.~\eqref{eq:bin}. The first equality holds because
+each sum bit is the XOR of its inputs and its carry. Running the column
+with the recovered bits gives the next carries. We keep all intermediate
+bits coherently. The $m$ steps cost $O(km)$ gates and fail with probability
+at most $mk^{-5}$. We account for the fixed rotations below.
+
+\para{Reading one long label}
+Let $b$ be the smallest power of two at least $8\log s$, $R=2^b$,
+$m=2b$, $Q=R^2$ and $k=s/m$. Write $u=\sum_{j=0}^{2k-1}u_jR^j$
+and put $u_{-1}=0$. Subtracting $r+Rr'$ from $\ketf{2^s}u$ for
+two uniform $s$-bit registers gives two new Fourier states with labels
+$u$ and $Ru\bmod2^s$. Their $m$-qubit blocks, starting at the most
+significant end, encode overlapping pairs of digits,
+\[
+\begin{array}{c|cccc}
+ u &(u_1,u_0)&(u_3,u_2)&\cdots &(u_{2k-1},u_{2k-2})\\
+ Ru&(u_0,0)&(u_2,u_1)&\cdots &(u_{2k-2},u_{2k-3}).
+\end{array}
+\]
+The block for $(u_j,u_{j-1})$ has state
+$\ket{\psi_j}=Q^{-1/2}\sum_{\ell<Q}\e(\theta_j\ell/Q)\ket\ell$,
+where $\theta_j=Ru_j+u_{j-1}+\beta_j$ and
+$\beta_j=\{u/R^{j-1}\}$ is the fractional part.
+For an integer $z$ at circular distance $d>0$ from $\theta_j$ modulo $Q$,
+\[
+ |\braket{f_z^{(Q)}|\psi_j}|^2
+ =\left|\frac1Q\sum_{\ell<Q}\e((\theta_j-z)\ell/Q)\right|^2
+ \le\frac{1}{4d^2}.
+\]
+The geometric sum gives the inequality. Summing over $d>R/8$ gives
+$O(1/R)$. These probabilities add since the reader preserves the
+integer Fourier states. Starting at $j=0$, subtract the known $u_{j-1}$
+from the estimate and round to the nearest multiple of $R$ modulo $Q$.
+This gives $Ru_j$ whenever $d\le R/8$, since $d+\beta_j<R/2$.
+Reading both lists costs $O(s)$ gates and fails with probability at most
+$2mk^{-5}+O(k/R)=o(1)$.
+
+\para{Preparing a long label}
+Put $K=2k$ and $v_j=Ru_j+u_{j-1}$. To prepare $\ketf{2^s}u$ we use
+the same pairs in reverse. Indeed, separating the output into $b$-bit
+words from most to least significant gives
+\[
+ \ketf{2^s}u=\bigotimes_{j=0}^{K-1}\left(\frac1{\sqrt R}
+     \sum_{\ell<R}\e(\theta_j\ell/Q)\ket\ell\right).
+\]
+Replacing $\theta_j$ by $v_j$ changes each factor by at most
+$2\pi/R$ and leaves precisely the low $b$ qubits of $\ketf Q{v_j}$.
+Thus preparing $\ketf Q v$ suffices since $2\pi K/R=o(1)$.
+We may keep the other qubits as auxiliary registers.
+
+\para{Encoding the phase}
+We want the phase $\e(x\cdot v/Q)$ on a uniform list $x\in\Z_Q^K$.
+We use the same code, now on $K$ words, and introduce one uniform word
+in $r$ for each parity word of $\widetilde Gv=(v,Cv)$. The extra terms cancel in the exact phase,
+\begin{equation}\label{eq:cancel}
+ x\cdot v\equiv (x+C^{\mathsf T}r)\cdot v-r\cdot Cv
+              \equiv (D,r)\cdot(v,-Cv)\pmod Q ,
+ \qquad D\deq x+C^{\mathsf T}r .
+\end{equation}
+Thus we can compute $X=(D,r)$ and $V=(v,-Cv)$, apply $\e(X\cdot V/Q)$
+and undo the additions. This prepares $\ketf Q v$ on $x$ and restores
+$r$ to the uniform state. If we omit small rotations, the register $r$
+will tell us which signs to correct.
+
+\para{Omitting small rotations}
+Keep only bit products $X_i[j]V_i[l]$ with $m-w\le j+l<m$ in
+$X\cdot V/Q$. Higher terms are integers. The omitted rotations on
+each bit $a=X_i[j]$ introduce a factor
+\[
+ \exp(-i\theta a)=\exp(-i\theta/2)
+  \big(\cos(\theta/2)+i\sin(\theta/2)(-1)^a\big),\qquad
+ 0\le\theta\le 2\pi\sum_{l<m-w-j}2^{j+l-m}\le2\pi\,2^{-w}.
+\]
+Expanding the product gives a superposition of sign patterns on $X$.
+Distinct patterns are orthogonal since $(x,r)\mapsto X$ permutes the
+uniform strings. Their squared amplitudes therefore give independent
+sign errors with probabilities $\sin^2(\theta/2)\le2^{-48}$.
+
+\para{Removing the signs}
+Fix a pattern and undo the additions. We correct from the highest column
+to the lowest. Write $d,a$ for the sign bits on $D[j],r[j]$ and
+$\kappa_j$ for the contribution to $D[j]$ from lower carries. Over $\F_2$,
+\begin{equation}\label{eq:signs}
+\begin{aligned}
+ d\cdot D[j]+a\cdot r[j]
+ &=d\cdot(x[j]+C_0^{\mathsf T}r[j]+\kappa_j)+a\cdot r[j]\\
+ &=d\cdot(x[j]+\kappa_j)+\underbrace{(a+C_0d)}_{\sigma_j}\cdot r[j].
+\end{aligned}
+\end{equation}
+In the first line we separate the incoming carries. In the second we
+collect the terms involving $r[j]$. Once we have removed the higher
+signs, this is the only dependence on $r[j]$, so Hadamards on that column
+give $\sigma_j$. We now recover the missing sign vector from
+\[
+ \operatorname{Dec}(0,\sigma_j)=\operatorname{Dec}\big(Gd+(d,a)\big)=d .
+\]
+Indeed, $Gd=(d,C_0d)$, and Eq.~\eqref{eq:bin} holds for all messages
+simultaneously, even one determined by the errors $(d,a)$.
+We cancel $(-1)^{d\cdot(x[j]+\kappa_j)}$, undo the decoder and keep $\sigma_j$.
+
+Compute the carries once from low to high. Before applying the Hadamards
+at column $j$, undo the work for that column. The remaining records depend
+only on lower bits and suffice to compute $\kappa_j$. This costs $O(K)$
+gates per column and $O(s)$ in total. The squared weight of correctly
+decoded patterns is at least $1-mK^{-5}$. All these orthogonal components
+have the desired Fourier state on the data. Projecting onto this state
+leaves them unchanged, so their cross term with the other components
+vanishes. This proves preparation with probability $1-o(1)$.
+
+\para{Checking the label}
+Even a wrong label that changes just one qubit must be detected.
+Section~\ref{a:angles} gives $L=\Theta(s)$ integers $c_i$ such that
+for every $z\ne u$ the phases $c_i(z-u)/2^s$ have average distance
+at least $\nu>0$ from zero modulo one. For uniform bits $a_i$, subtract
+$\sum_i c_i a_i$ from $\ketf{2^s}z$ to prepare
+\[
+ \bigotimes_{i=1}^L\frac{\ket0+\e(c_i z/2^s)\ket1}{\sqrt2}.
+\]
+Write $\T=\mathbb R/\Z$ and $\dT t=\min_{n\in\Z}|t-n|$.
+Undo $c_i u/2^s$ to within $\delta$
+turns, apply Hadamards and count the ones. The mean fraction of ones is
+at most $\pi^2\delta^2$ for $z=u$ and at least $4(\nu-\delta)^2$ otherwise,
+by $|\sin(\pi t)|\ge2\dT t$ and convexity of the square.
+Choose a fixed small $\delta$ and a threshold in the gap.
+The bits are independent for fixed labels, so Hoeffding's inequality gives
+error $2^{-\Omega(s)}$. Flag rejection and undo the test.
+Section~\ref{a:angles} computes both the shift and the angles in linear size.
+
+\para{Fixed phases}
+So far we have treated rotations by multiples of $2^{-w}$ turns as
+exact, for fixed $w$. Prepare $2^{-w/2}\sum_{\ell<2^w}\e(\ell/2^w)\ket\ell$ once.
+Subtracting $2^{w-j}$ gives phase $\e(2^{-j})$ by the subtraction identity. We condition the subtraction on the required bits. To prepare the
+register, start in $\ketp^{\otimes w}$ and apply $w$
+single-qubit phases. For each desired entry $\zeta$, write $\zeta/2$
+as a convex combination of $1,i,-1,-i$, whose convex hull contains the
+disk of radius $1/2$. Round the cumulative probabilities to $s$ bits
+and select the phase by comparison with a uniform integer. Applying
+Eq.~\eqref{eq:cubic} implements the gate with joint error $O(2^{-s/2})$
+in $O(s)$ gates. Reusing the register costs only $O(1)$ gates per rotation.
+Only its preparation and inverse contribute error, by comparison with
+the ideal register throughout.
+
+\para{Finishing the proof}
+We apply the two checks of
+Section~\ref{a:batch} to one word with $m=2^s$, using exact uniform
+labels and allowing arbitrary preparation workspace in the first check.
+The common scalar in Eq.~\eqref{eq:second} is $1-o(1)$. Compute it to
+$s$ places by simulating the preparation for each $u$ and projecting
+onto $\ketf{2^s}u$, then use Eq.~\eqref{eq:cubic}. The number of gates is
+$O(s)$. Simulation takes $2^{O(s)}$ bit operations, including the sum
+over $u$, since $O(s)$ guard bits suffice even for exponential growth of
+rounding errors. To preserve the inputs, run on computational-basis copies
+and undo the copying. This costs $O(s)$ additional gates.
+\end{proof}
+
+\partproof{Making a wrong label visible on many qubits}{a:angles}
+For the check in Section~\ref{a:seed}, a wrong label must change many
+phases. Testing $s$ multiples separately could take $O(s^2)$ gates.
+We show how to share the additions.
+
+\begin{lemma}\label{l:spread}
+We can choose $L=\Theta(s)$ integers $c_i$ such that for every
+$0<h<2^s$,
+\begin{equation}\label{eq:spread}
+ L^{-1}\sum_{i=1}^{L}\dT{\frac{c_i h}{2^s}}\ge\nu
+\end{equation}
+for a constant $\nu>0$. Given $u$, we can approximate all the angles
+$c_i u/2^s$ modulo one to any fixed precision with $O(s)$ Boolean gates.
+Given bits $a_i$, we can compute $\sum_i c_i a_i\bmod 2^s$ exactly with
+$O(s)$ gates. We can generate the circuits in $2^{O(s)}$ bit operations.
+\end{lemma}
+
+\begin{proof}
+We construct two lists of $O(s)$ angles. It suffices that for every
+nonzero $h$ the sum of distances from zero is $\Omega(s)$ on one list.
+
+Take the smallest power of two $r\ge s^{3/10}$ and the smallest
+$K=l_0r^3 4^J\ge s$ as in Section~\ref{a:graph}. Arrange the first $K$
+successive doublings of $h/2^s$ modulo one into rows of length $r$.
+Starting with $b_i=2^{ir}h/2^s\bmod1$, row $i$ of the array $X$ is
+\[
+ \underbrace{b_i,\ 2b_i,\ \ldots,\ 2^{r-1}b_i}_{\text{row }i}
+ \ \xrightarrow{\ \times 2\ }\ b_{i+1}\qquad(\bmod 1),\qquad 0\le i<K/r .
+\]
+Our first list consists of the $2K$ entries of $E_KX$. This encoder
+adds cyclic shifts of rows. A shift preserves the doubling rule if
+doubling the last entry gives the first, as for $(1,2,4,8)/15$.
+We first analyze such \emph{cyclic} rows. The second list handles the
+case where the actual rows are far from cyclic.
+
+\para{Cyclic rows}
+For an array $Y$ of $l$ entries in cyclic rows write
+$\wt(Y)=\sum_v\dT{Y_v}$. Adding shifted cyclic rows gives a cyclic row.
+Let $S$ contain the positions of distance at least $1/16$ from zero.
+For $\wt(Y)<\delta l$ and $\delta<\eta/16$ we have
+\begin{equation}\label{eq:cyc}
+\begin{aligned}
+ \wt(H_lY)
+ &\ge d\sum_{v\in S}\dT{Y_v}-\xi d|S|-d\sum_{v\notin S}\dT{Y_v}\\
+ &\ge d(3/4-16\xi)\wt(Y)\ge4^{12}\wt(Y).
+\end{aligned}
+\end{equation}
+In the first line we count the outputs with one neighbor in $S$.
+Since $|S|\le16\wt(Y)\le\eta l$, at most $2\xi d|S|$ edges from $S$
+are lost, each of weight at most $1/2$. By the triangle inequality,
+the other inputs can decrease the sum by at most their total incident
+weight. In the second line we use
+$\sum_{v\notin S}\dT{Y_v}\le\wt(Y)/8$.
+Indeed, a distance below $1/16$ grows eightfold in three doublings,
+and moving three places along every cyclic row permutes the entries.
+
+Any positive distance reaches at least $1/4$ under repeated doubling.
+We can therefore apply Eq.~\eqref{eq:distance} with $w_*=1/4$ and obtain,
+for nonzero cyclic rows,
+\[
+ \wt(E_K Y)\ge\min\{\delta K,4^{12J}/4\}=\delta K .
+\]
+Here $4^J=K/l_*=\Theta(s^{1/10})$, so the second term grows as $s^{6/5}$
+while $K=\Theta(s)$.
+
+\para{Small boundary values}
+Suppose $\dT{b_i}\le s^{-c_*}$ for all $i$ and a sufficiently large fixed integer $c_*$.
+Since $b_{K/r}=0$, every row satisfies
+\[
+ \dT{(2^r-1)b_i}=\dT{b_{i+1}-b_i}\le2s^{-c_*}.
+\]
+Rounding $b_i$ to the nearest multiple of $1/(2^r-1)$ changes it by
+at most $2s^{-c_*}/(2^r-1)$. Doubling these rounded values gives cyclic
+rows $Y$ with each entry within $2s^{-c_*}$ of the corresponding entry
+of $X$. Since $X$ contains $1/2$, we have $Y\ne0$. Each output sums at most
+polynomially many entries counting repetitions, by the logarithmic depth
+and constant fan-in in Eq.~\eqref{eq:encode}. Choosing $c_*$ large enough
+therefore gives $\wt(E_KX)\ge\delta K/2$.
+
+\para{A large boundary value}
+For the second list we only need the $k=K/r=O(s^{7/10})$ boundary
+values $b_i$. Put them in a cube of side $B=\lceil k^{1/3}\rceil$,
+padding with zeros. Apply the same integer matrix $A$ along each axis
+modulo one. We choose $A$ with $B$ columns and $O(B\log s)$ rows so that
+\[
+ \max_i\dT{x_i}\ge s^{-c_*}
+ \quad\Longrightarrow\quad
+ \dT{(Ax)_j}\ge 1/32\ \text{for at least a fraction }1/32\text{ of the rows}.
+\]
+The first application spreads a large entry along one line, the second
+along a plane and the third throughout the cube. Thus at least a
+fraction $32^{-3}$ of the entries have distance at least $1/32$.
+Repeat this list of $O(k\log^3s)=o(s)$ entries until its length is
+between $s$ and $2s$. This proves Eq.~\eqref{eq:spread} since both lists
+are integer combinations of $h/2^s$.
+
+To find $A$, choose a row $a$ uniformly in $\{0,\ldots,T-1\}^B$, where
+$T=\lceil s^{c_*+2}\rceil$. If $\dT{x_i}\ge s^{-c_*}/2$, the geometric sum gives
+\[
+ |\E_a\e(a\cdot x)|\le (2T\dT{x_i})^{-1}\le s^{-2},\qquad
+ \E_a\dT{a\cdot x}\ge(1-s^{-2})/(2\pi)>1/8.
+\]
+The second bound uses $1-\cos(2\pi t)\le2\pi\dT t$. By Hoeffding's
+inequality and a union bound, $O(B\log s)$ rows give average distance
+at least $1/10$ simultaneously on all such points of the mesh $T^{-2}$
+in $\T^B$. Rounding to the mesh changes each input by at most $T^{-2}$ and each
+output by at most $B/T=o(1)$. Hence the mean distance exceeds $1/12$,
+which implies the claimed fraction. Searching all matrices and testing
+the grid takes $2^{O(B^2\log^2 s)}\le2^{O(s)}$ time.
+
+\para{Computing the second list}
+The three matrix applications cost
+$O(B^4\operatorname{polylog}s)=O(s^{14/15}\operatorname{polylog}s)=o(s)$
+gates. Indeed, each axis has $O(B^2\log^2 s)$ lines, with $O(B^2\log s)$
+products per line. All coefficients are polynomially bounded, so
+$O(\log s)$ bits suffice, including guard bits. For the exact shift,
+count the selected repetitions by trees of linear total size, then apply
+$A^{\mathsf T}$ along the three axes. The resulting integer coefficients
+multiply powers of two, so we add them at the corresponding bit positions.
+
+\para{Computing the first list}
+We can store many angles in a single string since consecutive entries
+double. For an interval of length $b$ starting at $t$, store the first
+$b+g$ binary places of $t$, with $g$ a large multiple of $\log s$.
+The initial rows use slices of the input $u$. Even the last angle in
+an interval has $g$ guard bits left.
+
+Consider the descent in Eq.~\eqref{eq:encode}. Each output row sums
+$4d$ shifted rows. Cut at every incoming interval boundary and wrap,
+so the entries within each new interval still double. At level $j$ this
+gives at most $\min(r,(8d)^j)$ intervals per row. With $D=8d$, the total
+number of bits we use on the way down is
+\begin{equation}\label{eq:packing}
+\begin{aligned}
+ \sum_{j=0}^J\frac{K}{r4^j}\big(r+g\min(r,D^j)\big)
+ &\le O(K)+O(Kg/\sqrt r)+O(Kg\,4^{-\frac12\log_D r})\\
+ &=O(s).
+\end{aligned}
+\end{equation}
+In the first line we bound the number of intervals by $\sqrt r$ up to
+level $\frac12\log_D r$ and by $r$ thereafter. In the second we use
+$g=O(\log s)$ and $r\ge s^{3/10}$.
+
+Adding the incoming slices modulo one costs linear size per interval.
+The maximum error per angle grows by at most a factor $4d$ plus
+$O(2^{-g})$ from truncation. Thus $O(\log s)$ levels allow any fixed
+inverse-polynomial precision by increasing $g$. On the way back up we
+can afford $w+C_1(j+1)$ bits per angle at level $j$, since
+$\sum_j K(j+1)/4^j=O(s)$. Taking $C_1$ sufficiently large makes the
+total rounding error at most $2^{-w}$, as each level multiplies errors
+by at most $4d$.
+
+\para{Computing the exact shift}
+We transpose the integer sums underlying the two passes, before any
+rounding. Reversing the return pass needs $O(j+1)$ bits per coefficient
+at level $j$. For the descent we use the same intervals as above. If
+$z_i$ are the coefficients in one interval, its contribution is
+\[
+ \sum_{i=0}^{b-1}z_i(2^i t)\equiv
+ \left(\sum_{i=0}^{b-1}2^i z_i\right)t\pmod1 .
+\]
+Thus we pass a single $(b+O(\log s))$-bit integer to each incoming
+slice, shifted by its starting position in the parent interval. Add the
+direct contributions from the return pass once per level. By reducing
+triples of bits as in Section~\ref{a:tools}, each sum costs only the
+total length of its inputs and output. Equation~\eqref{eq:packing} thus
+gives linear cost. Finally, shift the row sums by $ir$ and add modulo $2^s$.
+\end{proof}
+
+\partproof{A linear-size binary decoder}{a:binary}
+We prove Eq.~\eqref{eq:bin}. One error in a group of bits is easy
+to locate if we know the parity and the XOR of the addresses of its ones.
+Several errors can give a misleading address, so we use nine partitions
+and take a majority vote. We first assume that the checks are correct
+and then protect them as well.
+
+\para{The decoding rule}
+Take $t=\lceil\log\log k\rceil$. We work in groups of
+$L=2^{O(t^2)}=k^{o(1)}$ positions, specified below. In each of nine
+partitions, called colors, divide a group into buckets of $256$ positions.
+For each bucket we store its parity and the XOR of the eight-bit addresses
+of the ones. This takes $81L/256$ check bits and $O(L)$ XORs.
+
+Comparing these checks with those of the received word by XOR gives the
+parity and address XOR of the errors. One error at address $13$ gives
+$(1,13)$, but so do errors at $1,4,8$ since $1\oplus4\oplus8=13$.
+
+Each bucket of odd parity votes for the position given by its address XOR.
+We flip every bit with at least five votes and update the checks.
+We then merge $256$ buckets of the same color and repeat. Thus at scale
+$u=1,\ldots,t$ each bucket has $2^{8u}$ positions.
+
+\para{Why the vote works}
+Write $E_0$ for the original error set, $E_u$ for the errors left
+after scale $u$ and put $A_0=E_0$.
+Put a position in $A_u$ if, in at least five colors, its bucket contains
+another position of $A_{u-1}$. We claim $E_u\subseteq A_u$. Indeed, if
+$E_{u-1}\subseteq A_{u-1}$, every position outside $A_u$ has at least five
+buckets with no other error. Each votes for it precisely when it is wrong.
+
+We choose the buckets so that a position in $A_t$ implies a binary tree
+with $2^t$ distinct leaves in $A_0$. An edge from scale $u$ chooses one
+color and the address of another position in its bucket. Consequently
+\begin{equation}\label{eq:tree}
+\begin{aligned}
+ \Pr[E_t\ne\varnothing]
+ &\le\Pr[A_t\ne\varnothing]\\
+ &\le L\,2^{40\cdot2^t}(2^{-48})^{2^t}
+ \le L k^{-8}.
+\end{aligned}
+\end{equation}
+In the first line we use $E_t\subseteq A_t$. In the second we choose the
+root, describe the tree in at most $\sum_{u=1}^t2^{t-u+1}(4+8u)\le40\cdot2^t$
+bits and use independence at the leaves. We chose $t$ so that $2^t\ge\log k$.
+
+\para{Choosing the buckets}
+We need long paths through several colors to end at distinct leaves.
+At the same time, a path using only two colors should reach few positions
+so we can compare their votes cheaply. We obtain both properties by
+keeping track of the last two colors.
+Use a basis indexed by the $72$ ordered pairs of distinct colors.
+The binary matrix $M_i$ sends the basis vector for $(a,b)$ to that for
+$(b,i)$ if $i\notin\{a,b\}$ and to zero otherwise. Thus $M_i^2=M_iM_jM_i=0$,
+but a product is nonzero whenever no color repeats one or two steps
+apart. To see the latter, start with a pair avoiding the first two
+colors encountered from the right.
+
+Let $D=8t(t+1)$. We identify the $L=2^{72^2D}$ positions with the $72\times72$ matrices
+$X$ of polynomials over $\F_2$ of degree at most $D$ with constant term $I$.
+We discard powers above $D$ in each product.
+These form a group since the positive-degree part is nilpotent. The
+bucket containing $X$ in color $i$ at scale $u$ is the coset
+\[
+ XH_i(u)=\{X(I+f M_i): f(0)=0,\ \deg f\le8u\}.
+\]
+Since $M_i^2=0$, multiplication in $H_i(u)$ adds the polynomials.
+This gives the required nested partitions. The address relative to a
+fixed bucket representative is the list of coefficients of $f$. Passing
+to a parent pads it with zeros and XORs a fixed offset.
+
+\para{Distinct leaves}
+At a position in $A_u$ at least five colors lead to another position
+in $A_{u-1}$. Exclude the incoming color, the preceding color on the path
+and the color of the edge to the node's sibling, when present. At least two colors
+remain for the children. This is why we use nine partitions. A path between two leaves
+now has no repeated color at distance one or two, including at the fork.
+Its edge factors in either direction are $I+f M_i$ with $f\ne0$.
+In their product, the coefficient at the sum of the degrees is precisely
+the nonzero product of the $M_i$. That degree is positive and at most
+$2\sum_{u=1}^t8u=D$. Thus this coefficient survives, the product is
+not the identity and the leaves are distinct. This proves Eq.~\eqref{eq:tree}.
+
+\para{Keeping the circuit linear}
+Visiting every bit at all $t$ scales would cost $O(Lt)$ gates.
+Instead we store a constant number of records per bucket, each holding
+an address, count or XOR in $O(u)$ bits. We show that one pass at
+scale $u$ costs $\operatorname{poly}(u)$ gates per bucket. Even with
+$O(u+1)$ passes the total is
+\[
+ O\left(L\sum_{u\ge1}(u+1)\operatorname{poly}(u)2^{-8u}\right)=O(L).
+\]
+
+\para{Comparing two colors}
+Fix $i\ne j$ and work separately in each coset of the subgroup
+generated by $H_i(u)$ and $H_j(u)$. Every product of three of
+$M_i,M_j$ vanishes. Hence relative to a fixed representative, every
+position in the coset has the form
+\[
+ I+x M_i+y M_j+a M_iM_j+b M_jM_i ,
+\]
+where $x,y$ have degree at most $8u$ and $a,b$ at most $16u$.
+These coordinates are unique, since the four matrices send a basis
+vector indexed by two other colors to four distinct vectors. In
+particular, the coset contains at most $2^{O(u)}$ positions.
+
+To find the destination bucket of color $j$, right multiply by
+$I+f M_j$. This replaces $y$ by $y+f$ and $a$ by $a+xf$. Taking $f=y$
+gives a unique representative with second coordinate zero. A fixed
+header for each bucket gives the offset to its chosen address origin.
+Thus we can compute the position and either bucket address in
+$\operatorname{poly}(u)$ gates per record.
+
+Within each such coset sort the proposals by position to count votes,
+or by destination bucket to combine records. Include a header for each
+bucket. A sorting network on $n'$ records takes
+$O(n'\log^2(2n'))$ comparisons~\cite{batcher}. Here $\log n'=O(u)$,
+so sorting, scanning equal keys and reversing the permutation to
+return results cost $\operatorname{poly}(u)$ gates per record. We
+compare each color with the other eight in turn. This also lets us
+send each flip once to every color to update its checks. To pass a child's address XOR to its
+parent, pad it with zeros and XOR in the fixed offset if the child's parity
+is odd. Moving records between a parent and its $256$ children has the
+same cost up to a constant factor.
+
+\para{Recovering the full string}
+Store each flip at scale $u$ once, in the first color voting for it.
+Let $\Delta_u$ be this list. On the event $A_t=\varnothing$, we recover
+the original errors by undoing the flips in reverse order,
+\[
+ E_t=\varnothing,\qquad E_{t-1}=\Delta_t,\qquad
+ E_{u-1}=E_u\mathbin{\triangle}\Delta_u\quad(u=t-1,\ldots,1),
+\]
+where $\triangle$ denotes symmetric difference. To keep the lists short,
+we store each position in one color, at most one per bucket.
+
+Suppose we have stored $E_u$ at scale $u+1$. Send each record to its
+child at scale $u$ and add $\Delta_u$. We now have at most two records
+per bucket. Cancel duplicate positions, even across colors. This gives
+$E_{u-1}$, which we must again store with at most one record per bucket.
+
+Compute the counts and address XORs of the remaining positions in all
+colors. Each bucket of count one proposes its only position. Assign a
+proposed position to the first color proposing it, remove it from all
+counts and XORs and pass the updated summaries to the parents.
+Repeat at scales $u+1,\ldots,t$.
+
+This assigns all positions. Indeed, we start with $E_{u-1}\subseteq A_{u-1}$.
+Each position left after scale $v$ shared every bucket with another
+position at the start of that scale. By induction it belongs to $A_v$,
+so none remain after scale $t$. Send each assignment back to scale $u$ in its chosen color.
+A bucket making an assignment was emptied, so its ancestors cannot
+assign a second position inside it. At scale one we expand the addresses
+and XOR the errors with the received word. We visit each scale $v$ only
+$O(v+1)$ times. Fixed tie and overflow rules define a circuit on all inputs.
+
+\para{Protecting the checks}
+For a message of length $l\ge2L$, transmit its bits and recursively encode
+the checks for its groups of $L$, padding the last group with known zeros.
+The next length is at most $(81/256)(l+L)<l/2$. Below $2L$ bits repeat
+each bit $2\lceil\log k\rceil+1$ times and take a majority. A union bound over subsets gives error at most
+$2^{2\lceil\log k\rceil+1}(2^{-48})^{\lceil\log k\rceil}\le k^{-8}$
+per repeated bit. Decode the levels in reverse order. The length and
+both circuit sizes are $O(k+L\log k)=O(k)$. Summing Eq.~\eqref{eq:tree}
+over the groups and including the repeated bits gives failure at most
+$4k\cdot k^{-8}\le k^{-5}$. Since the good event depends only on the
+physical errors, this proves Eq.~\eqref{eq:bin} for all messages at once.
+We can list the groups and wires in polynomial time in $k$.\hfill$\square$
+
+\partproof{Implementing a sum in superposition}{a:terms}
+The phase $R$ in Eq.~\eqref{eq:phase} depends on both the input and the
+output of $A$. We show how to implement a sum of such terms using one
+call to the underlying circuit, and how to assign each term its coefficient.
+
+\para{Testing bits before and after the circuit}
+Suppose term $t$ requires some input bits and some output bits of $U$
+to be one. Let $P_t$ and $Q_t$ project onto these two conditions.
+For a uniform choice among $N=2^h$ strings $t$, the zero block in
+Figure~\ref{fig:term} is
+\[
+ \frac1N\sum_{t=0}^{N-1}Q_t U P_t .
+\]
+Indeed, we flag rejection and undo the work for each test on its own
+side of $U$. Keeping the choice until the end ensures that both tests
+refer to the same term.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.61cm,font=\small,
+ w/.style={draw=ink!85,line width=.55pt},
+ b/.style={qft blue,minimum height=5mm,minimum width=9mm},
+ c/.style={qft green,minimum height=5mm,minimum width=21mm},
+ pt/.style={circle,fill=ink,inner sep=1.5pt}]
+\foreach \y/\inpt/\outpt in {2/{\ket0}/{\bra0},1/{\text{data}}/{\text{output}},0/{\ket0}/{\bra0},-1/{\ket0}/{\bra0}}{
+ \draw[w] (0,\y) node[left] {$\inpt$} -- (11.4,\y) node[right] {$\outpt$};}
+\node[b] at (.8,2) {$H^{\otimes h}$};
+\node[b] at (10.6,2) {$H^{\otimes h}$};
+\draw[w] (3.15,2) node[pt]{} -- (3.15,1) node[c] {test $P_t$} -- (3.15,0) node[b] {flag};
+\draw[w] (8.25,2) node[pt]{} -- (8.25,1) node[c] {test $Q_t$} -- (8.25,-1) node[b] {flag};
+\node[above] at (5.7,2) {$t$};
+\node[b] at (5.7,1) {$U$};
+\end{tikzpicture}
+\caption{\textbf{A term with both input and output tests.} The $h$ choice
+qubits specify $t$ among $N=2^h$ strings. Even when a test involves many
+bits, we apply $U$ only once.}\label{fig:term}
+\end{figure}
+
+\para{Assigning the coefficients}
+Reserve probability $7/8$ for the constant term. Give each other term
+a unique description fixing $w$ fair bits, including the routing choices.
+The descriptions are disjoint and unused bits are free.
+For weight $2^{-B}$ we use one more test,
+\begin{equation}\label{eq:budget}
+ \frac78\,2^{-B}
+ =\underbrace{\frac18}_{\text{nonconstant terms}}\,
+  \underbrace{2^{-w}}_{\text{description}}\,
+  \underbrace{7\,2^{-(B-w)}}_{\text{additional test}} .
+\end{equation}
+For $3\le B-w\le P$ we accept if the first $B-w$ bits of a fresh
+uniform string represent an integer below seven. A prefix scan checks
+the initial zeros and a selector reads the last three bits.
+We can omit terms with $B-w>P$ since the remaining operators have norm
+at most one and $\sum 2^{-B}\le 2^{-P}\sum 2^{-w}\le2^{-P}$ on this set.
+
+If a term is an average, its random draws already carry their probabilities.
+For each draw we require a unique valid route. We compute $w$ by counting
+the bits fixed by the description, including the route.
+
+\para{Lists and runs}
+To specify $a>0$ marked positions among $l$, use a binary tree padded
+to a power of two. Starting at the root, specify the active children
+of each active internal node by two bits. Require at least one active
+child and reject padding leaves. Each set has one description fixing
+at most $2a\lceil\log l\rceil$ bits.
+
+When the marks start consecutive runs, a prefix scan sends the most
+recent marked record to each slot. A reverse scan finds the next mark
+or the end of the list, hence the run length. For $l$ records of $b$
+bits the scans cost $O(lb)$ gates in depth $O(\log(2l)+\log b)$.
+Compute all subtree activity flags first and distribute them to the
+$b$ wires by parallel CNOT trees. Each level then takes constant depth.
+
+\partproof{Copying records and reading bits}{a:route}
+A term may request the same input bit many times. We first show how
+to make the required number of copies of each record. We then apply
+this procedure to blocks of a table, verifying that each request gets
+one copy. All copies are of computational-basis strings, made by CNOTs
+and uncomputed after use.
+\para{Halving the number of slots}
+To move a sparse list of records from $n$ slots to $n/2$ slots, use the
+graph of Section~\ref{a:graph} with $t=2$ and one sender per left vertex.
+At most $\eta n$ senders are active. In one round, each sender with
+a neighbor reached by no other active sender takes its first such
+neighbor and retires. No remaining sender is adjacent to a chosen
+neighbor. Those still active had only shared neighbors, so by
+Section~\ref{a:graph} their number falls by a factor of at least
+$1/(2\xi)$ per round. Thus $O(\log n)$ rounds suffice.
+
+Running these rounds at every level in succession would cost too much
+depth. We choose a port (a neighbor index) for each active sender in
+superposition, propagate occupancy through the switches and flag collisions.
+Once we know the active sets, we check all levels in parallel by
+recomputing the first available neighbor in each round.
+Induction over the levels shows that exactly one choice of active ports
+passes. This matters because two valid choices would double the coefficient
+in Eq.~\eqref{eq:budget}. Each active port fixes a constant number of
+bits. Each round tests a constant number of edges per vertex, so
+checking one halving step takes $O(n\log n)$ gates in $O(\log n)$ depth.
+We distribute the port controls to all data wires at once before
+moving the records.
+
+\para{Making the copies}
+Given $l$ records of $b\ge\lceil\log(2l)\rceil$ bits and multiplicities
+$m_j$ summing to $a\le l$, we need $m_j$ copies of record $j$ with
+ranks $0,\ldots,m_j-1$. We use $O(l)$ slots and the same size and depth
+as a scan in Section~\ref{a:terms}. Pad $l$ to a power of two. At level $i$ use $Cl/2^i$ slots with
+$C=l_0\,2^j$ a large fixed constant. A record with current multiplicity
+$m$ sets aside one copy of rank $m-1$ if $m$ is odd. Send the records
+with $m\ge2$ through one halving step with new multiplicity $\lfloor m/2\rfloor$.
+Stop when all multiplicities are zero or one. On returning, split
+each copy of rank $r$ into two copies of ranks $2r,2r+1$. Together
+with the copies set aside these occupy two lists of capacity $Cl/2^i$
+each. One halving step returns them to a single list. For instance, for
+$m=5$ we set aside rank $4$ and request two copies at the next level.
+Splitting them on return gives ranks $0,1,2,3$.
+
+In either direction at most $a/2^i$ records are sent at level $i$.
+Choosing $C\ge1/\eta$ suffices. The unique route fixes
+$O(\sum_i a/2^i)=O(a)$ bits. We first determine the routes without moving
+the data. On the way down, compute $[m_j\ge2^i]$ for all $i$ by suffix
+ORs of the initial counts. Shift each count and its list of flags right
+before routing them. Nonsenders then carry only zeros, so the guessed
+ports alone control these switches. On the way up, occupancy alone
+determines the senders.
+
+Once we know the active switches, we distribute their controls to all
+$b$ data wires in parallel, then move the records through all levels.
+Each level takes constant depth since splitting appends one rank bit
+and setting aside an odd copy clears one bit of its count.
+The size including the parallel port checks is
+$O(\sum_i(l/2^i)(b+\log(2l)))=O(lb)$, as claimed.
+
+\para{Reading a table}
+Reading several entries of a table, possibly with repetitions, is called
+\emph{multiselection}~\cite{hr}. We need a version in which we also control
+the preprocessing time and the number of bits fixed by active requests.
+\begin{lemma}\label{l:route}
+Put $u=\lceil\log(2N)\rceil$. Given an $N$-bit table and $a$ active requests
+in $O(N/u^4)$ slots, we can test that all requested bits are one using
+$O(N)$ gates in depth $O(u)$. Each request list fixes $O(au^3)$ extra
+routing bits uniquely, even for repeated addresses.
+For a fixed classical table we can also verify proposed answers.
+\end{lemma}
+
+\begin{proof}
+Divide the table into blocks of $\Theta(u^4)$ bits, a power of two.
+Give each requested block as many copies as there are requests for it.
+To show how we verify this assignment we first explain how to check a sort.
+
+\para{Checking a sort}
+For $l$ slots of $O(u)$ bits use a sorting network of $O(u^2)$
+layers~\cite{batcher}. Supply each layer's outputs in superposition,
+specifying the active slots by the subset tree and giving only these
+slots a key and payload. Blanks sort last. Verify every comparator
+and unchanged wire against the adjacent layers simultaneously. The input and a
+fixed rule for ties determine all intermediate lists. If
+$a$ records are active, this fixes $O(au^3)$ bits and takes
+$O(lu^3)$ gates of depth $O(u)$. For fixed input occupancy this length is independent of the keys,
+since a comparator always sends a lone blank to the same side.
+An empty list needs no guesses.
+
+\para{Matching the requests}
+Specify the set of requested blocks by the tree and give each a positive
+multiplicity, checking that the sum is $a$. Make the ranked copies as above. For each copy specify an offset and the request
+slot it serves. We check that the lists of triples
+\[
+  (\text{block number},\,\text{offset},\,\text{original request slot})
+\]
+agree after sorting the requests and the copies. Require that within
+each block the copy ranks start at zero and increase by one in this
+order. These adjacent tests fix the assignment uniquely, even if several
+requests ask for the same bit. Finally a binary selector on each copy
+tests the bit at the indicated offset. For fixed tables we can guess the answers on the original slots,
+route them as payload and check them against the selected bits.
+
+With $l=\Theta(N/u^4)$ slots, padded as needed, copying and selecting cost
+$O(N)$ gates, and both sorts cost $O(lu^3)=O(N)$. This proves the lemma.
+\end{proof}
+
+If $a=O(N/u^4)$ requests are spread over $O(N/u)$ slots, we first
+compress them by repeated halving. We pad to an allowed graph size
+and stop at a sufficiently large multiple of $N/u^4$ slots to keep
+the density below $\eta$. The geometric sum gives $O(N)$ gates, $O(u)$
+depth and $O(au)$ checked bits. The inverse switches return the answers.
+All wiring is specified by trees, comparator indices and the graphs
+of Section~\ref{a:graph}, so listing the circuits costs $\soft(N)$ bit operations.
+
+\partproof{Restoring the missing phases}{a:small}
+We now show how the bit tests in Figure~\ref{fig:term} supply the
+phase $\e(R)$ of Eq.~\eqref{eq:phase}. The same argument gives the
+diagonal correction needed in Section~\ref{a:fast}. For a related use
+of a Taylor series to prepare a phase-gradient state, see Ref.~\cite[Sec.~5]{ztk}.
+
+\begin{lemma}\label{l:small}
+On inputs with $d_i<W$ and outputs with $|k_i|<W$, we can implement
+the corrected matrix in Eq.~\eqref{eq:phase} as a zero block with
+factor $7/8$ and operator error $\rate$, at the batch cost.
+The same holds for the phase $\e(\rho\sum_i x_i y_i)$ on $O(P/q)$ pairs
+of $2q$-bit words when $|\rho|\le 2^{-9q}$, given $\rho$ to $4P$ places.
+\end{lemma}
+\begin{proof}
+Write $U$ for $A$ restricted to the indicated inputs and outputs, or
+for $I$ in the diagonal case. The angle $\theta_{rc}$ to add to entry
+$(r,c)$ is $2\pi R$ in Eq.~\eqref{eq:phase} and $2\pi\rho\sum_i x_i y_i$
+in the diagonal case.
+
+\para{From phases to bit tests}
+Write the angle as a sum of products of bits. For each product $d$,
+let $P_d,Q_d$ test its input and output bits, respectively. Then
+\begin{equation}\label{eq:map}
+ \bra r\exp(i\mathcal L)(U)\ket c=e^{i\theta_{rc}}\bra r U\ket c,
+ \qquad \mathcal L(U)=\sum_d \sigma_d 2^{-e_d}\alpha_d Q_d U P_d .
+\end{equation}
+Indeed, $\mathcal L$ multiplies each entry by its angle, so the exponential
+acts entrywise. We use signs $\sigma_d=\pm1$, exponents $e_d\ge100\lambda$
+and a constant number of distinct scalars $\alpha_d\in[0,1)$.
+
+For example, write $w_i[a]$ for bit $a$ of $w_i$, with bit zero the
+least significant. The product $-w_i d_i/M^2$ in Eq.~\eqref{eq:phase} gives
+\[
+ -2\pi\,w_i d_i/M^2
+ =-\sum_{a<q,\ b<\log W}2^{-(2q-a-b-3)}(\pi/4)\,w_i[a]d_i[b].
+\]
+Here $P_d$ tests $d_i[b]$ before forming $s$ and $Q_d$ tests
+$w_i[a]$ before forming $y$ in Eq.~\eqref{eq:y}.
+For $|k_i|<W$ write $k_i$ as its low $\log W$ bits minus $W$ times its
+sign bit. Since $d_i<W$ and $\beta_i<1$, every bit product in $R$ has
+weight at most $W/M\le2^{-128\lambda}$ before multiplying by $2\pi$. For the diagonal correction take
+$\alpha=2\pi|\rho|\,2^{4q+128\lambda}<1$ and exponent
+$4q+128\lambda-a-b$ for bits $a,b$ of the two words. These are input tests.
+
+There are $O(P^2)$ terms. Each map $U\mapsto Q_d U P_d$ has norm at most
+one, so the sum of weighted norms is at most $2^{-90\lambda}$ for large
+$P$. Compute each scalar to $3P$ binary places~\cite{bz}.
+The change in the map is $\rate$, hence so is the change in its exponential
+by expanding in powers and replacing one factor at a time.
+
+\para{Choosing the monomials}
+Let $\ell,G$ be the smallest powers of two at least $\lambda^4,\lambda^6$,
+respectively. Partition word locations into intervals of $G$ bits.
+Group terms with $e_d<\ell$ by the interval containing their output word,
+or their word pair in the diagonal case. Each such group reads only that
+interval and its successor, including the corresponding offsets. Indeed,
+a bit farther away in the fraction $\beta_i$ already contributes at least
+$\ell$ places to the exponent. All terms with $e_d\ge\ell$ form one
+further group. Since these maps commute,
+\[
+ \exp(i\mathcal L)=\prod_g\left(I+\sum_{j\ge1}
+                     \frac{i^j\mathcal L_g^j}{j!}\right),
+\]
+where $\mathcal L_g$ is the sum in group $g$. Choose the nonempty
+groups by the tree of Section~\ref{a:terms} and a positive degree $j_g$
+for each. Each of the $k=\sum_g j_g$ factors chooses one term $d$ and
+one binary digit $v\ge1$ of its scalar. Require that digit to be one.
+All input tests precede $U$ and all output tests follow it, so even
+a high power of $\mathcal L$ uses $U$ only once.
+
+\para{Obtaining the factorial}
+At degree $j$ in a group we need the factor $1/j!$.
+Let $X_1,\ldots,X_j$ be independent uniform integers below
+$P^3=2^{3\lambda}$. For $j\le P$,
+\begin{equation}\label{eq:factorial}
+ \frac1{j!}
+ =\Pr[X_1<\cdots<X_j]\prod_{a=0}^{j-1}(1-a/P^3)^{-1}
+ =\Pr[X_1<\cdots<X_j]\prod_{a=0}^{j-1}
+       \sum_{b\ge0}2^{-2\lambda b}(a/P)^b .
+\end{equation}
+The first equality counts the $\binom{P^3}{j}$ strictly increasing lists.
+The second expands each reciprocal. For index $b$ we obtain $(a/P)^b$
+by testing that $b$ independent uniform $\lambda$-bit integers are below
+$a$. Only $b$ enters the description, since the draws supply their own
+probabilities.
+
+\para{One cutoff for all the lists}
+First discard total degree $k>P$. This costs $\rate$ since the sum of
+norms at degree $k$ is at most $(2^{-90\lambda})^k/k!$.
+In a remaining term each factor specifies a bit product $d$, a digit
+$v\ge1$ and an index $b\ge0$ in Eq.~\eqref{eq:factorial}. Counting repetitions,
+put $T=\sum(e_d+v)$, $J=\sum b$ and $B=T+2\lambda J$.
+Let $E$ be the sum of terms with $B>P$. We can omit them since
+\begin{equation}\label{eq:tailterms}
+\begin{aligned}
+ \|E\|_{\op}
+ &\le \sum_{B>P}2^{-B}\le 2^{-P/2}\sum_{B>P}2^{-B/2}\\
+ &\le 2^{-P/2}\sum_{k\ge1}
+       \left(\sum_{d,v,b}2^{-(e_d+v+2\lambda b)/2}\right)^k
+ =\rate .
+\end{aligned}
+\end{equation}
+In the first line we sum over omitted terms. Each has norm at most
+$2^{-B}$ since all tests are contractions. In the second we list the
+factors in a fixed order of the groups. Each $d$ determines its group,
+so summing over all ordered lists gives an upper bound. The sums over
+$v,b$ are geometric and $\sum_d2^{-e_d/2}=O(P^2\,2^{-50\lambda})$.
+
+\para{Counting the specified bits}
+The cutoff gives $k\le P/(100\lambda)$ and $J\le P/(2\lambda)$.
+We check all list capacities before use and substitute empty lists
+on rejection. Let $w_0$ bits specify the factors and $w_1$ their routes.
+For every nonconstant term, Eq.~\eqref{eq:budget} applies since
+\begin{equation}\label{eq:room}
+\begin{aligned}
+ B-w_0-w_1
+ &\ge T+2\lambda J-20k\lambda-w_1\\
+ &\ge T+2\lambda J-20k\lambda-o(k\lambda)-O(J)-o(T)\\
+ &\ge B/2\ge3 .
+\end{aligned}
+\end{equation}
+For the first line, the group tree uses at most $2k(\lambda+1)$ bits.
+We specify each active degree and, per factor, its type, two word
+addresses, two bit positions, $v$ and $b$. Each field uses at most
+$\lambda+2$ bits. We reject inconsistent fields. For the second line we count the routing bits below.
+The last line uses $T\ge100k\lambda$.
+
+\para{Nearby bits}
+A local group needs a record of $O(G)$ data bits. Set $H$ to the largest
+power of two at most $G/\lambda$. For degree $j_g$ request
+$\lceil j_g/H\rceil$ copies of this record. By Section~\ref{a:route}
+the copies have distinct ranks, cost $O(P)$ gates and fix $O(k)$ bits,
+since the total is $O(P/G+k/H)=O(P/G)$. Each interval is in a bounded
+number of original records. Reserve $H$ slots per copy. Rank and slot
+give the position $a$ by a shift and addition. Lemma~\ref{l:route}
+accesses the selected bits locally since $H=O(G/\log^4 G)$. This fixes
+$O(k\log^3G)=o(k\lambda)$ bits. The route depends only on the chosen term. We uncompute all copies
+of the input bits before $U$ and use the same route for the output bits.
+
+\para{Ordering the draws}
+Check adjacent integers within each copy for Eq.~\eqref{eq:factorial}.
+For groups using several copies, verify a sort of the headers by group
+and rank, carrying the first and last active integers as payload.
+Compare endpoints of consecutive copies of the same group. The test
+in Section~\ref{a:route} fixes one transcript for each draw, of length
+independent of the integers. A group with $j_g>H$ contributes $\lceil j_g/H\rceil\le2j_g/H$
+headers, so there are at most $2k/H$ among $O(P/G)$ slots. The cost is $O((P/G)\lambda^3)$ gates and
+$O((k/H)\lambda^3)=o(k\lambda)$ checked bits. The group with large
+exponents has consecutive slots, so adjacent comparisons suffice.
+Making $b$ copies of each $a$ for the geometric tests fixes $O(J)$
+bits by Section~\ref{a:route} and costs $O(P)$ gates.
+
+\para{Distant bits and scalar digits}
+At most $T/\ell\le P/\ell$ factors have $e_d\ge\ell$ or $v>\ell$. For these
+requests use Lemma~\ref{l:route} on the full strings, first compressing
+the active requests as in Section~\ref{a:route}. This fixes
+$O((T/\ell)\lambda^3)=o(T)$ bits. For the other scalar queries, give
+each consecutive set of $\Theta(\ell/\log^4\ell)$ slots the first
+$\ell$ digits of each scalar. The local reads fix $O(k\log^3\ell)=o(k\lambda)$
+bits and cost $O((P/\lambda)\log^4\ell+\ell)=O(P)$ gates.
+
+This proves Eq.~\eqref{eq:room}. Since $q,G,H$ are powers of two,
+addresses and exponents require only comparisons, shifts and additions.
+Sum signs and powers of $i$ modulo four, count the specified bits, apply
+Eq.~\eqref{eq:budget} and undo the work. We use a constant number of scans,
+sums and routing steps, each at the batch cost.
+\end{proof}
+
+\para{Generating the circuit}
+We have accounted separately for the small simulations and the
+high-precision arithmetic. To list the remaining gates, enumerate the
+trees, comparators and graph neighbors. Each gate and its incident wires
+take $\operatorname{polylog}P$ bit operations to specify.
+We can assign layers by scanning the circuit once per layer, sorting
+the incidences by wire in each scan. With $O(P)$ gates and $O(\log P)$
+layers this takes $\soft(P)$ bit operations.
+
+\partproof{Quasilinear classical preprocessing}{a:fast}
+The proof so far gives the optimal gate count and depth with polynomial
+preprocessing. Two classical calculations are expensive. We simulate
+circuits on $2q$-bit words in Section~\ref{a:width} and sum over $2^q$
+frequencies in Eq.~\eqref{eq:tail}. We now show how to avoid both costs
+while keeping the same quantum bounds.
+
+\begin{proof}[Proof of the quasilinear bound in Theorem~\ref{thm:main}]
+Let $p$ be the largest power of two at most $c\lambda$ and put $B=2^p$.
+We simulate Lemma~\ref{l:seed} only at widths $p$ and $4p$. Choosing the
+constant $c>0$ small enough makes this $2^{O(p)}$ cost at most $P^{1/4}$.
+
+\para{The product phases}
+We need the denominator $2^{2q}$ for Lemma~\ref{lem:short}, but the
+smaller circuits give us denominators $D(B-j)$ for fixed integers
+$D\ge1$ and $j\ge0$ (Section~\ref{a:local}). To see how these suffice,
+write $2^{2q}=B^h$ with $h=2q/p$ a bounded integer.
+Take $t=5h$ and choose rational numbers $v_1,\ldots,v_t$ satisfying
+$\sum_j v_j j^{\ell-1}=\id\{\ell=h\}$ for $1\le\ell\le t$.
+The Vandermonde matrix is invertible, so such numbers exist. The error is
+\begin{equation}\label{eq:interp}
+\begin{aligned}
+ \rho\deq 2^{-2q}-\sum_{j=1}^t\frac{v_j}{B-j}
+ &= B^{-h}-\sum_{\ell=1}^t B^{-\ell}
+                   \sum_{j=1}^t v_j j^{\ell-1}+O_t(B^{-t-1})\\
+ &=O_t(B^{-t-1}).
+\end{aligned}
+\end{equation}
+In the first line we expand each reciprocal in powers of $1/B$.
+In the second, only the term $B^{-h}$ survives in the sum.
+
+Take $D$ to be a common denominator of the $v_j$. For term $j$ multiply
+one input by $Dv_j$, reduce both modulo $D(B-j)$, apply the product
+phase and undo the arithmetic. This takes $O(q)$ gates per pair.
+Since $B^{-t}=2^{-10q}$, we have $|\rho|\le2^{-9q}$ for large $P$.
+Lemma~\ref{l:small} gives the remaining phase $\e(\rho\sum_i x_i y_i)$
+times $7/8$, which we remove by Eq.~\eqref{eq:cubic}.
+
+\para{The short transforms}
+To transform $p$-bit words we use Figure~\ref{fig:erase} with $s=p$
+and the product phases just obtained. We need the mean success
+probability $\bar p$ in Eq.~\eqref{eq:reader}. We keep it as a polynomial
+in $\zeta=\e(1/B)$ by simulating the reader on all $B$ labels.
+Indeed, each Fourier amplitude is a power of $\zeta$ divided by $\sqrt B$,
+and all gate entries lie in $\Z[\zeta,1/2]$. In each probability the
+normalization is $1/B$. Conjugate by reversing exponents and reduce them
+modulo $B$. Each of the $2^{O(p)}$ paths uses $O(p)$ gates, so the
+coefficients have $O(\lambda)$-bit numerators and a common denominator
+of the same length.
+
+We need only $O(\lambda)$ places of $\bar p$ to choose the cutoff $b$
+in Section~\ref{a:width}. The resulting $\gamma$ is a polynomial of the
+same form. Section~\ref{a:scalar} removes $\gamma^K$ without evaluating
+every term to $P$ places. For larger widths, split each word into at
+most $h$ subwords of $p$ bits and use Eq.~\eqref{eq:split} recursively.
+Each subword couples to the whole remaining suffix. Padding shorter
+transforms as in Section~\ref{sec:block} gives all widths up to $2q$
+with a constant number of batches.
+
+\para{The offsets}
+Section~\ref{a:loss} gives the scalar $\tfrac78(1-\Delta)^{-(g-1)}$
+in a zero block to error $\rate$. Multiplying Eq.~\eqref{eq:erase}
+by this block leaves $(7/8)^2F$. The factor is known and exceeds $1/2$,
+so we finish by Eq.~\eqref{eq:cubic}.
+
+\para{Cost}
+As we show next, each batch has error $\rate$ and takes $\soft(P)$ bit
+operations to generate. The number of batches is constant, so summing
+over the calls in Section~\ref{sec:block} gives the claimed bound.
+\end{proof}
+
+\partproof{Product phases for nearby moduli}{a:local}
+For $m=D(B-j)$ we use the two checks of Section~\ref{a:batch}.
+We must handle two changes. The modulus $m$ need not be a power of
+two, and the shorter phase circuit gives less accuracy.
+
+\para{Uniform labels}
+To prepare a uniform label modulo $m$, start with a uniform integer
+below $R_0=P^{300}$. Flag the last $R_0\bmod m$ values on a separate
+qubit. The unflagged part has squared norm
+$\beta=1-(R_0\bmod m)/R_0=1-O(P^{-299})$. Conditioned on a zero flag,
+the quotient and remainder are independent and uniform. We use the
+remainder as the label and retain the quotient.
+
+\para{One Fourier coefficient}
+Write $A(x,v)$ for the diagonal zero-block entry of the $4p$-bit
+phase circuit of Lemma~\ref{l:seed}. For $T_0=\lfloor B^4/m\rfloor$,
+$x,y<m$ and some constant $\alpha>0$,
+\[
+ |A(x,T_0y)-\e(xy/m)|
+ \le |A(x,T_0y)-\e(xT_0y/B^4)|+2\pi m^2/B^4
+ =O(P^{-\alpha}).
+\]
+Here we rounded $B^4/m$ down and used $p=\Theta(\log P)$.
+By Fourier orthogonality the coefficient of label $z$ is
+\begin{equation}\label{eq:bzy}
+ a_z(y)\deq\frac1m\sum_{x<m}\e(-xz/m)A(x,T_0y)
+ =\id\{z=y\}+O(P^{-\alpha}).
+\end{equation}
+
+\para{Comparing labels}
+On input $\ketf m z$, subtract the uniform label $x$, apply the inverse
+phase circuit at $(x,T_0y)$, copy the rejection flag and undo the
+uniform preparation. The amplitude for all test qubits to be zero is
+\[
+ \frac{\lfloor R_0/m\rfloor}{R_0}\sum_{x<m}\e(xz/m)\overline{A(x,T_0y)}
+ =\beta\,\overline{a_z(y)} .
+\]
+The copied flag excludes the incomplete cycle, and each complete cycle
+contributes the same sum by Eq.~\eqref{eq:bzy}.
+Thus the test errs with probability $O(P^{-\alpha})$, decreasing $\alpha$
+if needed. A majority of a constant odd number of fresh tests gives an
+acceptance probability $Q_z(y)$ within $P^{-400}$ of $\id\{z=y\}$.
+We flag rejection and undo these tests.
+
+\para{Preparing a label}
+Apply the forward phase to a uniform label $x$ and check for $y$ as above.
+Omitting the common quotient state, the component with all flags and
+other auxiliary registers zero is
+\begin{equation}\label{eq:prepare}
+ v_y=\sqrt\beta\sum_{z<m}a_z(y)Q_z(y)\ketf m z,\qquad
+ r_y\deq\|v_y\|^2=\beta\sum_{z<m}|a_z(y)|^2 Q_z(y)^2
+ =1-O(P^{-\alpha}).
+\end{equation}
+The first equality uses Eq.~\eqref{eq:bzy} and the zero block of the
+test. The norm follows by orthogonality. The component perpendicular
+to $\ketf m y$ has norm at most $P^{-400}$, since $\sum_z|a_z(y)|^2\le1$.
+
+To raise the squared norm $r$ without changing the direction, scale the
+vector by $1/2$ and apply the state preparation step of Section~\ref{a:tools}.
+The deficit squares at every step,
+\[
+ 1-r_{\rm new}=1-r(3-r)^2/4=(1-r)^2(4-r)/4\le(1-r)^2 .
+\]
+After a constant number of steps the probability $\prep y$ of label $y$
+and clean auxiliary registers, apart from the quotient, is at least $1-P^{-100}$.
+
+\para{Two checks}
+Let $\mu=m^{-1}\sum_{y<m}\prep y$. The first check allows its quotient
+registers to be arbitrary. The second requires all the first circuit's
+auxiliary qubits to return to zero and the new uniform labels to be valid.
+Thus Eq.~\eqref{eq:second} gives the common factor
+\begin{equation}\label{eq:general}
+ \beta^K\left(\frac1{m^K}\sum_u\prod_i \prep{u_i}\right)^2
+ =(\beta\mu^2)^K .
+\end{equation}
+
+\para{Arithmetic}
+All these operations cost $O(\lambda)$ gates per word. Indeed,
+for $B-j>j^4$ the geometric expansion gives
+\[
+ T_0=\left\lfloor\frac{B^4}{D(B-j)}\right\rfloor
+ =\left\lfloor\frac{B^3+jB^2+j^2B+j^3}{D}\right\rfloor.
+\]
+Thus $DT_0$ is a sum of four shifted constants minus a known remainder
+below $D$. To multiply by $T_0$, use shifts and fixed-integer arithmetic.
+To divide by $m$, divide first by $D$, then by $B-j$ in base $B$. Each step divides $Br+b$ with $r<B-j$, $b<B$.
+The quotient is $r+\lfloor(jr+b)/(B-j)\rfloor$, whose second term is
+bounded. Recombine both remainders. There are only $O(\lambda/p)=O(1)$ digits.
+
+\para{Computing the scalar}
+For $\zeta=\e(1/(8m))$, Eqs.~\eqref{eq:bzy}--\eqref{eq:prepare}
+give $\mu$ as a rational polynomial in $\zeta$. Indeed, the phase
+circuit entries lie in $\Z[\e(1/8),1/2]$. Conjugate by reversing
+exponents and reduce them modulo $8m$. The majority probability is a polynomial
+in $\beta^2|a_z(y)|^2$. At each amplification the squared norm and
+squared target amplitude acquire the same factor $(3-r)^2/4$.
+This computes $\prep y$ without square roots. The coefficients have a common
+denominator and numerators of $O(\lambda)$ bits since the number of
+products in succession is constant. Direct polynomial arithmetic over all
+$x,y,z$ takes $O(2^{5p}\operatorname{poly}(\lambda))$ time. Choose $c$
+so that $8m\le P^{1/100}$. Then Section~\ref{a:scalar} removes
+$(\beta\mu^2)^K$ in Eq.~\eqref{eq:general} at the batch cost.
+
+\partproof{Removing the common amplitude of a batch}{a:scalar}
+We have reduced two calculations to the same problem. The product phases
+give the scalar $(\beta\mu^2)^K$ in Eq.~\eqref{eq:general}, and the
+short transforms give $\gamma^K$ in Section~\ref{a:fast}. Both have
+the following form.
+
+\begin{lemma}\label{l:power}
+Let $a=A(\zeta)$ satisfy $|1-a|\le P^{-90}$, where $\zeta=\e(h/N)$
+for given integers $0\le h<N=P^{O(1)}$. Suppose $A$ has degree
+$d\le P^{1/100}$ and rational coefficients with $O(\lambda)$-bit
+numerators and a common $O(\lambda)$-bit denominator. For $1\le K=O(P)$
+we can implement a scalar zero block $(7/8)^2 a^{-K}$ to error $\rate$
+at the batch cost, with $\soft(P)$ classical bit operations.
+\end{lemma}
+
+For $\beta\mu^2$ we reduce powers modulo $8m$ with $m$ the word modulus
+of Section~\ref{a:local}. For $\gamma$ we reduce them modulo $2^p$.
+In both cases we remove the remaining factor $(7/8)^2$ by Eq.~\eqref{eq:cubic}.
+
+\begin{proof}
+We evaluate the polynomial at a nearby dyadic point and correct the
+difference in superposition. This avoids computing each of its $d+1$
+terms separately to $P$ places.
+
+\para{The expansion}
+Set $\ell=\lambda^4$. Choose a dyadic $\zeta_0$ with $O(\ell)$ bits within
+$2^{-10\ell}$ of $\zeta$ and compute $A(\zeta_0+x)=\sum_{j=0}^d b_jx^j$
+exactly. Put $t=2^{2\ell}(\zeta-\zeta_0)$ and $U_j=-2^{-\ell j}b_j/b_0$.
+With this choice each power of $t$ carries a factor $2^{-\ell}$,
+\[
+ \delta\deq1-a/b_0=-\sum_{j=1}^d(b_j/b_0)(\zeta-\zeta_0)^j
+             =\sum_{j=1}^d2^{-\ell j}U_j t^j .
+\]
+We can now expand the desired scalar as
+\begin{equation}\label{eq:series}
+\begin{aligned}
+ a^{-K}
+ &= b_0^{-K}(1-\delta)^{-K}\\
+ &= b_0^{-K}
+ \left(1+\sum_{h\ge1}\ \sum_{1\le i_1\le\cdots\le i_h\le K}\delta^h\right).
+\end{aligned}
+\end{equation}
+In the first line we factor out $b_0$. In the second,
+the weakly increasing indices specify which of $K$ geometric series
+supplies each factor. We have $|t|,|U_j|<1/2$ for large $P$. Indeed,
+the binomial theorem gives $|b_j|\le P^{O(1)}(d+1)^{j+1}$, so
+$|b_0-a|\le2^{-9\ell}$. In particular $b_0^{-K}=1+o(1)$.
+
+\para{The classical calculation}
+Compute $(7/8)b_0^{-K}$ to $3P$ places by repeated squaring with
+$O(\lambda)$ guard bits. The sum of the absolute real and imaginary
+parts is below one, so we implement
+this scalar as an average of $1,-1,i,-i$ by dyadic cutoffs. Split any
+unused probability equally between $1$ and $-1$. To obtain $t$ to the
+same precision, compute $\zeta$ to $3P+2\ell$ places before shifting. The $U_j$
+have a common real denominator $D$ of $O((d+1)\ell)$ bits, obtained by
+clearing the shifted denominators and multiplying by the conjugate of
+the numerator of $b_0$. Write
+\[
+ U_j=\frac{D U_j}{2^{\lfloor\log D\rfloor}}\,
+     \frac{2^{\lfloor\log D\rfloor}}{D}.
+\]
+The first factor is dyadic of modulus below one. Only the common second
+factor needs a further $3P$-place approximation. The shift and this table
+cost $O((d+1)^4\operatorname{poly}(\lambda))$ bit operations by ordinary
+arithmetic. A constant number of long evaluations and divisions cost
+$\soft(P)$ bit operations by fast arithmetic~\cite[Chap.~4]{bz}.
+
+\para{The circuit}
+After expanding each $\delta$ in Eq.~\eqref{eq:series}, group the terms
+by the total degree $D'=j_1+\cdots+j_h$ in $t$. For each composition of
+$D'$ there are at most $K^h$ choices of indices, so the discarded weight is at most
+\[
+ \sum_{D'>P/\ell}\sum_{h=1}^{D'}\binom{D'-1}{h-1}K^h 2^{-\ell D'}
+ \le\sum_{D'>P/\ell}(2K)^{D'}2^{-\ell D'}=\rate .
+\]
+Here each $j_r\ge1$, so we choose $h-1$ cuts among $D'-1$ gaps.
+Rounding the bounded factors costs $\rate$ as well, by replacing them
+one at a time and summing the same geometric bound with a factor $O(D'2^{-3P})$.
+
+Use a run of $j$ slots for $U_jt^j$. Every slot supplies $t$ and the
+first also supplies the two factors of $U_j$. Specify $D'$, the run starts and the weakly
+increasing indices. The run lengths determine the degrees.
+For each dyadic factor
+choose a real or imaginary part and a digit position $v$ in its absolute
+value, starting with $v=0$ for the units digit. Require the digit to
+be one and apply the corresponding signed power of $i$.
+Read the $O(P)$-bit tables by Lemma~\ref{l:route}. In Eq.~\eqref{eq:budget} the exponent is
+$B=\ell D'+\sum v$ and the $O(D')$ queries and all other choices fix
+$w=O(D'\lambda^3)$ bits. Thus $B-w\ge3$ for nonconstant terms.
+This implements $(7/8)(1-\delta)^{-K}$ at the batch cost, proving the lemma.
+\end{proof}
+
+\partproof{Recovering the discarded offset amplitude}{a:loss}
+To remove $(1-\Delta)^{g-1}$ in Eq.~\eqref{eq:erase} we again use
+Eq.~\eqref{eq:series}. We first express $\Delta$ itself as a sum of
+small terms using only $q$-bit product phases.
+
+\begin{lemma}\label{l:loss}
+We can implement $(7/8)(1-\Delta)^{-(g-1)}$ as a zero block with error
+$\rate$ at the batch cost, with $\soft(P)$ classical bit operations.
+\end{lemma}
+\begin{proof}
+Put $H=M^{1/4}$. For a uniform signed frequency $k$ write $z=\e(k/M)$
+and define
+\[
+ A(z)=\frac1H\sum_{b<H}z^b,\qquad
+ C(z)=\frac1{H^2}\sum_{0\le b<j<H}z^b .
+\]
+On the discarded frequencies $|k|\ge W$, the geometric sum gives
+$|A(z)|\le M/(2HW)=M^{-1/8}/2$. From $1-A(z)=H(1-z)C(z)$ we obtain
+\begin{equation}\label{eq:loss}
+\begin{aligned}
+ \Delta
+ &=\frac1W\E_k\id\{|k|\ge W\}\left|\frac{1-z^W}{1-z}\right|^2\\
+ &=\frac{4H^2}{W}\E_k\id\{|k|\ge W\}
+      \left|\frac{1-z^W}{2}\right|^2 \frac{|C(z)|^2}{|1-A(z)|^2}\\
+ &=\frac{4H^2}{W}\sum_{a,b\ge0}\E_k\id\{|k|\ge W\}
+      \left|\frac{1-z^W}{2}\right|^2|C(z)|^2 A(z)^a\overline{A(z)}^{\,b}.
+\end{aligned}
+\end{equation}
+In the first line we use Eq.~\eqref{eq:tail}, taking the summand to be
+zero off the discarded set. In the second we substitute the identity
+above, obtained by summing $1-z^j$ for $j<H$. In the third we expand
+both inverse factors in convergent geometric series.
+
+We obtain $A(z)$ by choosing $b<H$ uniformly and applying $\e(kb/M)$.
+For $C(z)$ choose $j<H$ independently and also require $b<j$.
+For $(1-z^W)/2$ choose between $1$ and $-z^W$ with equal probability.
+For conjugates negate the phase.
+
+\para{Truncating the series}
+In Eq.~\eqref{eq:series} each occurrence of $\Delta$ contributes
+a pair $(a_i,b_i)$ from Eq.~\eqref{eq:loss}. For $h$ occurrences put
+$D=\sum_{i=1}^h(1+a_i+b_i)$. A term has modulus at most
+$(4H^2/W)^h(M^{-1/8}/2)^{D-h}\le M^{-D/8}$.
+
+Give occurrence $i$ a run of $1+a_i+b_i$ slots. The first slot supplies
+the numerator and both $C$ factors, the next $a_i$ supply $A$ and the
+last $b_i$ supply $\overline A$. Each slot is therefore either a start
+with one of $g-1$ indices or one of two continuations. The total weight
+discarded beyond $P/q$ slots is at most
+$\sum_{D>P/q}(g+1)^D M^{-D/8}=\rate$ since $q\ge1024\lambda$.
+
+\para{Choosing a term}
+Specify $D$ in $\lambda$ bits and the run starts by the tree of
+Section~\ref{a:terms}. At each start specify the weakly increasing
+index and $a_i$ in $\lambda$ bits each. The run length gives $b_i$,
+which must be nonnegative. A prefix scan distributes the frequency
+and the starting position to each slot in the run. In Eq.~\eqref{eq:budget},
+\[
+ B=(3q/8-2)h,\qquad w\le\lambda+4h\lambda,\qquad 3\le B-w\le P .
+\]
+Indeed $4H^2/W=2^{2-3q/8}$ and the draws inside each expectation
+already carry their probabilities. The $O(P/q)$ product phases take
+a constant number of batches by Section~\ref{a:fast}, with total error
+$\rate$. The scans and comparisons have the same cost.
+\end{proof}
+
+\partproof{Lower bounds on the gate count and depth}{app:lower}
+We allow arbitrarily many auxiliary qubits initialized to zero. For
+the controlled QFT we fix the control to $\ket1$. We first bound the
+number of gates needed to prepare just one output qubit accurately.
+
+\para{A test on one qubit}
+On input $\ket{2^{n-4}}$ the least significant output qubit should be
+$\ket f=(\ket0+\e(1/16)\ket1)/\sqrt2$. Let $q$ be the probability of
+observing $Q=I-\ket f\bra f$ on this qubit. The ideal probability is
+zero, so $q\le\eps/2$.
+
+We derive a lower bound on $q$ that also applies to the conditional
+outputs in Section~\ref{app:tcount}. Write the joint output as
+$\ket v/\sqrt p$, where $p=\braket{v|v}>0$. Since $\tan(\pi/8)=\sqrt2-1$,
+\[
+ A\deq X+(\sqrt2-1)Y=\sqrt D\,(I-2Q),\qquad D=4-2\sqrt2,\qquad
+ a\deq\bra v A\ket v=\sqrt D\,p(1-2q).
+\]
+A prime denotes the substitution $\sqrt2\mapsto-\sqrt2$ in
+$\mathbb Q(\sqrt2)$. Suppose that for an integer $k\ge0$,
+\begin{equation}\label{eq:arithtest}
+ (\sqrt2)^k p,\ (\sqrt2)^k a\in\Z[\sqrt2],\qquad (a')^2\le D'(p')^2 .
+\end{equation}
+Then, putting $z=2^k(Dp^2-a^2)$, we have
+\begin{equation}\label{eq:shared}
+\begin{aligned}
+ q&\ge q(1-q)=\frac{Dp^2-a^2}{4Dp^2}\\
+  &\ge\frac{(Dp^2-a^2)(D'(p')^2-(a')^2)}{4DD'p^2(p')^2}\\
+  &=\frac{zz'}{32\cdot4^k p^2(p')^2}
+   \ge\frac{1}{32\cdot4^k p^2(p')^2}.
+\end{aligned}
+\end{equation}
+In the first line we substitute $a$. In the second we multiply by
+$1-(a')^2/(D'(p')^2)\in[0,1]$ using Eq.~\eqref{eq:arithtest}.
+In the last line $DD'=8$ and $zz'$ is a nonnegative integer since
+$z\in\Z[\sqrt2]$. It cannot vanish, since $D=(a/p)^2$ would make
+$DD'$ the square of a rational number.
+
+\para{Counting gates}
+For a circuit of $g$ gates over $\{H,T,\CNOT\}$ we have $p=1$.
+After combining consecutive powers of $T$ as described below, let
+$k$ count the odd powers that can affect our test. We obtain
+\begin{equation}\label{eq:costlower}
+ \frac\eps2\ \ge\ q\ \ge\ \frac{1}{32\cdot4^k}\ \ge\ 2^{n-g-6},
+ \qquad g\ge \max\{n,n+\log(1/\eps)-5\}.
+\end{equation}
+For the second inequality we verify Eq.~\eqref{eq:arithtest} by propagating
+$A$ backwards in the Pauli basis~\cite{gkmr}. Clifford gates, including
+even powers of $T$, permute signed Pauli strings. An odd power fixes
+$I,Z$ and maps $X,Y$ to combinations $(\pm X\pm Y)/\sqrt2$.
+The input Pauli expectations are $0,\pm1$, giving the denominator bound.
+Conjugating the coefficients replaces each odd power $T^j$ by $ZT^j$.
+Thus $a'$ is the expectation of $A'=X-(\sqrt2+1)Y$ in a physical state,
+so $|a'|\le\sqrt{D'}$.
+
+For the last inequality, mark each Hadamard on its wire and each CNOT
+on its target. On input $\ket{0^n}$ an unmarked output wire stays in
+$\ket0$. Since the ideal output is $\ketp^{\otimes n}$, this would change
+the probability of reading one by $1/2>\eps/2$. Thus we have $s\ge n$ marks.
+
+Between marks, $T$ commutes with every gate on its wire, so we combine
+all its powers. Before the first mark they give only a global phase on
+basis inputs. After the last mark only those on the tested wire affect
+$q$. Each odd power uses one of at most $s-n+1$ relevant intervals and
+one of the $g-s$ original $T$ gates. Thus $2k\le(s-n+1)+(g-s)=g-n+1$,
+proving Eq.~\eqref{eq:costlower}. With joint error $\eps/2$ we even
+have $q\le\eps^2/4$, giving $g\ge n+2\log(1/\eps)-4$.
+
+\para{Depth}
+Propagating $A$ backwards through $j$ layers reaches at most $2^j$
+wires. Counting just the $T$ gates we encounter in $d$ layers gives
+$k\le\sum_{j=0}^{d-1}2^j=2^d-1$. Equation~\eqref{eq:shared} with $p=1$
+then gives $\log(1/\eps)\le2k+4$.
+
+\para{Arbitrary one- and two-qubit gates}
+Set $m=\lfloor n/2\rfloor$. We adapt the argument of Cleve and
+Watrous~\cite[Sec.~6]{cw} to every $\eps<1$.
+On the three inputs $F_{2^n}\ket x$ with $x=0,1,2^m$, the ideal outputs
+are $\ket{-x\bmod 2^n}$. Reading any of the $m$ least significant bits
+and any of the remaining bits, in that order, gives $00,11,01$, respectively.
+
+For $x=2^a$ the input phases in turns are $2^{a-j}$, $1\le j\le n$.
+Keeping only $a<j\le a+6$ changes the vector by at most
+$2\pi\sum_{l>6}2^{-l}<1/6$. The modified inputs differ on at most
+twelve wires. If these wires influence fewer than $m$ outputs, we can
+choose both bits outside their influence. Their common distribution must give
+each of the three outcomes probability at least $1-\eps/2-1/6>1/3$,
+a contradiction.
+
+Each two-qubit gate adds at most one affected wire and each layer at
+most doubles their number. Thus even with free single-qubit gates
+we need at least $m-12$ two-qubit gates and $\log(m/12)$ layers.
+This proves optimality for $\log(1/\eps)=O(n)$. Over $\{H,T,\CNOT\}$,
+combining the two depth bounds gives $d\ge\log(n+\log(1/\eps))-O(1)$.\hfill$\square$
+
+\partproof{Optimal expected \texorpdfstring{$T$}{T}-count}{app:tcount}
+Clifford gates, auxiliary qubits in stabilizer states, Pauli measurements
+and classical feedforward are free. We require almost sure termination
+and count all $T$ and $T^\dagger$ gates, including discarded attempts.
+For each input we average over the measurement outcomes and any
+classical randomness, then take the worst case over inputs.
+
+\begin{proof}[Proof of Theorem~\ref{thm:tcount}]
+Theorem~\ref{thm:main} gives the upper bound on every run.
+Let $\bar t$ be the expected $T$-count $t$ over the uniform input
+$\ket x$, the measurement outcomes and the classical randomness. We show that
+\begin{equation}\label{eq:expected}
+ \log(1/\eps)\le12\bar t+4,\qquad n\le16\bar t+66 .
+\end{equation}
+For the precision bound we use the same angle $\pi/8$ at every accuracy.
+Beverland et al.~\cite[Theorem~5.2]{bchk} give a lower bound for
+a single-qubit unitary and Zhang et al.~\cite[Proposition~14]{ztk} for
+a rotation through a dyadic fraction of a turn. In both results the
+choice of unitary can depend on $\eps$.
+
+\para{The output of one run}
+For a pure stabilizer input, fix the classical randomness and a
+terminating sequence of outcomes of positive conditional probability.
+Measuring discarded qubits in the computational basis makes the conditional
+output pure and leaves the average unchanged.
+Up to normalization the output is
+\begin{equation}\label{eq:stabilizer}
+ \ket v=(I\otimes b^{\otimes t})\ket{\sigma},
+ \qquad b=\bra0+\e(1/8)\bra1 ,
+\end{equation}
+where $\ket{\sigma}$ is a normalized stabilizer state on $n+t$ qubits.
+Indeed, a CNOT onto a fresh zero followed by contraction with $b$ applies
+$T$ to the control~\cite{bg}. For $T^\dagger$ use also the Clifford
+$T^{-2}$. We can postpone all contractions to the end of the run.
+The remaining operations preserve stabilizer states for fixed outcomes.
+We use this representation only to describe the output and average with
+the original probabilities.
+
+\para{Dependence on the precision}
+We apply the one-qubit test to half the inputs. For odd $x$, qubit
+$n-4$ (numbering from zero on the right) has phase angle $\pi x/8$. Since $x\equiv\pm1\bmod4$,
+applying $X$ if needed and a power of $T^2$ takes the ideal qubit to
+$\ket f$ of Section~\ref{app:lower}, up to a global phase. With $q$ the probability of failing this test,
+\begin{equation}\label{eq:tcost}
+ \eps/2\ \ge\ \E[q\mid x]\ \ge\ \tfrac1{32}\E[2^{-6t}\mid x]
+ \ \ge\ \tfrac1{32}\,2^{-6\E[t\mid x]} .
+\end{equation}
+The first inequality follows from the diamond-norm guarantee.
+For the second, use Eq.~\eqref{eq:shared} with $k=t$ and the vector
+in Eq.~\eqref{eq:stabilizer}, including the final Clifford. Expanding $b^\dagger b=I+(X-Y)/\sqrt2$ gives the denominators in
+Eq.~\eqref{eq:arithtest}. Conjugation replaces $b$ by
+$\bra0-\e(1/8)\bra1$ and $A$ by $A'$. Both bras have norm $\sqrt2$, so $p=\braket{v|v}$ and its conjugate
+$p'$ are at most $2^t$, and $|a'|\le\sqrt{D'}p'$. Thus
+$4^t p^2(p')^2\le2^{6t}$ in Eq.~\eqref{eq:shared}.
+The last inequality follows by convexity of $2^{-6t}$. Taking logarithms
+and averaging over odd $x$ gives $\log(1/\eps)\le6\E[t\mid x\text{ odd}]+4
+\le12\bar t+4$.
+
+\para{Dependence on the number of qubits}
+Write $r_P(\psi)=\bra\psi P\ket\psi$ for the expectation of a Pauli string
+$P\in\{I,X,Y,Z\}^{\otimes n}$ on $\ket\psi=\ket v/\|v\|$.
+The set $L=\{P:r_P(\psi)\ne0\}$ has size at most $2^{n+t}$.
+Indeed, expanding $P\otimes(b^\dagger b)^{\otimes t}$ in the Pauli basis
+gives at least one $Q$ with $r_{P\otimes Q}(\sigma)\ne0$ for every
+$P\in L$. There are exactly $2^{n+t}$ such pairs since the Pauli
+expectations of $\ket\sigma$ are $0,\pm1$ and their squares sum to
+$2^{n+t}$ by orthogonality.
+
+Let $N=2^n$, $\ket{\phi_x}=F_N\ket x$ and $f_x=|\braket{\phi_x|\psi}|^2$.
+The ideal output is a product of qubits with phase angles
+$\theta_j=2\pi x2^j/N$, starting at the least significant bit $j=0$.
+Put $s_x=\sum_{j=0}^{n-1}(1-\cos(4\theta_j))/8$. Using the fourth
+moment of the Pauli expectations~\cite{loh}, we find
+\begin{equation}\label{eq:fourth}
+\begin{aligned}
+ f_x^4
+ &=\left(\frac1N\sum_{P\in L}r_P(\psi)r_P(\phi_x)\right)^4\\
+ &\le\left(\frac1N\sum_{P\in L}r_P(\phi_x)^2\right)^2\\
+ &\le\frac{2^t}{N}\sum_P r_P(\phi_x)^4\\
+ &=2^t\prod_{j=0}^{n-1}\frac{1+\cos^4\theta_j+\sin^4\theta_j}{2}
+ \le 2^t e^{-s_x}.
+\end{aligned}
+\end{equation}
+In the first line we expand both states in the Pauli basis.
+In the next two lines we apply Cauchy--Schwarz, first using
+$\sum_P r_P(\psi)^2=N$ and then $|L|\le N2^t$. In the last line the
+sum factors over qubits. Each factor is $1-(1-\cos(4\theta_j))/8$,
+so the bound follows from $1-u\le e^{-u}$.
+
+Averaging over the inputs and runs now gives
+\[
+ \frac{n-2}{16}=\tfrac12\E_x s_x
+ \le\E[s_x f_x]\le\E[t f_x+4(1-f_x)]\le\bar t+4 .
+\]
+Indeed, $\cos(4\theta_j)$ averages to zero for $j<n-2$ and equals one
+otherwise. The first inequality uses $\E[f_x\mid x]\ge1-\eps/2$,
+the probability of projecting onto the ideal output. For the second,
+Eq.~\eqref{eq:fourth} gives
+$f_x(1+(s_x-t)/4)\le f_x e^{(s_x-t)/4}\le1$. The last uses $0\le f_x\le1$. This proves Eq.~\eqref{eq:expected}.
+
+\para{Small inputs}
+To absorb the constants in Eq.~\eqref{eq:expected} we need a positive
+lower bound on $\bar t$ for every $\eps<1$. For $n\ge67$ we already have
+$\bar t\ge1/16$. For $4\le n\le66$ we exhibit a stabilizer input on
+which the probability $\delta$ of using at least one $T$ or $T^\dagger$
+exceeds $3/128$. This probability is linear in the input state.
+Averaging over any orthonormal basis gives the maximally mixed state,
+so choosing a basis containing our input yields $\bar t\ge2^{-n}\delta$.
+
+Prepare the four most significant qubits in
+$\ket u=\tfrac14\sum_{x<16}(-1)^{x_2x_1+x_3x_0+x_3x_1}\ket x$,
+where $x=\sum_{j=0}^3 2^jx_j$, using three controlled $Z$ gates on
+$\ketp^{\otimes4}$. Set the remaining qubits to zero. The ideal output is
+$\ketp^{\otimes(n-4)}\otimes\ket\phi$ with $\ket\phi=F_{16}\ket u$.
+Projecting onto this output gives
+\[
+ 1/2<1-\eps/2\le\Pr[\text{ideal output}]
+ \le \delta+\max_h|\braket{\phi|h}|^2\le\delta+61/128 ,
+\]
+where $\ket h$ ranges over pure four-qubit stabilizer states. Indeed,
+on a run with $t=0$, projecting the first $n-4$ output qubits onto
+$\ketp^{\otimes(n-4)}$ either fails or leaves a stabilizer state.
+
+For the last inequality, expand in the Pauli basis as in Eq.~\eqref{eq:fourth},
+\[
+ |\braket{\phi|h}|^2\le\frac1{16}\sum_{P:r_P(h)\ne0}|r_P(\phi)|
+ \le\frac{1+8/2+7\cdot3/8}{16}=\frac{61}{128}.
+\]
+The $16$ Paulis in the sum commute, since they stabilize $\ket h$
+up to signs. Apart from the identity, the only
+ones with $|r_P(\phi)|>3/8$ are the following eight anticommuting pairs.
+At most one from each pair can occur, each contributing at most $1/2$.
+\[
+ \begin{array}{cccc}
+ (IZZX,XIZZ)&(ZZXZ,IXIZ)&(IZYY,XZIX)&(IYIZ,XXIZ)\\
+ (XIZI,XIXI)&(XIXZ,XZXX)&(YIXZ,XYIZ)&(YXXI,YYXI)
+ \end{array}
+\]
+To check the list, write $P=X^aZ^b$ up to phase with four-bit masks
+$a,b$ in decreasing order of significance. For $\phi_y=\braket{y|\phi}$,
+evaluate $|\sum_{y<16}(-1)^{b\cdot y}\overline{\phi_{y\oplus a}}\phi_y|$
+for $0\le a,b<16$ using Eq.~\eqref{eq:qft}. The listed absolute values
+are $1/2$, $(2\sqrt2+\sqrt{4-2\sqrt2})/8$ and $(2+\sqrt2)/8$ with
+multiplicities $6,8,2$, respectively.
+
+Thus $\delta>3/128$, giving $\bar t>2^{-66}\cdot3/128$ in the remaining
+cases. Together with Eq.~\eqref{eq:expected} this proves
+$\bar t=\Omega(n+\log(1/\eps))$.
+\end{proof}
+
+\end{document}

@@ -1,3 +1,6 @@
 /.scratch/
 /.lake/
 .DS_Store
+/arXiv/*/paper/build/
+/Hexagon/*/paper/build/
+/arXiv/*/checks/__pycache__/

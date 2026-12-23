@@ -1,0 +1,14 @@
+Parallel layers checked on 45 layouts incl. shorter final blocks, full Weyl twirl for n<=4
+Local phase commutators 392 largest scaled squared error 4.724929
+Delayed measurements with entangled reference 2 96 branches 1.94e-17
+Delayed measurements with entangled reference 4 1536 branches 1.30e-18
+Delayed measurements with entangled reference 8 24576 branches 8.61e-20
+All Griffiths-Niu bras checked up to width 9 1.67e-16
+Amplified comparison rotations 900 max isometry error / 2^(-k) 2.404294
+Dyadic digit injections, including the all-failure history, passed
+Adversarial and exhaustive balancing tests passed
+Potential requests: 32768 outcome tables. Conditional bias and all padded binomial counts verified.
+Register deadlines: 69904 fair-bit streams. Both bounds verified.
+Parallel schedules: 168 including {'complete': 100, 'deadline': 43, 'depleted': 25}. No cap exceeded.
+Parallel Hamming weight: 1 to 1024 inputs. Sum, widths, compression and total bit work verified.
+Signed phase gradients: 177212 two-word reads matched exact truncation.

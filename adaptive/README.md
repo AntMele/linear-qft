@@ -4,6 +4,10 @@
 
 This folder contains the Lean 4 proofs for the adaptive QFT by Antonio Anna Mele, Jens Eisert and Lennart Bittel.
 
+[**Manuscripts**](../arXiv/) · [V1](../arXiv/V1/) · [V2 submitted](../arXiv/V2/) · [V3 experimental](../arXiv/V3_experimental/)
+
+These proofs cover Theorem I.1 and Section V. The additional logarithmic-depth result in V3 has a [written proof](../arXiv/V3_experimental/paper/v3_QFT_A.pdf#page=22) and [numerical checks](../arXiv/V3_experimental/checks/).
+
 **Unitary companion.** In [Optimal Approximate Quantum Fourier Transform](https://hexagonmath.org/2612.05861v2), a unitary circuit achieves linear size and logarithmic depth at diamond-norm error $2^{-n}$. See the [Hexagon v2 paper](../hexagon-v2/paper/optimal-qft.pdf) and its [Lean proofs](../hexagon-v2/lean/).
 
 **[Check the entire adaptive proof](#verification)** · [Proof map](docs/ProofMap.md) · [Clifford+T compilation](prove2me/)
@@ -46,7 +50,7 @@ To check **Theorem I.1, all seven lemmas and the Section V Clifford+T proof**, r
 
 The [script](../check-adaptive.sh) selects Lean 4.24.0 for the main proof and Lean 4.33.1 for the [Clifford+T proof](prove2me/). It prints `All adaptive QFT checks passed.` only after both checks succeed.
 
-To check just the main proof, run `lake exe cache get && ./scripts/check.sh` inside `adaptive/`. The [proof map](docs/ProofMap.md) links each result to its Lean statement. The adaptive manuscript is maintained separately.
+To check just the main proof, run `lake exe cache get && ./scripts/check.sh` inside `adaptive/`. The [proof map](docs/ProofMap.md) links each result to its Lean statement. The [adaptive archive](../arXiv/) contains the manuscripts for all three versions.
 
 ### How to check this without knowing Lean
 

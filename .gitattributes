@@ -9,3 +9,5 @@
 /hexagon-v2/paper/*.tex -text
 /hexagon-v2/paper/*.bib -text
 /hexagon-v2/paper/*.pdf -text
+/arXiv/*/paper/* -text
+/Hexagon/*/paper/* -text
