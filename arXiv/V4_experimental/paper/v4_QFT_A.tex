@@ -164,7 +164,7 @@
 \date{\today}
 
 \begin{abstract}
-The quantum Fourier transform is a ubiquitous subroutine in quantum algorithms, yet the optimal gate complexity of approximating it has remained unknown. Here we give an adaptive circuit that approximates the $n$-qubit quantum Fourier transform to any fixed inverse-polynomial accuracy in diamond norm using $\Theta(n)$ elementary quantum operations, which is asymptotically optimal. The algorithm has near-linear classical runtime. \qftmark{abstract-first}With $O(n)$ auxiliary qubits, we achieve the same gate count in $O(\log n)$ quantum depth even over Clifford+$T$.\qftmark{abstract-last} \qftmark{star-abstract-first}With unrestricted classical processing, we further reduce the quantum depth to $O(\log^* n)$ while retaining the linear gate and qubit counts.\qftmark{star-abstract-last} Our construction teleports the transform by injecting smaller QFT Choi states on $O(\log n)$ qubits each, which we prepare at linear quantum cost by combining the cheaper preparation of imperfect copies with error correction, classical decoding, and recycling.
+The quantum Fourier transform is a ubiquitous subroutine in quantum algorithms, yet the optimal gate complexity of approximating it has remained unknown. Here we give an adaptive circuit that approximates the $n$-qubit quantum Fourier transform to any fixed inverse-polynomial accuracy in diamond norm using $\Theta(n)$ elementary quantum operations, which is asymptotically optimal. The algorithm has near-linear classical runtime. \qftmark{abstract-first}With $O(n)$ auxiliary qubits, we achieve the same gate count in $O(\log n)$ quantum depth even over Clifford+$T$.\qftmark{abstract-last} \qftmark{star-abstract-first}We further reduce this depth to $O(\log^* n)$ with the same gate and qubit counts and $O(n\log n)$ classical bit operations.\qftmark{star-abstract-last} Our construction teleports the transform by injecting smaller QFT Choi states on $O(\log n)$ qubits each, which we prepare at linear quantum cost by combining the cheaper preparation of imperfect copies with error correction, classical decoding, and recycling.
 \end{abstract}
 \maketitle
 
@@ -268,8 +268,8 @@ linear gate count, including for Clifford+$T$ circuits.\qftmark{intro-last}
 In\qftmark{star-intro-first} Section~\ref{sec:star}, we reduce the
 quantum depth further to $O(\log^* n)$ by measuring many registers
 in the Fourier basis in parallel and correcting the measurement
-errors classically. Here we allow unrestricted classical
-processing and still use only $O(n)$ gates and auxiliary qubits.\qftmark{star-intro-last}
+errors classically. We retain the linear gate count and the
+$O(n\log n)$ bound on the classical runtime.\qftmark{star-intro-last}
 
 \subsection{Proof overview}\label{sec:proof-overview}
 
@@ -1769,17 +1769,16 @@ error at most $\eps$ using
  O(\log^* n)\ \text{quantum depth},\qquad
  O(n)\ \text{auxiliary qubits}.
 \end{equation}
-These bounds hold simultaneously with gates in $\{H,T,\CNOT\}$
-and measurements in the computational basis.
+Including preprocessing and feedforward, the classical cost is
+$O(n\log n)$ bit operations. All bounds hold simultaneously with
+gates in $\{H,T,\CNOT\}$ and computational-basis measurements.
 \end{theorem}
 
 Here $\log^* n$ counts how many times we must apply $\log_2$ to
 $n$ to obtain a value at most two. As in Theorem~\ref{thm:parallel},
-the quantum cost is bounded on every run, and the error bound holds
-for the channel averaged over all runs. We allow a different circuit for each $n$
-and place no bound on classical preprocessing or on the classical
-computation between layers. We prove Theorem~\ref{thm:star} in
-Appendix~\ref{app:star}.
+we bound the costs on every run and the error of the channel averaged
+over all measurement outcomes and random choices. We prove
+Theorem~\ref{thm:star} in Appendix~\ref{app:star}.
 
 \par\medskip\noindent\textbf{Measuring many registers in the Fourier basis.}
 In Section~\ref{sec:syndrome} we used sums of the phase and shift
@@ -1790,12 +1789,16 @@ Averaging over random shifts lets us treat the registers as Fourier
 states $F_{2^q}\ket z$ with unknown indices $z$. Since these states
 are orthogonal, we can copy them. Measuring a few copies in fixed
 single-qubit bases gives noisy estimates of the bits of each index.
-To correct them, we also measure sums of the indices. We need fewer
-sums than indices, so we can afford more copies per sum. The error
+To correct them, we randomly divide the indices into equal groups
+several times and measure each group sum. Since there are fewer sums
+than indices, we can afford more copies per sum. The error
 probability decreases exponentially in the number of copies,
 so the next list can be much shorter still. After $O(\log^* n)$
-levels we can read the last list reliably. We prepare all the lists
-in parallel and decode them classically, starting with the last.
+levels we can read the last list reliably. We measure all the lists
+at once and decode them classically, starting with the last.
+At a level with $r$ sums of $m$ indices, we correct each column
+in $O(m)$ word operations, since we flip at most $r$ bits and the
+equal group sizes limit each update to $O(m/r)$ operations.
 
 \par\medskip\noindent\textbf{Preparing the Fourier Choi states.}
 We already postponed the corrections in Section~\ref{sec:parallel}.
@@ -1826,7 +1829,7 @@ so the circuit has linear size even for $\eps=2^{-n^{1/3}}$.
 
 At\qftmark{star-disc-first} inverse-polynomial accuracy we
 achieve $O(\log^* n)$ quantum depth with $O(n)$ gates and auxiliary
-qubits (Theorem~\ref{thm:star}). Can we reduce the depth to a
+qubits and $O(n\log n)$ classical bit operations (Theorem~\ref{thm:star}). Can we reduce the depth to a
 constant while keeping the gate count linear?\qftmark{star-disc-last}
 
 How do the optimal gate count and classical runtime depend on $n$
@@ -3567,6 +3570,7 @@ perform the arithmetic. Appendix~\ref{app:lower-bound} gives the gate lower boun
 
 \subsection{Reduction to additions and Fourier measurements}\label{app:star-reduction}
 
+It suffices to consider $\eps=n^{-c}$ for fixed positive integers $c$.
 As in Appendix~\ref{app:parallel}, take $\delta=\eps/5$,
 $b=\lceil3\log_2(n/\delta)\rceil$ and $p=2b$.
 Let $\mathcal A$ be the channel in Eq.~\eqref{eq:parallel-ideal-error}.
@@ -3668,37 +3672,37 @@ relative phase
  =(-1)^{z_k}e^{2\pi i(z\bmod 2^k)/2^{k+1}},
  \qquad 0\le k<q .
 \end{equation}
-We measure $K$ copies in $X$ and another $K$ in $Y$, using Clifford
-gates followed by computational-basis measurements. The two sample
-means estimate the real and imaginary parts of this phase.
-Once we know the lower $k$ bits, we divide the complex estimate by the
-last factor in Eq.~\eqref{eq:star-bit} and read off $z_k$ from the
-sign of the real part. Errors below $1/2$ in both means suffice.
-By Hoeffding's inequality the probability of a wrong bit is at most
-$4e^{-K/8}$. We can measure all the qubits before recovering any bits.
+Measure $K$ copies in $X$ and $K$ in $Y$. Once we know the lower
+bits, let $f=(z\bmod 2^k)/2^k$. We use the sample mean of $X$ for
+$f<1/4$, of $Y$ for $1/4\le f<3/4$ and of $-X$ otherwise.
+By Eq.~\eqref{eq:star-bit} its expectation has sign $(-1)^{z_k}$
+and magnitude at least $1/\sqrt2$. Thus the sign gives $z_k$
+with error probability at most $e^{-K/4}$ by Hoeffding's inequality,
+breaking ties arbitrarily. We choose the mean classically from the
+first two binary digits of $f$ after measuring all qubits.
 
 \par\medskip\noindent\textbf{Which sums we measure.}
-Using $K=\Theta(\log n)$ for every index would cost us a logarithmic
-factor. We use this many copies only for the last, shortest list.
-Let $\ell\coloneqq\lceil C\log_2(n/\eps)\rceil$ for a sufficiently
-large constant $C$. Group the registers by length $q$, padding each
-list to at least $\ell^3$ entries with $\ket{\widetilde 0}$.
-Write $m_0$ for the resulting length and $\mathbf z^{(0)}$ for
-its indices. Starting at $s_0=4$, set $s_{j+1}=\min\{2^{s_j},\ell\}$
-until $s_J=\ell$. Thus $J=O(\log^* n)$.
-For $1\le j\le J$ we use a list of $m_j$ sums, where
+We group the $O(Q_\parallel)$ registers by length $q$ and
+pad each list to a power of two $m_0=\Theta(n/\log n)$ with
+$\ket{\widetilde 0}$. Write $\mathbf z^{(0)}$ for its indices. Round $C\log_2 n$ up to a power of two $\ell$, with
+$C$ sufficiently large. Starting at $s_0=1$, take
+$s_{j+1}=\min\{2^{s_j},\ell\}$ until $s_J=\ell$, so $J=O(\log^* n)$.
+At level $j$ we use $K_j=C's_j$ copies per basis for each of $m_j$
+indices, where
 \begin{equation}\label{eq:star-lists}
- m_j\coloneqq\left\lceil\frac{m_0}{s_j^2}+\frac{m_0}{\ell}\right\rceil,
- \qquad
- \mathbf z^{(j)}\coloneqq H_{j-1}\mathbf z^{(j-1)}\bmod 2^q .
+ m_j\coloneqq m_0/s_j^2,\qquad
+ \mathbf z^{(j+1)}\coloneqq H_j\mathbf z^{(j)}\bmod 2^q\quad(j<J).
 \end{equation}
-The $m_j\times m_{j-1}$ binary matrix $H_{j-1}$ specifies
-the subsets to sum, with each index appearing in sixteen sums.
-We use $K_j=\lceil C' s_j\rceil$ copies per basis for each
-index at level $j$, including $j=0$. Since $\sum_{j=1}^J 1/s_j=O(1)$
-and $\sum_{j=1}^J s_j=O(\ell)$, the total number of copies is
-$O(\sum_{j=0}^J m_js_j)=O(m_0)$. The term $m_0/\ell$ ensures that even the shortest lists contain
-enough sums for the error bound below.
+Each row of the binary matrix $H_j$ specifies one subset to sum.
+The list lengths are powers of two for large $n$. The total number
+of copies is $2C'm_0\sum_{j=0}^J 1/s_j=O(m_0)$.
+
+\par\medskip\noindent\textbf{Choosing the subsets.}
+For $m=m_j$ indices and $r=m_{j+1}$ sums, take $d=8h$
+independent random permutations of the indices, with $h$ a sufficiently
+large constant power of two. Split each into $r/d$ equal parts.
+Each index thus appears in $d$ sums and each sum has $dm/r$ terms.
+We use the subsets without testing expansion.
 
 \par\medskip\noindent\textbf{Correcting the estimates.}
 Suppose we have recovered the low $k$ bits of every original
@@ -3721,54 +3725,73 @@ level $J$, work back to level zero and proceed to the next bit.
 For $k=0$ all carries vanish.
 
 \par\medskip\noindent\textbf{How many errors can we correct?}
-Fix two consecutive lists, put $m=m_j$, $r=m_{j+1}$ and
-$\rho=r/m$. We choose $H_j$ so that any $t\le\beta\rho^2 m$
-columns meet at least $14t$ rows, for an absolute constant $\beta>0$.
-This is the expansion property of Appendix~\ref{app:decoding}
-with $d=16$ and $7d/8=14$, so we can correct up to
-$\beta\rho^2m/2$ errors. The correctness proof there uses only
-the column degree and expansion, irrespective of how many terms
-appear in each sum.
+Let $\rho=r/m$ and $\Lambda=\rho^2m$. As in Appendix~\ref{app:decoding},
+we can correct $\beta\Lambda/2$ errors if every set of
+$t\le\beta\Lambda$ columns meets at least $7dt/8=7ht$ rows.
+Here $\beta>0$ is a sufficiently small constant depending only on $h$.
+The proof in Appendix~\ref{app:decoding} uses only the column degree
+and expansion, so it applies even when the row size grows.
 
-To see that such a matrix exists, choose sixteen distinct rows
-uniformly and independently for each column. The probability that
-some $t$ columns meet fewer than $14t$ rows is at most
+For independent uniform permutations, let $B_t$ be the event
+that some $t$ columns meet fewer than $7ht$ rows. For $1\le t\le\beta\Lambda$
+and $C_h=e^{1+7h}(7h)^h$, we have
+\begin{equation}\label{eq:star-expansion}
+ \Pr[B_t]
+ \le \binom mt\binom r{7ht}\left(\frac{7ht}{r}\right)^{8ht}
+ \le \left[C_h\frac mt\left(\frac tr\right)^h\right]^t
+ \le \left[C_h\left(\frac t\Lambda\right)^{h-1}\right]^t .
+\end{equation}
+For the first inequality, fix the columns and $7ht$ rows. If the chosen
+rows in permutation $i$ cover a fraction $f_i$ of its positions,
+the probability that all $t$ indices land there is at most $f_i^t$
+by sampling without replacement. The mean of the $f_i$ is $7ht/r$,
+so the arithmetic--geometric mean inequality bounds the product.
+We then sum over the choices of columns and rows. For the second inequality
+we use $\binom ab\le(ea/b)^b$, and for the last we use
+$(m/t)(t/r)^h=\rho^{h-2}(t/\Lambda)^{h-1}$.
+
+Choose $\beta$ so that $7h\beta\le1$ and $C_h\beta^{h-1}\le1/2$.
+Keeping one factor in Eq.~\eqref{eq:star-expansion} and bounding
+each of the other $t-1$ factors by $1/2$ gives
 \[
- \binom mt\binom r{14t}\left(\frac{14t}{r}\right)^{16t}
- \le \left(\frac{C_0t}{\rho^2m}\right)^t .
+ \Pr[\text{expansion fails}]
+ \le \frac{C_h}{\Lambda^{h-1}}\sum_{t\ge1}t^{h-1}2^{1-t}
+ =O_h(\Lambda^{1-h}).
 \]
-For fixed columns and covering rows, each column lands entirely
-in these rows with probability at most $(14t/r)^{16}$. We then
-sum over the choices of columns and rows.
-The inequality follows from $\binom ab\le(ea/b)^b$.
-For $\beta$ small enough, summing over $1\le t\le\beta\rho^2m$
-gives less than one. We fix successful matrices in advance.
+To use a fixed number of random bits, for each permutation we sort
+the indices by independent uniform keys in $\{0,\ldots,m^{2h}-1\}$,
+breaking ties by index. Conditional on distinct keys the permutations
+are uniform. A union bound over pairs gives probability $O_h(m^{2-2h})$
+of any tie, so the same bound on failure holds.
 
 \par\medskip\noindent\textbf{Error probability.}
-For the analysis, estimate each bit using the true lower bits.
-By Eq.~\eqref{eq:star-lists},
+The two relevant parameters satisfy
 \[
- \rho\ge s_{j+1}^{-2}\ge 2^{-2s_j},\qquad
- \rho^2m=\frac{m_{j+1}^2}{m_j}
- \ge\frac{m_0}{\ell^2}\ge\ell .
+ \rho=(s_j/s_{j+1})^2\ge 2^{-2s_j},\qquad
+ \Lambda=\frac{m_{j+1}^2}{m_j}\ge\frac{m_0}{\ell^4}\ge\sqrt n
 \]
-The first bound lets us choose a constant $C'$ such that
-$4e^{-K_j/8}\le\beta\rho^2/8$ at every level $j<J$.
-For fixed indices the copies are in a product state, so the bit errors
-in a column are independent. By a Chernoff bound, the probability of
-exceeding the correction radius is $e^{-\Omega(\rho^2m)}$.
-The second bound makes this $e^{-\Omega(\ell)}$, which is
-why we kept at least $m_0/\ell$ sums. At level $J$ each bit already
-has error probability $e^{-\Omega(\ell)}$.
+for large $n$. Thus for $\eps=n^{-c}$ we can fix $h>2c+5$ so
+that the probability of any failed expansion is $o(\delta)$,
+even after summing over all the levels and stages.
+
+Fix matrices with the stated expansion. For the analysis, estimate
+each bit using the true lower bits. By the bound on $\rho$, a
+sufficiently large constant $C'$ gives
+$e^{-K_j/4}\le\beta\rho^2/8$ at every level $j<J$.
+For fixed indices, the errors in a column are independent. Their
+expected number is at most $\beta\Lambda/8$, so the probability of
+more than $\beta\Lambda/2$ errors is $e^{-\Omega(\Lambda)}$
+by a Chernoff bound. At level $J$ each bit has error probability
+at most $e^{-C'\ell/4}$.
 
 If the last list is correct and all other error counts stay within
-the correction radius, induction over $k$ shows that our decoder
-always uses the true lower bits. A union bound over
-all columns at earlier levels and all individual bits at level $J$
-thus gives failure probability $n^{O(1)}e^{-\Omega(\ell)}$ per stage.
-Summing the diamond errors over the constant number of stages
-gives $\dnorm{\mathcal M-\mathcal A}\le\delta$ for large enough $C$.
-This bound is uniform over the earlier measurement outcomes.
+the correction radius, induction over $k$ shows that the decoder
+always uses the true lower bits. Taking a union bound over the
+columns and the bits of the last list, the failure probability is
+$o(\delta)$ for sufficiently large $C$, uniformly over the input
+indices. Summing the diamond errors over the constant number of
+stages and allowing error two on a bad draw of the matrices gives
+$\dnorm{\mathcal M-\mathcal A}\le\delta$.
 
 \par\medskip\noindent\textbf{Preparing all the lists in parallel.}
 Let $E\mathbf z^{(0)}$ list all requested indices, including repetitions.
@@ -3798,12 +3821,11 @@ The key is to keep each sum as \emph{two} words whose sum is the
 desired value. First reduce every entry of every $\mathbf Y_j$ to
 two words in parallel by Appendix~\ref{app:star-arithmetic}.
 Then each entry of $\mathbf v_j$ requires reducing at most
-$2+16\cdot2=34$ words to two, since each column of $H_j$ has
-sixteen ones. This takes constant depth and $O(q)$
+$2+2d$ words to two, since each column of $H_j$ has $d$ ones. This takes constant depth and $O(q)$
 operations. Indeed, three words give two by computing the parity and
 majority of each triple of bits in parallel, shifting the majority
 bits one place to the left. A sum may be used many times, but fanout costs $O(q)$ per use
-and there are only $16m_j$ uses at level $j$.
+and there are only $dm_j$ uses at level $j$.
 
 Only at the end do we propagate carries, to subtract the two words
 for each entry of $\mathbf v_0$ from $\mathbf x$. We then undo the
@@ -3813,9 +3835,10 @@ intermediate computations. Thus the quantum depth is
  +\underbrace{O(J)}_{\text{combining pairs of words}}
  +\underbrace{O(\log^* n)}_{\text{final subtractions}}
  =O(\log^* n).
-\] Summing over the levels gives $O(qm_0)$ operations per initial list. The only register lengths we measure are $p$
-for the Bell measurements and checks and the block lengths $b$ and $a_L$.
-Padding therefore costs $O(p\ell^3)=O(\log^4 n)$ additional operations.
+\]
+Summing over all levels gives $O(qm_0)=O(n)$ operations even with
+padding. The only possible register lengths are $p$ for the
+Bell measurements and checks and $b,a_L$ for the blocks.
 
 \subsection{Counting ones in constant quantum depth}\label{app:star-count}
 
@@ -4021,7 +4044,7 @@ We arrange the $s$ inputs as leaves of a tree, first splitting
 them into groups of $\lceil\sqrt{s}\rceil$ to limit the largest
 count we need. Within each group, split a node with $t$ leaves
 into consecutive groups of at most
-$u(t)\coloneqq\lceil2^{(\log_2\log_2 t)^5}\rceil$ leaves each,
+$u(t)\coloneqq 2^{\lceil\log_2\log_2 t\rceil^5}$ leaves each,
 using full groups except possibly the last. Stop below a sufficiently
 large constant. The exponent five lets us absorb the overhead in
 Eq.~\eqref{eq:star-counter-cost} while shrinking the blocks quickly.
@@ -4139,7 +4162,103 @@ now gives the desired diamond-norm bound.
 The number of stages is constant. Each takes $O(\log^* n)$ quantum
 depth with $O(n)$ operations and auxiliary qubits, including all
 preparation attempts. We return the output to the input wires by
-parallel swaps. These bounds hold on every run, proving
-Theorem~\ref{thm:star}.\hfill$\square$\qftmark{star-app-last}
+parallel swaps. These quantum bounds hold on every run.
+
+\subsection{Classical runtime}\label{app:star-classical}
+
+We show that $O(n)$ operations on $\Theta(\log n)$-bit words
+suffice on every run. In the model of Section~\ref{sec:prelim},
+addition, comparison, shifts, Boolean operations and indexed memory
+access each cost $O(\log n)$ bit operations. We count all other
+arithmetic bit by bit.
+
+\par\medskip\noindent\textbf{Choosing the subsets and decoding.}
+For $m$ indices and $r$ sums, we generate the permutations in $O(m)$
+word operations. Indeed, each key has $2h$ base-$m$ digits. Since
+$m$ is a power of two, we read a digit by shifting and masking.
+Starting with the least significant digit, we stably sort by one
+digit at a time using $m$ buckets, at cost $O(m)$ per pass.
+
+We use equal groups so that a flip affects only $d$ sums of $dm/r$
+terms each. Thus the cost of decoding one column is
+\[
+ \underbrace{O(m)}_{\text{initialization}}
+ +\underbrace{r}_{\text{flip bound}}\cdot
+  \underbrace{O(m/r)}_{\text{work per flip}}
+ =O(m).
+\]
+First we scan the $dm$ incidences to compute the carries, count the
+mismatches at each bit and list the bits eligible for a flip.
+Each sum fits in $q+\lceil\log_2 m\rceil=O(\log n)$ bits.
+There are at most $r$ flips since each reduces the number of
+mismatched sums. After a flip we update only the counts for bits in
+the affected sums. A pointer from each eligible bit to its list entry
+lets us insert or remove it in constant time. This bound holds even
+if expansion or decoding fails.
+
+For the initial estimates we count the $X$ and $Y$ outcomes and
+use the two bits specified after Eq.~\eqref{eq:star-bit}.
+Including all levels and bit positions, each group of $q$-qubit
+registers therefore costs $O(q\sum_j m_jK_j)=O(qm_0)=O(n)$
+word operations. Generating the keys takes $O(m_0\log n)=O(n)$
+random bits per group. We can obtain them in parallel
+by measuring qubits prepared in $\ket+$.
+
+\par\medskip\noindent\textbf{Generating the arithmetic circuits.}
+Write $d$ for the short word length in Appendix~\ref{app:star-count}.
+We show that we can generate each short arithmetic circuit in
+$2^{O((\log d)^4)}$ word operations.
+
+Start with a Boolean circuit of bounded fan-in and fan-out,
+depth $D=O(\log^2 d)$ and size $\poly(d)$, obtained by the same
+balanced trees as in Appendix~\ref{app:star-count}.
+Use copies to pass bits between consecutive layers. To write a gate
+output $f(x,y)$ on a fresh qubit, start it in $\ket+$, apply the
+phase $(-1)^{z f(x,y)}$ to its basis value $z$ and apply a Hadamard.
+The qubit now holds $f(x,y)$. Since each phase has degree at most
+three over $\mathbb F_2$ and each bit feeds only constantly many
+gates, this gives the chain of Ref.~\cite[Definition~5.1]{FS26}
+with bounded incidence.
+
+We follow the compression in Ref.~\cite[Lemma~5.9 and
+Theorem~5.10]{FS26}. Its $O(\log(D+1))$ passes use at most
+$S=\poly(d)2^{O(D^2)}$ wires and monomials each.
+Each pass pairs neighboring layers, lists the monomials sharing a
+wire and expands the prescribed substitutions. The degree stays at
+most ten, so we can list the terms and wire the fixed circuits for
+them in $\poly(S)$ operations per pass.
+
+For the two exterior Clifford circuits we concatenate the gate lists
+from the passes in the order of Lemma~5.9. We teleport the elementary
+gates of each circuit in parallel as in Appendix~\ref{app:star-reduction}
+for one-bit registers and update the Pauli corrections by Clifford
+conjugation in constant time per gate. We copy the answer and erase
+the work registers by implementing the inverse, reversing the unitary
+circuit before replacing its gates by teleportations. The total cost
+is $\poly(S)=2^{O((\log d)^4)}$.
+
+Listing the dyadic intervals and their decompositions costs
+$O(k\,\poly(\log k))$ word operations for $k$ blocks. Computing
+each odd inverse modulo $2^d$ by the Euclidean algorithm costs
+$\poly(d)$ bit operations. Thus Eqs.~\eqref{eq:star-counter-cost}
+and~\eqref{eq:star-linear} also bound the classical work in words,
+including the spare preparations. We obtain the fanout corrections
+by a single scan of the outcomes.
+
+\par\medskip\noindent\textbf{Remaining operations.}
+We read each rounded phase by a sliding window and group equal
+digits in buckets (Appendix~\ref{app:star-finish}). As in
+Appendix~\ref{app:parallel-finish}, we precompute the comparison
+constants for the $O(\sqrt n\log n)$ possible weight rotations in
+$\poly(\log n)$ bit operations per angle, hence $o(n)$ in total.
+
+For the $B$ batches of Appendix~\ref{app:parallel-prep}, we list
+the subsets once in $o(n)$ bit operations and decode the checks in
+$O(Bmp)=O(n)$ word operations (Appendix~\ref{app:decoding}).
+Updating each of the $O(Q_\parallel)$ teleportation records costs
+$O(p)$ bit operations. We append each instruction to the list for
+its layer in constant time.
+Thus preprocessing, feedforward and circuit generation together
+take $O(n\log n)$ bit operations, proving Theorem~\ref{thm:star}.\hfill$\square$\qftmark{star-app-last}
 
 \end{document}

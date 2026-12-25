@@ -15,7 +15,9 @@ At any fixed inverse-polynomial accuracy in diamond norm, all three circuits use
 | --- | --- | --- | --- |
 | Theorem I.1, original circuit | $O(\log^2 n)$ | — | $O(n\log n)$ |
 | [Theorem VI.1, added in V3](V3_experimental/paper/v3_QFT_A.pdf#page=12) | $O(n)$ | $O(\log n)$ | $O(n\log n)$ |
-| [Theorem VII.1, added in V4](V4_experimental/paper/v4_QFT_A.pdf#page=13) | $O(n)$ | $O(\log^* n)$ | Unrestricted |
+| [Theorem VII.1, added in V4](V4_experimental/paper/v4_QFT_A.pdf#page=13) | $O(n)$ | $O(\log^* n)$ | $O(n\log n)$ |
+
+The [classical bound for V4](V4_experimental/paper/v4_QFT_A.pdf#page=34) includes preprocessing, circuit generation and feedforward on every run. Quantum depth counts quantum layers only. The error bound applies to the channel averaged over random choices and measurement outcomes.
 
 ## Scope of verification
 

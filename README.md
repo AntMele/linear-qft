@@ -21,7 +21,7 @@ For any fixed inverse-polynomial diamond-norm error, the adaptive QFT uses $\The
 
 **[V3 experimental](arXiv/V3_experimental/)** adds a second adaptive circuit with $O(\log n)$ quantum depth and $O(n)$ auxiliary qubits at the same gate count and classical cost. See [Theorem VI.1 and Appendix E](arXiv/V3_experimental/paper/v3_QFT_A.pdf#page=22).
 
-**[V4 experimental](arXiv/V4_experimental/)** reduces the quantum depth to $O(\log^* n)$ with $O(n)$ gates and auxiliary qubits, allowing unrestricted classical processing. See [Theorem VII.1](arXiv/V4_experimental/paper/v4_QFT_A.pdf#page=13) and [Appendix F](arXiv/V4_experimental/paper/v4_QFT_A.pdf#page=28).
+**[V4 experimental](arXiv/V4_experimental/)** reduces the quantum depth to $O(\log^* n)$ with $\Theta(n)$ quantum operations, $O(n)$ auxiliary qubits and $O(n\log n)$ classical bit operations on every run. See [Theorem VII.1](arXiv/V4_experimental/paper/v4_QFT_A.pdf#page=13) and the [classical runtime proof in Appendix F.6](arXiv/V4_experimental/paper/v4_QFT_A.pdf#page=34).
 
 [V2](https://arxiv.org/abs/2612.35432v2) is the version on arXiv. V3 and V4 are working drafts. Both depth results have written proofs and [finite checks](arXiv/V4_experimental/checks/). Their Lean verification remains open.
 

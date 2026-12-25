@@ -180,27 +180,33 @@ def count():
     )
 
 
-def random_columns(n, rows):
-    """Pick 16 different check indices per input, as in Appendix F.2."""
-    # Sampling distinct rows independently in each column.
-    return np.array([rng.choice(rows, 16, replace=False) for _ in range(n)])
+def balanced_columns(m, r, d):
+    """Independent reference sampler conditional on distinct keys in F.2."""
+    assert r % d == 0 and m % r == 0
+    width = d * m // r
+    rows_per_perm = r // d
+    columns = np.empty((m, d), dtype=np.int64)
+    for i in range(d):
+        columns[rng.permutation(m), i] = i * rows_per_perm + np.arange(m) // width
+    assert np.all(np.bincount(columns.ravel(), minlength=r) == width)
+    return columns
 
 
 def apply_checks(columns, word, rows):
     # All entries and sums here are small enough to be exact float64 integers.
     return np.bincount(
-        columns.ravel(), weights=np.repeat(word, 16), minlength=rows
+        columns.ravel(), weights=np.repeat(word, columns.shape[1]), minlength=rows
     ).astype(np.int64)
 
 
 def xor_decode(columns, parity, est):
-    """Apply the Appendix C decoder to the residual bits of one column."""
+    """Slow reference decoder. check_classical.py tests the incremental list."""
     est = est.copy()
     bad = (apply_checks(columns, est, len(parity)) & 1) ^ parity
     initial = bad.sum()
     while bad.any():
         counts = bad[columns].sum(axis=1)
-        if counts.max() <= 8:
+        if 2 * counts.max() <= columns.shape[1]:
             break
         k = counts.argmax()
         est[k] ^= 1
@@ -211,15 +217,13 @@ def xor_decode(columns, parity, est):
 
 
 def readout():
-    # A finite analogue of (F4). The experiment tests the arithmetic,
-    # including nonconstant row degrees, and injects sparse sign errors.
-    # This is not a test of the asymptotic expansion or probability constants.
-    q, ell, s = 9, 32, [4]
+    # Finite examples of (F4). The angles enter only in the measurement simulator.
+    q, ell, s = 9, 8, [1]
     while s[-1] < ell:
         s.append(min(1 << s[-1], ell))
-    M, m0 = 1 << q, ell**3
-    sizes = [m0] + [int(np.ceil(m0 / a**2 + m0 / ell)) for a in s[1:]]
-    checks = [random_columns(m, r) for m, r in zip(sizes, sizes[1:])]
+    M, m0 = 1 << q, 1 << 14
+    sizes = [m0 // a**2 for a in s]
+    checks = [balanced_columns(m, r, 16) for m, r in zip(sizes, sizes[1:])]
     total = flips = 0
     for _ in range(5):
         labels = [rng.integers(M, size=m0)]
@@ -234,18 +238,19 @@ def readout():
         assert labels[0] @ v % M == sum(a @ b for a, b in zip(labels, dual)) % M
         low = [np.zeros(m, dtype=int) for m in sizes]
         for k in range(q):
-            # Real and imaginary deviations at most 0.49, followed by
-            # deliberate sign errors at a few locations on lower levels.
-            scale = np.pi / (1 << k)
+            # X and Y outcomes have a fixed distribution. Two recovered bits select
+            # the signed mean. Inject extra sign errors at each lower level.
             guess = []
-            for t, u in zip(labels, low):
-                noise = rng.uniform(-0.49, 0.49, len(t)) + 1j * rng.uniform(
-                    -0.49, 0.49, len(t)
-                )
-                raw = np.exp(1j * scale * t) + noise
-                b = ((np.exp(-1j * scale * u) * raw).real < 0).astype(int)
-                assert np.array_equal(b, (t >> k) & 1)
-                guess.append(b)
+            for t, u, sj in zip(labels, low, s):
+                angle = np.pi * t / (1 << k)
+                copies = 64 * sj
+                px = np.clip((1 + np.cos(angle)) / 2, 0, 1)
+                py = np.clip((1 + np.sin(angle)) / 2, 0, 1)
+                mx = 2 * rng.binomial(copies, px) - copies
+                my = 2 * rng.binomial(copies, py) - copies
+                sector = (u << 2) >> k
+                score = np.where(sector == 0, mx, np.where(sector == 3, -mx, my))
+                guess.append((score < 0).astype(int))
             for j in reversed(range(len(checks))):
                 idx = rng.choice(sizes[j], size=4 - j, replace=False)
                 guess[j][idx] ^= 1
@@ -469,6 +474,37 @@ def rotations():
     print(f"Grouping rounded phases by digit, including the slot bound: {cases} cases")
 
 
+def clifford_frames():
+    """Check all Pauli updates used in one-bit teleportation of the exterior Cliffords."""
+    ident = np.eye(2)
+    X = ident[::-1]
+    Z = np.diag([1, -1])
+    S = np.diag([1, 1j])
+    H = hadamard_matrix(2)
+    cx = np.eye(4)[[0, 1, 3, 2]]
+
+    def pauli(a, b):
+        return (X if a else ident) @ (Z if b else ident)
+
+    def equivalent(A, B):
+        # The scalar does not depend on the input or a reference.
+        alpha = np.trace(B.conj().T @ A) / len(A)
+        same(abs(alpha), 1)
+        same(A, alpha * B)
+
+    cases = 0
+    for a, b in product((0, 1), repeat=2):
+        equivalent(H @ pauli(a, b), pauli(b, a) @ H)
+        equivalent(S @ pauli(a, b), pauli(a, a ^ b) @ S)
+        cases += 2
+        for c, d in product((0, 1), repeat=2):
+            incoming = np.kron(pauli(a, b), pauli(c, d))
+            outgoing = np.kron(pauli(a, b ^ d), pauli(a ^ c, d))
+            equivalent(cx @ incoming, outgoing @ cx)
+            cases += 1
+    print(f"Pauli propagation through H, S and CNOT: {cases} input frames")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run these checks without -O or PYTHONOPTIMIZE.")
@@ -480,6 +516,7 @@ if __name__ == "__main__":
     readout()
     prefix_add()
     reduce_words()
+    clifford_frames()
     chained_bell()
     fanout()
     rotations()

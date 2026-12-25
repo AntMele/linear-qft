@@ -8,11 +8,13 @@ This working draft extends [V3](../V3_experimental/). Blue lines mark Section VI
 
 ## Theorem VII.1
 
-For any fixed inverse-polynomial error in diamond norm, the adaptive Clifford+$T$ circuit uses $\Theta(n)$ quantum operations and $O(n)$ auxiliary qubits in **$O(\log^* n)$ quantum depth**. Here $\log^* n$ counts the base-two logarithms required to reach a value at most two.
+For any fixed inverse-polynomial error in diamond norm, the adaptive Clifford+$T$ circuit has **$O(\log^* n)$ quantum depth** and uses $\Theta(n)$ quantum operations, $O(n)$ auxiliary qubits and **$O(n\log n)$ classical bit operations**. Here $\log^* n$ counts the base-two logarithms required to reach a value at most two.
 
 We use the same five layers of block operations as in V3. We teleport the check interactions in parallel and measure many registers in the Fourier basis together. We also measure sums of their Fourier indices to correct errors in the individual estimates. Each successive list of sums is shorter, so we can afford more measurements per sum.
 
-The quantum cost includes state preparation, all attempts to prepare the auxiliary registers, measurement and reset. The bounds hold on every run. The error concerns the channel averaged over all measurement outcomes and random choices. We allow all-to-all connectivity, a circuit chosen in advance for each input length and unrestricted classical processing between quantum layers. V3 retains the $O(n\log n)$ classical runtime guarantee.
+**Classical runtime.** We shuffle the indices and divide them into equal groups. At a level with $r$ sums of $m$ indices, decoding one column takes at most $r$ flips, each costing $O(m/r)$ word operations. We use the groups as drawn and include the probability of a bad draw in the error bound. Preprocessing, circuit generation and feedforward together take $O(n)$ operations on $\Theta(\log n)$-bit words.
+
+All resource bounds hold on every run, including failed preparations. The diamond-norm guarantee applies to the channel averaged over random choices and measurement outcomes. We allow gates between any pair of qubits. Quantum depth counts the quantum layers, including preparations and measurements. We count classical work between layers separately.
 
 ## Reading the proof
 
@@ -24,10 +26,11 @@ The quantum cost includes state preparation, all attempts to prepare the auxilia
 | [Appendix F.3, p. 31](paper/v4_QFT_A.pdf#page=31) | Counting ones using auxiliary states with a common odd Fourier index |
 | [Appendix F.4, p. 32](paper/v4_QFT_A.pdf#page=32) | Addition and counting at linear cost, including spare preparations |
 | [Appendix F.5, p. 33](paper/v4_QFT_A.pdf#page=33) | Compilation of the adaptive phase gates and total error |
+| [Appendix F.6, p. 34](paper/v4_QFT_A.pdf#page=34) | Generating the subsets and arithmetic circuits, decoding and feedforward |
 
 ## Verification
 
-The shared Lean project covers [Theorem I.1](../../adaptive/LinearQFT/Paper/Main.lean) and [the compilation result in Section V](../../adaptive/prove2me/Bridge/Main.lean). See the [proof map](../../adaptive/docs/ProofMap.md). **Theorems VI.1 and VII.1 have written proofs and finite checks. Their Lean verification remains open.** The new argument uses [Folkertsma and Speelman, Theorem 1.1](https://arxiv.org/pdf/2612.02413#page=5) for arithmetic on short words.
+The shared Lean project covers [Theorem I.1](../../adaptive/LinearQFT/Paper/Main.lean) and [the compilation result in Section V](../../adaptive/prove2me/Bridge/Main.lean). See the [proof map](../../adaptive/docs/ProofMap.md). **Theorems VI.1 and VII.1 have written proofs and finite checks. Their Lean verification remains open.** The new argument uses [Folkertsma and Speelman, Theorem 1.1](https://arxiv.org/pdf/2612.02413#page=5) for arithmetic on short words. The classical cost analysis uses their [explicit construction in Lemma 5.9 and Theorem 5.10](https://arxiv.org/pdf/2612.02413#page=73).
 
 Run the checks for Appendices E and F from the repository root with Python 3.10 or later and NumPy.
 

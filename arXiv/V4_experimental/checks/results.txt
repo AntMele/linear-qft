@@ -19,10 +19,21 @@ Fourier transpose encoding: 84 basis cases, plus reference dephasing
 Odd-index preparation, rescaling and coherent equality projection: d = 1,...,6
 Fourier tests for the Hamming weight: 41074 chunks, all weights and odd indices
 Coherent counting with inverse, a reference and unknown odd index: 4 layouts
-Multilevel decoding on lists of sizes [32768, 1152, 1056]: 135 columns, 315 injected errors
+Multilevel decoding on lists of sizes [16384, 4096, 1024, 256]: 180 columns, 405 injected errors
 Prefix addition with the final carry retained: 22444 input pairs
 Reduction to two words, with and without truncation: 2500 sums
+Pauli propagation through H, S and CNOT: 24 input frames
 Two-gate teleportation, later joins contracted first: 328 records
 Measurement-based fanout on entangled inputs: 1364 branches
 Grouping rounded phases by digit, including the slot bound: 375 cases
+Appendix F, classical controller
+Readout: 65534 cases, minimum signed expectation 0.707106781187.
+Sampling: 5580 exact probability bounds and 625 tied/untied sorts.
+Unrestricted inputs: 448 runs, 382 nonzero final syndromes.
+All met flips <= r and update visits <= d^2 m. Max flips 72.
+Expansion checked through size 2 on 2048 columns. 256 singleton errors corrected.
+Transpose and carry recovery: [8192, 2048, 512, 128] words of 9 bits.
+Corrected 72 injected errors with 72 flips, all levels recovered.
+Boolean gate encoding: 128 cases, both output amplitudes checked.
+All finite checks for the classical controller passed.
 All finite checks for Appendices E and F passed.
