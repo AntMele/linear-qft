@@ -4,9 +4,9 @@
 
 This folder contains the Lean 4 proofs for the adaptive QFT by Antonio Anna Mele, Jens Eisert and Lennart Bittel.
 
-[**Manuscripts**](../arXiv/) · [V1](../arXiv/V1/) · [V2 submitted](../arXiv/V2/) · [V3 experimental](../arXiv/V3_experimental/)
+[**Manuscripts**](../arXiv/) · [V1](../arXiv/V1/) · [V2](../arXiv/V2/) · [V3 experimental](../arXiv/V3_experimental/) · [V4 experimental](../arXiv/V4_experimental/)
 
-These proofs cover Theorem I.1 and Section V. The additional logarithmic-depth result in V3 has a [written proof](../arXiv/V3_experimental/paper/v3_QFT_A.pdf#page=22) and [numerical checks](../arXiv/V3_experimental/checks/).
+These proofs cover Theorem I.1 and Section V. The additional depth results in [V3, Appendix E](../arXiv/V3_experimental/paper/v3_QFT_A.pdf#page=22) and [V4, Appendix F](../arXiv/V4_experimental/paper/v4_QFT_A.pdf#page=28) have written proofs and [finite checks](../arXiv/V4_experimental/checks/). Their Lean verification remains open.
 
 **Unitary companion.** In [Optimal Approximate Quantum Fourier Transform](https://hexagonmath.org/2612.05861v2), a unitary circuit achieves linear size and logarithmic depth at diamond-norm error $2^{-n}$. See the [Hexagon v2 paper](../hexagon-v2/paper/optimal-qft.pdf) and its [Lean proofs](../hexagon-v2/lean/).
 

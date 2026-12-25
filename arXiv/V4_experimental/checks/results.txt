@@ -1,0 +1,28 @@
+Appendix E
+Parallel layers checked on 45 layouts incl. shorter final blocks, full Weyl twirl for n<=4
+Local phase commutators 392 largest scaled squared error 4.724929
+Delayed measurements with entangled reference 2 96 branches 1.94e-17
+Delayed measurements with entangled reference 4 1536 branches 1.30e-18
+Delayed measurements with entangled reference 8 24576 branches 8.61e-20
+All Griffiths-Niu bras checked up to width 9 1.67e-16
+Amplified comparison rotations 900 max isometry error / 2^(-k) 2.404294
+Dyadic digit injections, including the all-failure history, passed
+Adversarial and exhaustive balancing tests passed
+Potential requests: 32768 outcome tables. Conditional bias and all padded binomial counts verified.
+Register deadlines: 69904 fair-bit streams. Both bounds verified.
+Parallel schedules: 168 including {'complete': 100, 'deadline': 43, 'depleted': 25}. No cap exceeded.
+Parallel Hamming weight: 1 to 1024 inputs. Sum, widths, compression and total bit work verified.
+Signed phase gradients: 177212 two-word reads matched exact truncation.
+Appendix F
+Cyclic Bell joins and propagation through both signed additions: 544 branches
+Fourier transpose encoding: 84 basis cases, plus reference dephasing
+Odd-index preparation, rescaling and coherent equality projection: d = 1,...,6
+Fourier tests for the Hamming weight: 41074 chunks, all weights and odd indices
+Coherent counting with inverse, a reference and unknown odd index: 4 layouts
+Multilevel decoding on lists of sizes [32768, 1152, 1056]: 135 columns, 315 injected errors
+Prefix addition with the final carry retained: 22444 input pairs
+Reduction to two words, with and without truncation: 2500 sums
+Two-gate teleportation, later joins contracted first: 328 records
+Measurement-based fanout on entangled inputs: 1364 branches
+Grouping rounded phases by digit, including the slot bound: 375 cases
+All finite checks for Appendices E and F passed.
